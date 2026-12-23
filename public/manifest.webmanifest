@@ -1,0 +1,24 @@
+{
+ "name": "Huerta de Arriba 3D",
+ "short_name": "Huerta 3D",
+ "description": "Pasea por Huerta de Arriba (Burgos) en 3D desde el móvil o el ordenador: Ayuntamiento, iglesia de San Martín Obispo y plaza San Vitores. Gratis y sin instalar nada.",
+ "lang": "es",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#cfd9e2",
+ "theme_color": "#a5212b",
+ "icons": [
+  {
+   "src": "icono-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

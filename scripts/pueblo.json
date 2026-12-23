@@ -1,0 +1,35 @@
+{
+ "calles": {
+  "HUERTAS": "Calle Huertas",
+  "CL REAL": "Calle Real",
+  "SEBASTIANAS": "Calle Sebastianas",
+  "CL MAYOR": "Calle Mayor",
+  "CARRETERA": "Calle Carretera",
+  "SAN JUAN": "Calle San Juan",
+  "CALLEJA": "Calle la Calleja"
+ },
+ "mobiliario": [
+  {
+   "t": "farola_pared",
+   "x": 37.5,
+   "z": 75.9,
+   "r": 142.5
+  },
+  {
+   "t": "farola_pared",
+   "x": 62.44,
+   "z": 117.98,
+   "r": 58.0
+  },
+  {
+   "t": "marquesina_bus",
+   "x": -34.2,
+   "z": 92.6,
+   "r": 315
+  }
+ ],
+ "nombres": {
+  "way/309075183": "Iglesia de San Martín Obispo",
+  "node/12283242662": "Puente Jarrín"
+ }
+}

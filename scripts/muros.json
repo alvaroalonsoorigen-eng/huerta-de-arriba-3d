@@ -1,0 +1,175 @@
+[
+ {
+  "p": [
+   53,
+   40.9,
+   50.2,
+   36.5,
+   48.6,
+   31,
+   48.5,
+   26
+  ],
+  "tipo": "malla",
+  "alto": 2.2,
+  "color": "#a5a199",
+  "remate": "nada",
+  "murete": 1.2,
+  "porton": "no",
+  "n": "Murete de hormigon visto con malla y brezo encima, frente a Real 22. Extremo sur exacto (esquina de 3428310_part2); trazado y extremo norte estimados, error hasta 2 m"
+ },
+ {
+  "p": [
+   57.4,
+   66.7,
+   53.6,
+   70.8,
+   48.2,
+   80.2,
+   49.4,
+   82,
+   61.8,
+   98.8
+  ],
+  "tipo": "piedra",
+  "alto": 1.0,
+  "color": "#7d756a",
+  "remate": "nada",
+  "porton": "no",
+  "n": "Muro bajo de piedra en seco con musgo que cierra el huerto, lado este. Trazado aproximado: ajustarlo al borde de la calzada"
+ },
+ {
+  "p": [
+   79.6,
+   119.4,
+   76,
+   116.5,
+   80.3,
+   109.3
+  ],
+  "tipo": "malla",
+  "alto": 2.4,
+  "color": "#8d8475",
+  "remate": "nada",
+  "murete": 1.4,
+  "porton": "no",
+  "n": "Murete de mamposteria con malla verde opaca, patio de 3428914 (Mayor 65). Vertice estimado, error hasta 2 m"
+ },
+ {
+  "p": [
+   -305.5,
+   158.6,
+   -231,
+   141.2,
+   -218.2,
+   200,
+   -314.6,
+   225.8,
+   -317,
+   161.4,
+   -312.7,
+   160.4
+  ],
+  "tipo": "malla",
+  "remate": "losa",
+  "porton": "no",
+  "n": "[detalle] Valla del campo de futbol, trazada sobre el satelite de Google",
+  "murete": 0.12,
+  "reja_h": 2.0,
+  "reja_color": "#aab0b2",
+  "color": "#a39d90"
+ },
+ {
+  "p": [
+   -317.2,
+   161.4,
+   -333.6,
+   165,
+   -328,
+   203
+  ],
+  "tipo": "malla",
+  "remate": "losa",
+  "porton": "no",
+  "n": "[detalle] Valla del aparcamiento del campo",
+  "murete": 0.12,
+  "reja_h": 2.0,
+  "reja_color": "#aab0b2",
+  "color": "#a39d90"
+ },
+ {
+  "p": [
+   -99.6,
+   -223.5,
+   -99.9,
+   -240,
+   -100.8,
+   -262,
+   -100,
+   -269.6,
+   -88.5,
+   -276.6
+  ],
+  "tipo": "piedra",
+  "remate": "losa",
+  "porton": "no",
+  "n": "[detalle] Muro claro de la subida a la ermita, lado este: trazado de la ortofoto, altura estimada",
+  "alto": 1.0,
+  "color": "#a9a395",
+  "teja": false,
+  "marco": 3
+ },
+ {
+  "p": [
+   -86.4,
+   -309,
+   -84.6,
+   -303,
+   -72,
+   -305.4,
+   -62,
+   -306.4
+  ],
+  "tipo": "piedra",
+  "remate": "losa",
+  "porton": "no",
+  "n": "[detalle] Muro claro al norte del anillo de la ermita: trazado de la ortofoto, altura estimada",
+  "alto": 0.8,
+  "color": "#a09a8b",
+  "teja": false
+ },
+ {
+  "p": [
+   -42.2,
+   -106,
+   -31,
+   -114.6
+  ],
+  "tipo": "malla",
+  "remate": "losa",
+  "porton": "no",
+  "n": "[detalle] Tapia del huerto junto a La Fuente, con malla encima",
+  "murete": 1.35,
+  "reja_h": 0.9,
+  "color": "#8f8573"
+ },
+ {
+  "p": [
+   -42.2,
+   -106,
+   -40.4,
+   -101,
+   -38.2,
+   -94.8,
+   -36.6,
+   -91.6
+  ],
+  "tipo": "piedra",
+  "remate": "losa",
+  "porton": "no",
+  "n": "[detalle] Muro del huerto hacia la plaza La Fuente",
+  "alto": 1.35,
+  "color": "#8f8573",
+  "teja": false
+ }
+]

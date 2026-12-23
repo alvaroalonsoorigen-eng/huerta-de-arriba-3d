@@ -1,0 +1,19 @@
+{
+  "nombre": "Huerta de Arriba",
+  "casco": {
+    "sur": 42.1115,
+    "norte": 42.1212,
+    "oeste": -3.0885,
+    "este": -3.075
+  },
+  "entorno": {
+    "sur": 42.08,
+    "norte": 42.152,
+    "oeste": -3.13,
+    "este": -3.033
+  },
+  "origen": {
+    "lat": 42.1166,
+    "lon": -3.0819
+  }
+}
