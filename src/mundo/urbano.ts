@@ -109,6 +109,8 @@ export function mallaUrbano(d: Datos, suelo: (x: number, z: number) => number) {
         m.quad(r0, r1, [r1[0], r1[1] - alto - 0.06, r1[2]], [r0[0], r0[1] - alto - 0.06, r0[2]], '#a49d90', [P.nx, 0, P.nz]);
       });
     }
+    // Testeros: la acera es un cuerpo macizo también en los extremos.
+    if (alto > 0.03) m.con(MAT.hormigon, () => { for (const [s, g] of [[0, -1], [P.L, 1]]) { const q = (dd: number, h: number): V3 => { const [x, , z] = P.en(s, 0, dd); return [x, suelo(x, z) + (h ? ac.firme + alto : -0.1), z]; }; m.quad(q(0, 0), q(ancho + 0.13, 0), q(ancho + 0.13, 1), q(0, 1), '#a49d90', [P.ux * g, 0, P.uz * g]); } });
     m.mat = MAT.liso;
   }
 

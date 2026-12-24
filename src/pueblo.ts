@@ -27,7 +27,7 @@ export const PUEBLO: {
     { nombre: 'Calle Mayor', que: 'Casas de piedra', x: 9, z: 41.5, yaw: -145, pitch: 5 },
     { nombre: 'Ermita San Vitores', que: 'Junto a la carretera', x: -180, z: -126.5, yaw: 36, pitch: 6 },
   ],
-  fino: { calles: /^Calle Real$/, puntos: [[-25, 12], [-2, -20], [-40, 85], [-110, -300], [-104, -262], [-100, -218], [-46, -100], [-300, 165], [-240, 160], [-140, 268]] },
+  fino: { calles: /^Calle Real$/, puntos: [[-25, 12], [-2, -20], [-40, 85], [-34, 58], [-38, -30], [-110, -300], [-104, -262], [-100, -218], [-46, -100], [-300, 165], [-240, 160], [-140, 268]] },
   firmes: [
     [/^Calle Real$/, { color: '#6b6966', mat: 'asfalto', sobre: 0.15 }],
     [/^Calle Mayor$/, { color: '#737270', mat: 'asfalto', sobre: 0.14 }],

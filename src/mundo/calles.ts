@@ -1,5 +1,6 @@
 import { alturaSuelo, azar, type Calle, type Datos } from '../datos';
 import { PUEBLO } from '../pueblo';
+import { faldon } from './bordes';
 import { Malla, MAT, matiz, type V3 } from './malla';
 
 function firme(c: Calle): { color: string; sobre: number; mat: number } {
@@ -21,6 +22,11 @@ export function mallaCalles(d: Datos): Malla {
     const x = c.p[k], z = c.p[k + 2];
     if (carreteras.some((o) => o !== c && cercaDe(o, x, z, o.ancho / 2 + 3))) cruces.push([x, z]);
   }
+  // Tramos en rejilla, para no rematar el borde que cae dentro de otra calle.
+  const C = 12, tramos = new Map<string, [Calle, number][]>();
+  for (const c of d.calles) for (let k = 0; k + 3 < c.p.length; k += 3) for (let i = Math.floor((Math.min(c.p[k], c.p[k + 3]) - 6) / C); i <= Math.floor((Math.max(c.p[k], c.p[k + 3]) + 6) / C); i++) for (let j = Math.floor((Math.min(c.p[k + 2], c.p[k + 5]) - 6) / C); j <= Math.floor((Math.max(c.p[k + 2], c.p[k + 5]) + 6) / C); j++) { const q = i + ',' + j; (tramos.get(q) ?? tramos.set(q, []).get(q)!).push([c, k]); }
+  const enOtra = (yo: Calle, x: number, z: number) => (tramos.get(Math.floor(x / C) + ',' + Math.floor(z / C)) ?? []).some(([o, k]) => { if (o === yo) return false; const ax = o.p[k], az = o.p[k + 2], ex = o.p[k + 3] - ax, ez = o.p[k + 5] - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1))); return Math.hypot(ax + ex * t - x, az + ez * t - z) < o.ancho / 2 - 0.3; });
+  let orden = 0;
   for (const c of d.calles) {
     const losas = ENLOSADA.test(c.nombre ?? '');
     const ancho = losas ? [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1] : [-1, -0.5, 0, 0.5, 1];
@@ -36,7 +42,8 @@ export function mallaCalles(d: Datos): Malla {
     if (muestras.length < 2) continue;
     const { color, sobre: base, mat } = firme(c);
     m.mat = losas ? MAT.adoquin : mat;
-    const sobre = base + (losas ? 0.03 : 0);
+    // Unos milímetros por calle: donde se cruzan dos firmes no parpadean ni hacen escalón.
+    const sobre = base + (losas ? 0.03 : 0) + (orden++ % 5) * 0.0025;
     const semi = c.ancho / 2;
     const filas: V3[][] = muestras.map((p, k) => {
       const a = muestras[Math.max(0, k - 1)], b = muestras[Math.min(muestras.length - 1, k + 1)];
@@ -54,6 +61,11 @@ export function mallaCalles(d: Datos): Malla {
         m.quad(filas[k][f], filas[k][f + 1], filas[k + 1][f + 1], filas[k + 1][f], col, [0, 1, 0]);
       }
     }
+    // Bordes y testeros: el firme se deshace en un arcén que baja al terreno, sin canto de lámina.
+    { const u = ancho.length - 1, dir = (k: number, g: number): [number, number] => { const a = filas[k][0], b = filas[k][u], l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1; return [((b[0] - a[0]) / l) * g, ((b[2] - a[2]) / l) * g]; };
+      const y = (x: number, z: number) => alturaSuelo(d, x, z), no = (x: number, z: number) => enOtra(c, x, z), tr = mat === MAT.tierra ? matizado(color) : '#80766a';
+      faldon(m, filas.map((q) => q[0]), (k) => dir(k, -1), y, color, m.mat, c.id % 997, no, tr); faldon(m, filas.map((q) => q[u]), (k) => dir(k, 1), y, color, m.mat, (c.id % 997) + 1, no, tr);
+      for (const [k, h] of [[0, 1], [filas.length - 1, filas.length - 2]]) { const a = filas[k][Math.floor(u / 2)], b = filas[h][Math.floor(u / 2)], l = Math.hypot(a[0] - b[0], a[2] - b[2]) || 1, e: [number, number] = [(a[0] - b[0]) / l, (a[2] - b[2]) / l]; faldon(m, filas[k], () => e, y, color, m.mat, c.id % 991, no, tr); } }
     // Juntas de retracción del hormigón y su línea central, como en las calles reales del pueblo.
     if (mat === MAT.hormigon && !losas && c.tipo !== 'service') m.con(MAT.liso, () => {
       const J = '#6d675d', e = 0.012, sube = (v: V3): V3 => [v[0], v[1] + 0.006, v[2]];
@@ -85,6 +97,8 @@ export function mallaCalles(d: Datos): Malla {
   }
   return m;
 }
+
+const matizado = (c: string) => '#' + matiz(c, 0, 0.14).getHexString();
 
 function cercaDe(c: Calle, x: number, z: number, r: number) {
   for (let k = 0; k + 3 < c.p.length; k += 3) {

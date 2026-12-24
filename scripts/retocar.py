@@ -116,6 +116,7 @@ for e in eds:
     f = e.setdefault('fachada', {'m': 'r', 'c': '#d8ccb8', 'k': '#6a5a48'})
     for c in capas:
         for k, v in (c or {}).items():
+            if k == 'eje': e['eje'] = v; continue
             # Los huecos solo van en el volumen que da a la calle: el resto del solar no hereda puertas.
             if k == 'h' and not (f.get('frente') or (c or {}).get('frente')): continue
             if v == '' or v == 0: f.pop(k, None) if k != 'h' else f.update(h='_')

@@ -12,7 +12,7 @@ export type Fachada = {
   c2?: string; m2?: string; pt?: number; pv?: number; zh?: number; kp?: string;
   /** at: altura del alero sobre la rasante; vu: vuelo; pd: pendiente del tejado. */
   cb?: number; no?: number; gi?: number; at?: number; vu?: number; pd?: number;
- ac?: number; fj?: string; sol?: number[][]; kc?: string; otras?: { frente: number[]; h: string }[];
+ ac?: number; fj?: string; sol?: number[][]; kc?: string; otras?: { frente: number[]; h: string; c?: string }[];
 };
 export type Calle = { id: number; tipo: string; nombre?: string; ancho: number; firme?: string; p: number[] };
 export type Zona = { id?: number; tipo: string; nombre?: string; p: number[]; huecos?: number[][] };

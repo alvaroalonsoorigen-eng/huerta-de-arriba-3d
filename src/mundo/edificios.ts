@@ -286,6 +286,8 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         const ux = (q[0] - p[0]) / L, uz = (q[1] - p[1]) / L;
         const medianera = anillo === ext && esMedianera(idx, p, q);
         ctx.hueco = null; ctx.cortes = []; ctx.cont = [];
+        const lado = f.otras?.find((o) => o.c && ((Math.hypot(p[0] - o.frente[0], p[1] - o.frente[1]) < 0.3 && Math.hypot(q[0] - o.frente[2], q[1] - o.frente[3]) < 0.3) || (Math.hypot(q[0] - o.frente[0], q[1] - o.frente[1]) < 0.3 && Math.hypot(p[0] - o.frente[2], p[1] - o.frente[3]) < 0.3)));
+        const cF = lado ? new Color(lado.c) : cFach, cA = lado ? cF : cAlta; ctx.pared = cF; ctx.paredAlta = cA;
         const aMedida = anillo === ext && a === principal ? medida : undefined;
         const conFachada = anillo === ext && !ruina && !medianera;
         const P = new Pared(p[0], p[1], ux, uz, L);
@@ -306,7 +308,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
     const gm = suelo(p[0] + ux * L / 2 + uz * 0.6, p[1] + uz * L / 2 - ux * 0.6);
           // El mazo de cables solo va donde se ve en Street View (ficha `cb`).
           if (f.cb && a === principal) {
-            const yc = gm + f.cb;
+            const yc = Math.min(gm + f.cb, ale - 0.38);
             if (!ctx.cortes.some((h) => h.y0 < yc + 0.1 && h.y1 > yc - 0.1)) cables(dm, P, yc, rnd('cb') * 99);
           }
           for (const [s0, y] of ctx.cont) for (const sv of [s0, s0 + 0.5, s0 - 0.5, s0 + 0.9, s0 - 0.9]) {
@@ -368,8 +370,8 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
           const au = alto(u[0], u[1]), aw = alto(w[0], w[1]);
           let lu = base, lw = base;
           if (hq && enHueco(u, w)) {
-            if (hq.y0 !== undefined && hq.y0 > base + 0.05) banda(u, w, base, base, hq.y0, hq.y0, cFach, tipo === 1 || tipo === 4 || tipo === 5 ? tipo : tipo);
-            banda(u, w, hq.y, hq.y, au, aw, cFach, tipo === 1 || tipo === 4 || tipo === 5 ? tipo : tipo);
+            if (hq.y0 !== undefined && hq.y0 > base + 0.05) banda(u, w, base, base, hq.y0, hq.y0, cF, tipo === 1 || tipo === 4 || tipo === 5 ? tipo : tipo);
+            banda(u, w, hq.y, hq.y, au, aw, cF, tipo === 1 || tipo === 4 || tipo === 5 ? tipo : tipo);
             continue;
           }
           if (hz && !medianera) {
@@ -380,17 +382,17 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
           if (f.m === 'x') {
             const pu = Math.min(Math.max(yPiso, lu), au), pw = Math.min(Math.max(yPiso, lw), aw);
             if (f.pb === 2) {
-              banda(u, w, lu, lw, pu, pw, cFach, (f.pj ? 6 : 3) + qq);
+              banda(u, w, lu, lw, pu, pw, cF, (f.pj ? 6 : 3) + qq);
               banda(u, w, pu, pw, au, aw, cPied, tipoPiedra);
             } else {
               banda(u, w, lu, lw, pu, pw, cPied, tipoPiedra);
-              banda(u, w, pu, pw, au, aw, cFach, 3 + qq);
+              banda(u, w, pu, pw, au, aw, cF, 3 + qq);
             }
           } else if (f.c2 || f.m2) {
             const pu = Math.min(Math.max(yPiso, lu), au), pw = Math.min(Math.max(yPiso, lw), aw);
-            banda(u, w, lu, lw, pu, pw, cFach, tipo);
-            banda(u, w, pu, pw, au, aw, cAlta, tipo2);
-          } else banda(u, w, lu, lw, au, aw, cFach, tipo === 1 || tipo === 4 || tipo === 5 || tipo >= 7 ? tipo : tipo + qq);
+            banda(u, w, lu, lw, pu, pw, cF, tipo);
+            banda(u, w, pu, pw, au, aw, cA, tipo2);
+          } else banda(u, w, lu, lw, au, aw, cF, tipo === 1 || tipo === 4 || tipo === 5 || tipo >= 7 ? tipo : tipo + qq);
         }
         m.marco = null;
         if (!conFachada) continue;
@@ -518,7 +520,7 @@ function compuesta(m: Malla, P: Pared, c: Ctx, h: string, g: (s: number) => numb
         else if (t === 'H') porche(m, P, s, gs, Math.min(1.6, hueco - 0.3), Math.min(2.4, ale - gs - 0.5), c);
         else if (t === 'D') puertaEntornada(m, P, s, gs, Math.min(1.05, hueco - 0.3), Math.min(2.2, ale - gs - 0.5), c);
         else if (t === 'P') puertaCasa(m, P, s, gs, c, false, false, q?.w, !!q);
-        else if (t === 'A') puertaCasa(m, P, s, gs, c, true, false, Math.min(2.5, hueco - 0.2));
+        else if (t === 'A') puertaCasa(m, P, s, gs, c, true, false, q?.w ?? Math.min(2.5, hueco - 0.2), !!q);
         else if (t === 'G') porton(m, P, s, gs, q?.w ?? Math.min(f.gw ?? (f.m === 'b' ? 3.6 : 2.6), w), Math.min(f.gh ?? (f.m === 'b' ? 3.6 : 2.7), ale - gs - 0.5), c.carp, f.po === 'metal' || f.m === 'b', c);
         else if (t === 'V' || t === 'R' || t === 'B') ventana(m, P, s, gs + 1.0, gs + 2.2, q?.w ?? Math.min(0.85, w), c, { reja: t === 'R' || (!!f.rj && hueco < 2), persiana: true, alfeizar: true });
         else if (t === 'v') ventana(m, P, s, gs + 1.7, gs + 2.3, Math.min(0.55, w), c, { persiana: false, alfeizar: false });

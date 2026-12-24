@@ -4,12 +4,14 @@ import { azar, type Datos } from '../datos';
 import { MAT, matiz, type Malla, type V3 } from './malla';
 import type { Segmento } from './edificios';
 import { detalles } from './detalles';
+import { faldonCerrado } from './bordes';
 
 type P2 = [number, number];
 export function mallaPropia(d: Datos, suelo: (x: number, z: number) => number, m: Malla, segs: Segmento[]) {
   detalles(suelo, m, segs);
   const z = d.zonas.find((q) => q.nombre === 'Plaza San Vitores'); if (!z) return;
   const r: P2[] = []; for (let k = 0; k < z.p.length; k += 2) r.push([z.p[k], z.p[k + 1]]);
+  faldonCerrado(m, r, suelo, 0.165, '#8f6152', MAT.hormigon);
   // Celdas de 3 m giradas con la fachada de la iglesia y recortadas por el contorno de la plaza.
   const u: P2 = [0.935, -0.355], w: P2 = [0.355, 0.935], C = 3, J = 0.02;
   const a = r.map(([x, y]): P2 => [x * u[0] + y * u[1], x * w[0] + y * w[1]]);
