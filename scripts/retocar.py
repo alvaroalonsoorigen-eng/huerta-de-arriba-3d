@@ -55,6 +55,9 @@ def terreno(x, z):
 for v in t.get('volumenes', []):
     fuera = {v['id'], *v.get('quita', [])}; hs = [terreno(*p) for p in pts(v['p'])]
     d['edificios'] = [e for e in d['edificios'] if e['id'] not in fuera] + [dict({k: x for k, x in v.items() if k not in ('quita', 'n')}, fuente='aerea', h0=v.get('h0', round(min(hs), 1)), h1=v.get('h1', round(max(hs), 1)), fachada=dict(v['fachada']))]
+# "planta": contornos con algún vértice más, sin cambiar la forma.
+for e in d['edificios']:
+    if e['id'] in t.get('planta', {}): e['p'] = t['planta'][e['id']]
 # Casas que el Catastro parte en varios volúmenes con la misma altura y que en la calle son una sola fachada (Street View).
 for ref, partes in json.load(open(R + '/scripts/street_view.json')).get('fundir', {}).items():
     g = [next((e for e in d['edificios'] if e['id'].startswith(ref) and e['id'].endswith('_part' + str(k))), None) for k in partes]
@@ -172,6 +175,7 @@ d['solares'] = (d.get('solares') or []) + [p for p in solares if p not in (d.get
 antes = len(d['tapias'])
 if not os.path.exists(R + '/data/raw/tapias-auto.json') or not d.get('soloVistos'): json.dump(d['tapias'], open(R + '/data/raw/tapias-auto.json', 'w'))
 M = json.load(open(R + '/scripts/muros.json')) if os.path.exists(R + '/scripts/muros.json') else []
+M += t.get('muros', [])
 d['tapias'], d['tapiaTipos'] = [m['p'] for m in M], [dict({'porton': 'no'}, **{k: v for k, v in m.items() if k not in ('p', 'n', 'id')}) for m in M]
 d['soloVistos'] = 1
 d['mobiliario'] = PC.get('mobiliario', [])

@@ -300,6 +300,77 @@
     "kp": "#2f6a4a"
    },
    "n": "Caseta de dos alturas del depósito (foto del Catastro de 2015 y foto aérea). El Catastro la une al depósito bajo. Fondo de 4 m según la foto aérea; alto estimado con la puerta."
+  },
+  {
+   "id": "002401100VM96C_part1",
+   "p": [
+    -84.5,
+    105.9,
+    -93.1,
+    112.5,
+    -89.2,
+    117,
+    -81.3,
+    109.2
+   ],
+   "color": "#8f4b48",
+   "uso": "residencial",
+   "ano": 1920,
+   "plantas": 1,
+   "fachada": {
+    "m": "m",
+    "c": "#a8967e",
+    "k": "#2f8a48",
+    "frente": [
+     -84.5,
+     105.9,
+     -93.1,
+     112.5
+    ],
+    "h": "R@3.3:0.8 v@4.4:0.4 G@7.9:2.4",
+    "po": "metal",
+    "gh": 2.5
+   },
+   "n": "Tejado de chapa rojiza en pico sobre el portón (foto del Catastro). Con uso industrial el motor no deja girar el caballete."
+  }
+ ],
+ "planta": {
+  "3230505VM9633S_part1": [
+   -61.9,
+   -155.2,
+   -64.5,
+   -163.9,
+   -69.9,
+   -163.5,
+   -69.5,
+   -154.4,
+   -64.3,
+   -154.94
+  ]
+ },
+ "muros": [
+  {
+   "p": [
+    65.2,
+    106,
+    68.6,
+    104.2,
+    66.5,
+    101.2,
+    72.6,
+    97.2,
+    77.5,
+    103.6,
+    68.1,
+    109.6
+   ],
+   "tipo": "piedra",
+   "alto": 2.4,
+   "color": "#cdbb8c",
+   "remate": "nada",
+   "marco": 5,
+   "porton": "no",
+   "n": "Obra de Mayor sin cubierta (Street View, marzo de 2025): bloque amarillento de 2 a 2,7 m, abierta a la calle. Trazado del Catastro; qué lados están levantados, estimado"
   }
  ]
 }

@@ -4,6 +4,8 @@ export type Edificio = {
   fuente?: string; especial?: string; at?: number; eje?: [number, number]; fachada?: Fachada;
 };
 export type Fachada = {
+  /** cu: cubierta de placa ondulada gris en vez de teja. */
+  cu?: 'placa';
   m: string; c: string; k: string; b?: number; arco?: number; z?: number; e?: string; frente?: number[]; h?: string;
   zc?: string; pb?: number; pj?: number; rc?: string; q?: number; al?: string; bc?: number; mi?: number; ch?: number;
   rj?: number; po?: string; pu?: string; te?: number; mp?: number;
@@ -27,6 +29,7 @@ type Json = {
   arboles?: number[][];
   tapias?: number[][];
   tapiaTipos?: TipoTapia[];
+  parcelas?: import('./mundo/parcelas').Parcelas;
   sinContencion?: number[][];
   /** 1 si los muros son solo los vistos en Street View: sin contenciones automáticas. */
   soloVistos?: number;

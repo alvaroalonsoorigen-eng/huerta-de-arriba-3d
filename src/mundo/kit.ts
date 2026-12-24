@@ -9,8 +9,8 @@ export const PIEDRA = '#cbbb9f', SILLAR = '#cdb994', LADRILLO = '#b98a62', LADRI
 export const PIZARRA = '#3b4047', HUECO = '#2a2724', FORJA = '#1f1d1b', MADERA = '#6b4a32', AZUL = '#7f9fb5', ANIL = '#3f7fd0';
 export const REVOCO = '#cfc3ac';
 export const ARRIBA: V3 = [0, 1, 0];
-// Tipos de aparejo del sombreador: 1 sillar, 2 mampostería, 3 revoco, 4 ladrillo.
-export const SILLERIA = 1, MAMPOSTERIA = 2, ENLUCIDO = 3, DE_LADRILLO = 4;
+// Tipos de aparejo del sombreador: 1 sillar, 2 mampostería, 3 revoco, 4 ladrillo, 9 tendido pardo manchado.
+export const SILLERIA = 1, MAMPOSTERIA = 2, ENLUCIDO = 3, DE_LADRILLO = 4, MANCHADO = 9;
 
 
 export function kit(m: Malla, d: Malla, segmentos: Segmento[], piedras: string[] = []) {

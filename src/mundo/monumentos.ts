@@ -3,7 +3,7 @@ import { azar } from '../datos';
 import { type Malla, MAT, type V3 } from './malla';
 import type { Segmento } from './edificios';
 import { cotaOriginal } from './rio';
-import { ARRIBA, SILLERIA, MAMPOSTERIA, ENLUCIDO, DE_LADRILLO, HUECO, FORJA, MADERA, kit, type P2 } from './kit';
+import { ARRIBA, SILLERIA, MAMPOSTERIA, ENLUCIDO, DE_LADRILLO, MANCHADO, HUECO, FORJA, MADERA, kit, type P2 } from './kit';
 import { Pared } from './pared';
 
 /** Parcelas del Catastro que se sustituyen por el modelo hecho a mano. */
@@ -190,10 +190,10 @@ export function mallaMonumentos(m: Malla, d: Malla, suelo: (x: number, z: number
   {
     const A: P2 = [-36.4, 65.6], B: P2 = [-31.1, 62.9], C: P2 = [-36.6, 54.8], D: P2 = [-42, 57.6], R: P2[] = [A, B, C, D], L = Math.hypot(B[0] - A[0], B[1] - A[1]), w0 = plano(A, B, 0), y = suelo(w0.en(L / 2, 0, 1)[0], w0.en(L / 2, 0, 1)[2]);
     const BL = '#e9e5dc', LAD = '#9c5a45', LAD2 = '#8a4c3a', al = 5.25, cu = 7.35, f1 = 2.75, fr = haciaFuera(R, 0), v3 = (s: number, h: number, v: number) => w0.en(s, y + h, v), hondo = 9.7;
-    R.forEach((a, k) => { const b = R[(k + 1) % 4], n = haciaFuera(R, k); seg.push([a[0], a[1], b[0], b[1]]); piedra(() => { if (k === 0) { muro(a, b, y - 2, y - 2, y + f1, y + f1, '#d9d3c6', MAMPOSTERIA, n); muro(a, b, y + f1, y + f1, y + al, y + al, BL, ENLUCIDO, n); } else muro(a, b, y - 2, y - 2, y + al, y + al, k === 3 ? '#9b7260' : '#cfc7b8', ENLUCIDO, n); }); });
+    R.forEach((a, k) => { const b = R[(k + 1) % 4], n = haciaFuera(R, k); seg.push([a[0], a[1], b[0], b[1]]); piedra(() => { if (k === 0) { muro(a, b, y - 2, y - 2, y + f1, y + f1, '#d9d3c6', MAMPOSTERIA, n); muro(a, b, y + f1, y + f1, y + al, y + al, BL, ENLUCIDO, n); } else muro(a, b, y - 2, y - 2, y + al, y + al, k === 3 ? '#9b7260' : '#cfc7b8', k === 3 ? MANCHADO : ENLUCIDO, n); }); });
     // hastiales y tejado a dos aguas, con la cumbrera paralela a la calle
     const mi: P2 = [(A[0] + D[0]) / 2, (A[1] + D[1]) / 2], md: P2 = [(B[0] + C[0]) / 2, (B[1] + C[1]) / 2];
-    piedra(() => { for (const [a, b, c, t] of [[D, A, mi, '#9b7260'], [B, C, md, '#cfc7b8']] as [P2, P2, P2, string][]) { const n: V3 = a === D ? haciaFuera(R, 3) : haciaFuera(R, 1); muro(a, c, y + al, y + al, y + al, y + cu, t, ENLUCIDO, n); muro(c, b, y + al, y + al, y + cu, y + al, t, ENLUCIDO, n); } });
+    piedra(() => { for (const [a, b, c, t] of [[D, A, mi, '#9b7260'], [B, C, md, '#cfc7b8']] as [P2, P2, P2, string][]) { const n: V3 = a === D ? haciaFuera(R, 3) : haciaFuera(R, 1); const ti = a === D ? MANCHADO : ENLUCIDO; muro(a, c, y + al, y + al, y + al, y + cu, t, ti, n); muro(c, b, y + al, y + al, y + cu, y + al, t, ti, n); } });
     const te = '#a4553f', V0 = 0.62, caida = (cu - al) / (hondo / 2), h0 = al - V0 * caida;
     m.con(MAT.teja, () => { m.quad(v3(-0.12, h0 + 0.12, V0), v3(L + 0.12, h0 + 0.12, V0), v3(L + 0.12, cu + 0.12, -hondo / 2), v3(-0.12, cu + 0.12, -hondo / 2), te, ARRIBA); m.quad(v3(-0.12, al - 0.1, -hondo - 0.35), v3(L + 0.12, al - 0.1, -hondo - 0.35), v3(L + 0.12, cu + 0.12, -hondo / 2), v3(-0.12, cu + 0.12, -hondo / 2), te, ARRIBA); });
     m.con(MAT.madera, () => { m.quad(v3(-0.12, h0, V0), v3(L + 0.12, h0, V0), v3(L + 0.12, al, 0), v3(-0.12, al, 0), '#4b3222', [0, -1, 0]); m.quad(v3(-0.12, h0, V0), v3(L + 0.12, h0, V0), v3(L + 0.12, h0 + 0.12, V0), v3(-0.12, h0 + 0.12, V0), '#3d2a1e', fr); for (let s = 0.1; s < L; s += 0.48) { m.quad(v3(s, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 - 0.1, V0 - 0.05), v3(s + 0.1, al - 0.12, 0), v3(s, al - 0.12, 0), '#3d2a1e', [0, -1, 0]); m.quad(v3(s, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 + 0.02, V0 - 0.05), v3(s, h0 + 0.02, V0 - 0.05), '#3d2a1e', fr); } });
@@ -242,14 +242,21 @@ export function mallaMonumentos(m: Malla, d: Malla, suelo: (x: number, z: number
     { const q = mez(SO, SE, 0.17), D1: P2 = mez(SO, NO, 0.45), D2: P2 = mez(SE, NE, 0.45), osc = '#4a4640', yq = yb + (ya - yb) * 0.17; const nf: V3 = [n1[0], 0, n1[2]];
       m.con(MAT.hormigon, () => { muro(D1, D2, g(D1) - 1, g(D2) - 1, yb, ya, osc, ENLUCIDO, nf); muro(q, mez(D1, D2, 0.17), g(q) - 1, g(D1) - 1, yq, yq, '#6a665e', ENLUCIDO, [S1.en(1, 0, 0)[0] - S1.en(0, 0, 0)[0], 0, S1.en(1, 0, 0)[2] - S1.en(0, 0, 0)[2]]); });
       // poste, viga, malla y trastos detrás
-      const b = S1.L; m.con(MAT.madera, () => { S1.caja(b * 0.17, b - 0.05, yb - y1 - 0.02, yb - y1 + 0.16, 0.02, '#5b4a3a'); });
+      const b = S1.L; m.con(MAT.madera, () => { // La viga del frente sube con la cubierta: recta dejaba un hueco en cuña contra la casa.
+        const hv = (s: number) => yb - y1 + (ya - yb) * (s / b), [s0, s1] = [b * 0.17, b - 0.02], e = S1.en, at: V3 = [-n1[0], 0, -n1[2]];
+        m.quad(e(s0, hv(s0) - 0.16, 0.02), e(s1, hv(s1) - 0.16, 0.02), e(s1, hv(s1) + 0.03, 0.02), e(s0, hv(s0) + 0.03, 0.02), '#5b4a3a', n1);
+        m.quad(e(s0, hv(s0) - 0.16, -0.12), e(s1, hv(s1) - 0.16, -0.12), e(s1, hv(s1) + 0.03, -0.12), e(s0, hv(s0) + 0.03, -0.12), '#5b4a3a', at);
+        m.quad(e(s0, hv(s0) - 0.16, 0.02), e(s1, hv(s1) - 0.16, 0.02), e(s1, hv(s1) - 0.16, -0.12), e(s0, hv(s0) - 0.16, -0.12), '#4a3c2f', [0, -1, 0]);
+        for (const q of [0.45, 0.72, 0.98]) S1.caja(b * q + 0.01, b * q + 0.05, 1.7, hv(b * q) - 0.14, 0.03, '#5b4a3a'); });
       for (const s of [0.18, 0.45, 0.72, 0.98]) S1.caja(b * s, b * s + 0.06, -0.3, 1.75, 0.05, '#7d8385'); S1.caja(b * 0.18, b * 0.99, 1.7, 1.75, 0.05, '#7d8385');
       d.con(MAT.metal, () => { for (let s = b * 0.19; s < b * 0.98; s += 0.16) { const [x0, , z0] = S1.en(s, 0, 0.03), [x1, , z1] = S1.en(s + 0.012, 0, 0.03); d.quad([x0, y1 - 0.1, z0], [x1, y1 - 0.1, z1], [x1, y1 + 1.7, z1], [x0, y1 + 1.7, z0], '#8a9092', n1); } for (let h = 0.1; h < 1.7; h += 0.16) { const [x0, , z0] = S1.en(b * 0.18, 0, 0.03), [x1, , z1] = S1.en(b * 0.98, 0, 0.03); d.quad([x0, y1 + h, z0], [x1, y1 + h, z1], [x1, y1 + h + 0.012, z1], [x0, y1 + h + 0.012, z0], '#8a9092', n1); } });
       m.con(MAT.madera, () => { for (const [s, w, h, c] of [[2.6, 1.1, 0.75, '#6b5540'], [4.3, 0.9, 1.05, '#57483a'], [5.7, 1.3, 0.6, '#74604a']] as [number, number, number, string][]) S1.caja(s, s + w, -0.3, h, -0.9, c); }); }
     // cubierta: fibrocemento ondulado hacia la calle y teja vieja en el tramo del sur
     { const e = ensanchar(R, 0.22), P = (a: P2, h: number): V3 => [a[0], h, a[1]], c0 = mez(e[0], e[1], 0.62), c1 = mez(e[3], e[2], 0.62), h0 = yb + 0.02, h1 = ya + 0.05; void n1;
       m.con(MAT.hormigon, () => { m.quad(P(e[0], h0), P(c0, h0), P(c1, h1), P(e[3], h1), '#a39f94', ARRIBA); m.quad(P(e[0], h0), P(c0, h0), P(c0, h0 + 0.05), P(e[0], h0 + 0.05), '#8e8a80', haciaFuera(R, 0)); for (let k = 0; k < 34; k++) { const t0 = k / 34, t1 = t0 + 0.012, a = mez(e[0], c0, t0), b = mez(e[0], c0, t1), c = mez(e[3], c1, t1), f = mez(e[3], c1, t0); m.quad(P(a, h0 + 0.045), P(b, h0 + 0.045), P(c, h1 + 0.045), P(f, h1 + 0.045), k % 3 ? '#b5b1a5' : '#8b877c', ARRIBA); } });
-      m.con(MAT.teja, () => { m.quad(P(c0, h0 + 0.05), P(e[1], h0 + 0.05), P(e[2], h1 + 0.08), P(c1, h1 + 0.08), '#94675a', ARRIBA); }); m.con(MAT.madera, () => { m.quad(P(e[0], h0 - 0.01), P(e[1], h0 - 0.01), P(e[2], h1 - 0.01), P(e[3], h1 - 0.01), '#4e4336', [0, -1, 0]); m.quad(P(e[1], h0 - 0.02), P(e[2], h1 - 0.02), P(e[2], h1 + 0.09), P(e[1], h0 + 0.06), '#5b4a3a', n1); }); }
+      m.con(MAT.teja, () => { m.quad(P(c0, h0 + 0.05), P(e[1], h0 + 0.05), P(e[2], h1 + 0.08), P(c1, h1 + 0.08), '#8f7362', ARRIBA); });
+      // Remate del corte: la teja monta sobre la placa con su canto a la vista en todo el largo.
+      m.con(MAT.barro, () => { const w = 0.14 / Math.hypot(e[1][0] - e[0][0], e[1][1] - e[0][1]), b0 = mez(e[0], e[1], 0.62 - w), b1 = mez(e[3], e[2], 0.62 - w), f = haciaFuera([b0, c0, c1, b1], 3); m.quad(P(b0, h0 + 0.13), P(c0, h0 + 0.13), P(c1, h1 + 0.14), P(b1, h1 + 0.14), '#8a6555', ARRIBA); m.quad(P(b0, h0 + 0.02), P(b1, h1 + 0.02), P(b1, h1 + 0.14), P(b0, h0 + 0.13), '#74513f', f); m.quad(P(c0, h0 + 0.04), P(c1, h1 + 0.06), P(c1, h1 + 0.14), P(c0, h0 + 0.13), '#74513f', [-f[0], 0, -f[2]]); }); m.con(MAT.madera, () => { m.quad(P(e[0], h0 - 0.01), P(e[1], h0 - 0.01), P(e[2], h1 - 0.01), P(e[3], h1 - 0.01), '#4e4336', [0, -1, 0]); m.quad(P(e[1], h0 - 0.02), P(e[2], h1 - 0.02), P(e[2], h1 + 0.09), P(e[1], h0 + 0.06), '#5b4a3a', n1); }); }
     // Dos ventanucos de la casa de piedra que asoma por detrás, por encima de la cubierta.
     { const C = plano(NE, [-20.3, 76.8], g(NE)); for (const [q, w, h0, h1] of [[0.9, 0.6, 3.75, 4.6], [6.7, 0.5, 3.95, 4.5]]) { C.rect(q - 0.08, q + w + 0.08, h0 - 0.08, h1 + 0.08, 0.02, '#8c7a60'); C.rect(q, q + w, h0, h1, 0.04, HUECO); C.rect(q + w / 2 - 0.02, q + w / 2 + 0.02, h0, h1, 0.05, '#4a4038'); } }
     // puerta metálica del lado norte

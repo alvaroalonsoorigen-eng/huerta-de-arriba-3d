@@ -95,7 +95,7 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
       }
     }
     s.uv = q / t; s.fuerza = rel;
-    bool revoco = tipo == 3. || tipo == 7.;
+    bool revoco = tipo == 3. || tipo == 7. || tipo == 9.;
     vec3 g = revoco ? granoVario(s.uv, capa, 0.5) : grano(s.uv, capa, f);
     s.c = c * g;
     s.rel = relie(s.uv, capa).rgb;
@@ -130,6 +130,11 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
       s.c = mix(mix(cl, c * 0.62, 0.12), mix(c * 0.52, cl, pz), nit);
       vec2 g = vec2(x < an * 0.5 ? -1. : 1., y < hf * 0.5 ? -1. : 1.) * step(bo, vec2(0.016)) * nit;
       s.rel = vec3(s.rel.xy + 0.35 * g, 0.9); s.fuerza = 1.;
+    }
+    if (tipo == 9.) {
+      // Hastial de tendido pardo rojizo, liso y muy manchado: cercos grandes, rojizos y negruzcos.
+      s.c = mix(s.c, vec3(0.27, 0.1, 0.055) * grano(s.uv, capa, 0.6), 0.4 * smoothstep(0.46, 0.66, nubes(q * vec2(0.9, 0.6) + 23.)));
+      s.c *= mix(0.78, 1.2, smoothstep(0.3, 0.62, nubes(q * vec2(1.6, 0.7) + 4.)));
     }
     if (tipo == 8.) {
       // Ladrillo cara vista: soga de 24 cm y tendel oscuro rehundido.
