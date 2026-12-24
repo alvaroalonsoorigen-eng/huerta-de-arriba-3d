@@ -1,1 +1,243 @@
-{}
+{
+ "volumenes": [
+  {
+   "id": "3130501VM9633S_part2",
+   "p": [
+    -152.3,
+    -157.7,
+    -146.9,
+    -157.3,
+    -146.2,
+    -165.3,
+    -151.6,
+    -165.8
+   ],
+   "color": "#a24c39",
+   "uso": "residencial",
+   "plantas": 1,
+   "at": 2.55,
+   "fachada": {
+    "m": "r",
+    "c": "#c87850",
+    "k": "#5a3a30",
+    "pd": 0.02,
+    "vu": 0.1,
+    "frente": [
+     -152.3,
+     -157.7,
+     -146.9,
+     -157.3
+    ],
+    "no": 4,
+    "h": "V@1.2:1.6 A@3.9:1.9"
+   },
+   "n": "Casa sobre terraza (terrazas.ts): el tejado a cuatro aguas se dibuja allí",
+   "ano": 1980,
+   "h0": -3,
+   "h1": -3,
+   "quita": [
+    "3130501VM9633S_part1",
+    "3130501VM9633S_part3"
+   ],
+   "eje": [
+    0.9966,
+    0.0829
+   ]
+  },
+  {
+   "id": "aerea-3230207",
+   "p": [
+    -101.1,
+    -145.2,
+    -97.1,
+    -145.3,
+    -95.1,
+    -137,
+    -101.1,
+    -136.7
+   ],
+   "color": "#b07a68",
+   "uso": "agricola",
+   "plantas": 1,
+   "at": 2.8,
+   "fachada": {
+    "m": "r",
+    "c": "#c4b49c",
+    "k": "#7a6a58"
+   },
+   "n": "Dos aguas, cumbrera este a oeste; paredes no vistas",
+   "eje": [
+    1,
+    0
+   ]
+  },
+  {
+   "id": "aerea-3230805",
+   "p": [
+    -54.5,
+    -85.6,
+    -52.2,
+    -85.6,
+    -52.2,
+    -80.2,
+    -54.7,
+    -80.2
+   ],
+   "color": "#b9775c",
+   "uso": "agricola",
+   "plantas": 1,
+   "at": 2.3,
+   "fachada": {
+    "m": "r",
+    "c": "#c4b49c",
+    "k": "#7a6a58"
+   },
+   "n": "Cobertizo; paredes no vistas"
+  },
+  {
+   "id": "aerea-3229611",
+   "p": [
+    -60.4,
+    -24.7,
+    -56.7,
+    -26.5,
+    -55.4,
+    -24.7,
+    -59.1,
+    -22.7
+   ],
+   "color": "#c08a66",
+   "uso": "agricola",
+   "plantas": 1,
+   "at": 2.4,
+   "fachada": {
+    "m": "r",
+    "c": "#c4b49c",
+    "k": "#7a6a58"
+   },
+   "n": "Anexo; paredes no vistas"
+  },
+  {
+   "id": "aerea-caseta-1",
+   "p": [
+    108.6,
+    109.9,
+    112.8,
+    109.9,
+    112.8,
+    114.2,
+    108.6,
+    113.8
+   ],
+   "color": "#a8896c",
+   "uso": "agricola",
+   "plantas": 1,
+   "at": 2.4,
+   "fachada": {
+    "m": "r",
+    "c": "#b8a88e",
+    "k": "#7a6a58"
+   },
+   "n": "Caseta; paredes no vistas"
+  },
+  {
+   "id": "aerea-caseta-2",
+   "p": [
+    109.4,
+    115.3,
+    113,
+    115,
+    113,
+    118.6,
+    110.6,
+    119.8,
+    109,
+    119.2
+   ],
+   "color": "#b8674e",
+   "uso": "agricola",
+   "plantas": 1,
+   "at": 2.4,
+   "fachada": {
+    "m": "r",
+    "c": "#b8a88e",
+    "k": "#7a6a58"
+   },
+   "n": "Caseta; paredes no vistas"
+  },
+  {
+   "id": "09176A00200014_part1",
+   "p": [
+    -167.7,
+    -245.2,
+    -157.4,
+    -241.9,
+    -160.6,
+    -231.1,
+    -172.3,
+    -236.1
+   ],
+   "color": "#b56a4a",
+   "uso": "industrial",
+   "plantas": 1,
+   "at": 2.8,
+   "fachada": {
+    "m": "r",
+    "c": "#c4b49c",
+    "k": "#7a6a58"
+   },
+   "n": "Nave de 2017 donde la enseña la foto aérea; cumbrera de oeste a este",
+   "quita": [
+    "09176A00200014_part2"
+   ],
+   "eje": [
+    0.95,
+    0.3
+   ]
+  },
+  {
+   "id": "aerea-09176A00500239-torre",
+   "p": [
+    329.8,
+    357,
+    332,
+    359.9,
+    335.2,
+    357.5,
+    333,
+    354.6
+   ],
+   "color": "#8b94a0",
+   "uso": "industrial",
+   "plantas": 2,
+   "at": 4.8,
+   "fachada": {
+    "m": "r",
+    "c": "#c2beb2",
+    "k": "#2f6a4a",
+    "pd": 0.02,
+    "vu": 0.25,
+    "at": 4.8,
+    "frente": [
+     329.8,
+     357,
+     332,
+     359.9
+    ],
+    "h": "P@2.75:0.8/V@0.9:1.1 V@2.5:1.1",
+    "otras": [
+     {
+      "frente": [
+       333,
+       354.6,
+       329.8,
+       357
+      ],
+      "h": "_/V@1.2:1.2 V@2.85:1.4"
+     }
+    ]
+   },
+   "n": "Caseta de dos alturas del depósito (foto del Catastro de 2015 y foto aérea). El Catastro la une al depósito bajo. Fondo de 4 m según la foto aérea; alto estimado con la puerta."
+  }
+ ]
+}

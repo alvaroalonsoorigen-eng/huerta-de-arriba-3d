@@ -4,11 +4,12 @@ import { azar, type Datos } from '../datos';
 import { MAT, matiz, type Malla, type V3 } from './malla';
 import type { Segmento } from './edificios';
 import { detalles } from './detalles';
+import { mallaCobertizos, mallaTerraza } from './terrazas';
 import { faldonCerrado } from './bordes';
 
 type P2 = [number, number];
 export function mallaPropia(d: Datos, suelo: (x: number, z: number) => number, m: Malla, segs: Segmento[]) {
-  detalles(suelo, m, segs);
+  detalles(suelo, m, segs); mallaTerraza(m, segs); mallaCobertizos(m, segs, suelo);
   const z = d.zonas.find((q) => q.nombre === 'Plaza San Vitores'); if (!z) return;
   const r: P2[] = []; for (let k = 0; k < z.p.length; k += 2) r.push([z.p[k], z.p[k + 1]]);
   faldonCerrado(m, r, suelo, 0.165, '#8f6152', MAT.hormigon);

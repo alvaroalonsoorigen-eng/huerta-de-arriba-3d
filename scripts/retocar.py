@@ -45,6 +45,16 @@ def funde(a, b):
         if ig(act[1], r[0]) and todos: return None
     # Quita los puntos que quedan en mitad de una fachada recta.
     return [p for i, p in enumerate(r) if ds(p, r[i - 1], r[(i + 1) % len(r)])[0] > .12]
+# Cota del terreno original (IGN) en un punto, para apoyar los volúmenes que no trae el Catastro.
+import struct
+_c = d['terreno']['casco']; _b = open(R + '/data/raw/terreno-original.bin', 'rb').read(); _v = struct.unpack_from('<%dh' % (_c['nx'] * _c['nz']), _b, _c['offset'])
+def terreno(x, z):
+    u, w = (x - _c['x0']) / _c['paso'], (z - _c['z0']) / _c['paso']; i, j = int(u), int(w); f, g = u - i, w - j; q = lambda a, e: _v[e * _c['nx'] + a] / 10
+    return q(i, j) * (1 - f) * (1 - g) + q(i + 1, j) * f * (1 - g) + q(i, j + 1) * (1 - f) * g + q(i + 1, j + 1) * f * g
+# "volumenes": construcciones que enseña la foto aérea y no trae el Catastro, o que éste dibuja en otro sitio ("quita": partes a las que sustituye).
+for v in t.get('volumenes', []):
+    fuera = {v['id'], *v.get('quita', [])}; hs = [terreno(*p) for p in pts(v['p'])]
+    d['edificios'] = [e for e in d['edificios'] if e['id'] not in fuera] + [dict({k: x for k, x in v.items() if k not in ('quita', 'n')}, fuente='aerea', h0=v.get('h0', round(min(hs), 1)), h1=v.get('h1', round(max(hs), 1)), fachada=dict(v['fachada']))]
 # Casas que el Catastro parte en varios volúmenes con la misma altura y que en la calle son una sola fachada (Street View).
 for ref, partes in json.load(open(R + '/scripts/street_view.json')).get('fundir', {}).items():
     g = [next((e for e in d['edificios'] if e['id'].startswith(ref) and e['id'].endswith('_part' + str(k))), None) for k in partes]
@@ -116,7 +126,8 @@ for e in eds:
     f = e.setdefault('fachada', {'m': 'r', 'c': '#d8ccb8', 'k': '#6a5a48'})
     for c in capas:
         for k, v in (c or {}).items():
-            if k == 'eje': e['eje'] = v; continue
+            if k in ('eje', 'h0', 'h1'): e[k] = v; continue
+            if k == 'estado': e.pop('estado', None); continue
             # Los huecos solo van en el volumen que da a la calle: el resto del solar no hereda puertas.
             if k == 'h' and not (f.get('frente') or (c or {}).get('frente')): continue
             if v == '' or v == 0: f.pop(k, None) if k != 'h' else f.update(h='_')
@@ -156,7 +167,7 @@ for e in eds:
     a = max(piso, min(max(tope, base + 1.8), a))
     if abs(a - base) > .45: e['at'] = round(a, 2); med += 1
     else: e.pop('at', None)
-d['solares'] = d.get('solares') or solares
+d['solares'] = (d.get('solares') or []) + [p for p in solares if p not in (d.get('solares') or [])]
 # Muros y vallas: solo los vistos en Street View (scripts/muros.json). Los que salían de lindes de parcela se descartan.
 antes = len(d['tapias'])
 if not os.path.exists(R + '/data/raw/tapias-auto.json') or not d.get('soloVistos'): json.dump(d['tapias'], open(R + '/data/raw/tapias-auto.json', 'w'))
@@ -192,12 +203,6 @@ for c in d['calles']:
         while r < L - 1 and dentro(x + (x1 - x) * r / L, z + (z1 - z) * r / L) > 0.45: r += 0.1
         if r > 0.1: c['p'][i], c['p'][i + 2] = round(x + (x1 - x) * r / L, 2), round(z + (z1 - z) * r / L, 2); _n += 1
 print(f'{_n} extremos de calle recortados al borde de la carretera')
-# Casa de Sebastianas partida por el Catastro en tres piezas encajadas: es un solo volumen y sus aleros interiores salían en mitad de la pared.
-casa = {e['id']: e for e in d['edificios'] if e['id'].startswith('3130501VM9633S')}
-if len(casa) == 3:
-    a, b, c3 = (casa['3130501VM9633S_part%d' % k] for k in (1, 2, 3))
-    b.update(plantas=c3['plantas'], at=c3.get('at'), color=c3['color'], h0=min(a['h0'], b['h0'], c3['h0']), h1=max(b['h1'], c3['h1'], a['h1']), p=[-153.8, -156, -148.4, -155.4, -145.9, -155.2, -145.6, -157.8, -144.7, -167.1, -152.7, -167.8]); b.pop('huecos', None)
-    d['edificios'] = [e for e in d['edificios'] if e is not a and e is not c3]
 # Paso entre la iglesia y la 3229613: el Catastro dibuja el alero. La señal limita a 3 m, así que el muro va 0,6 m más adentro.
 for e in d['edificios']:
     if e['id'].startswith('3229613VM9632N'):
