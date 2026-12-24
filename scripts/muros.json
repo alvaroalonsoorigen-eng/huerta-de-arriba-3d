@@ -40,12 +40,16 @@
  },
  {
   "p": [
-   79.6,
+   78.1,
+   122,
+   74.1,
    119.4,
-   76,
-   116.5,
-   80.3,
-   109.3
+   73.2,
+   117.5,
+   76.9,
+   111.2,
+   78,
+   109.6
   ],
   "tipo": "malla",
   "alto": 2.4,
@@ -53,7 +57,9 @@
   "remate": "nada",
   "murete": 1.4,
   "porton": "no",
-  "n": "Murete de mamposteria con malla verde opaca, patio de 3428914 (Mayor 65). Vertice estimado, error hasta 2 m"
+  "n": "Murete de mampostería con malla verde, patio de 3428914 (Mayor 65): trazado de la foto aérea y Street View",
+  "reja_h": 1.0,
+  "reja_color": "#2f7d63"
  },
  {
   "p": [
@@ -140,10 +146,10 @@
  },
  {
   "p": [
-   -42.2,
-   -106,
-   -31,
-   -114.6
+   -41.5,
+   -103.7,
+   -30.5,
+   -111.8
   ],
   "tipo": "malla",
   "remate": "losa",
@@ -155,12 +161,12 @@
  },
  {
   "p": [
-   -42.2,
-   -106,
-   -40.4,
+   -41.5,
+   -103.7,
+   -41.3,
    -101,
-   -38.2,
-   -94.8,
+   -39,
+   -95.5,
    -36.6,
    -91.6
   ],

@@ -392,7 +392,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
             const pu = Math.min(Math.max(yPiso, lu), au), pw = Math.min(Math.max(yPiso, lw), aw);
             banda(u, w, lu, lw, pu, pw, cF, tipo);
             banda(u, w, pu, pw, au, aw, cA, tipo2);
-          } else banda(u, w, lu, lw, au, aw, cF, tipo === 1 || tipo === 4 || tipo === 5 || tipo >= 7 ? tipo : tipo + qq);
+          } else { const tl = lado?.m ? TIPO[lado.m] ?? tipo : tipo; banda(u, w, lu, lw, au, aw, cF, tl === 1 || tl === 4 || tl === 5 || tl >= 7 ? tl : tl + qq); }
         }
         m.marco = null;
         if (!conFachada) continue;

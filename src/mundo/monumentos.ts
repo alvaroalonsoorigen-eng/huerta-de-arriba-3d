@@ -7,7 +7,7 @@ import { ARRIBA, SILLERIA, MAMPOSTERIA, ENLUCIDO, DE_LADRILLO, HUECO, FORJA, MAD
 import { Pared } from './pared';
 
 /** Parcelas del Catastro que se sustituyen por el modelo hecho a mano. */
-const SUSTITUIDAS = new Set<string>(['3329201VM9632N', '3329305VM9632N', '001800400VM96C', '001900900VM96C', '002401800VM96C', '3328303VM9632N', '3328302VM9632N', '002401500VM96C_part2']);
+const SUSTITUIDAS = new Set<string>(['3329201VM9632N', '3329305VM9632N', '001800400VM96C', '001900900VM96C', '002401800VM96C', '3328919VM9632N_part2', '3328303VM9632N', '3328302VM9632N', '002401500VM96C_part2']);
 export const esMonumento = (id: string) => SUSTITUIDAS.has(id.split('_')[0]) || SUSTITUIDAS.has(id);
 
 const DORADA = '#b0946a', DORADA_CLARA = '#a98d62', DORADA_OSCURA = '#8a7049', TEJA_H = '#94675a', CALIZA = '#d6cdb9', CALIZA_OSC = '#bdb19a', GRANITO = '#8f8778', PUERTA = '#5a2f28', PERSIANA = '#c9b797', GRANATE = '#6e4038';
@@ -30,9 +30,10 @@ export function mallaMonumentos(m: Malla, d: Malla, suelo: (x: number, z: number
     const y = suelo(...F(6, -2)), hondo = y - 5, al = 10.6;
     const nave: P2[] = ([[0, 0], [11.7, 0], [11.8, 2.7], [15.2, 2.6], [14.4, 11], [14, 21], [13.6, 27.5], [-1.4, 16.8], [-0.4, 10.7], [-0.3, 8.6], [-1.2, 8.5], [-1.2, 6.9], [-0.1, 6.8]] as P2[]).map((q) => F(...q));
     // Cabecera y contrafuertes del norte: contorno literal del Catastro.
-    nave.splice(7, 0, [-31.3, -25.5], [-34.2, -24.1], [-34.8, -25.5], [-34.1, -26], [-34.7, -27.3], [-45.3, -22.4], [-44.5, -20.2], [-43.6, -20.5], [-43.1, -19], [-45.5, -17.9], [-44.7, -15.9], [-43.7, -16.2]);
+    // Metido 0,26 m: el zócalo y los contrafuertes que sobresalen quedan en el límite de la parcela y no comen calle.
+    nave.splice(7, 0, [-31.39, -25.17], [-34.33, -23.75], [-35.12, -25.59], [-34.43, -26.09], [-34.83, -26.95], [-44.97, -22.26], [-44.34, -20.53], [-43.44, -20.83], [-42.78, -18.86], [-45.17, -17.77], [-44.55, -16.22], [-43.56, -16.51]); nave[19] = [-39.84, -8.23];
     lados(nave, hondo, y + al, DORADA, SILLERIA, [0]);
-    K.cornisa(nave, y + al, DORADA_CLARA); banda(nave, y - 0.3, y + 0.9, 0.12, '#75694a'); banda(nave, y + 0.9, y + 1.02, 0.17, DORADA_CLARA);
+    K.cornisa(nave, y + al, DORADA_CLARA); banda(nave, hondo, y + 0.9, 0.12, '#75694a'); banda(nave, y + 0.9, y + 1.02, 0.17, DORADA_CLARA);
     // pilastras del muro este y ventanas altas del mismo lado
     for (const t of [0.5]) { const w = plano(F(15.2, 2.6), F(13.6, 27.5), y); w.caja(t - 0.4, t + 0.4, 0.9, al - 0.6, 0.14, DORADA_CLARA); w.caja(t - 0.5, t + 0.5, 0.9, 1.35, 0.2, DORADA_OSCURA); }
     dosAguas([F(-0.6, 2.8), F(-1.2, 32.1), F(10.9, 32.4), F(14.8, 2.8)], y + al, F(6, 8), F(5, 27), y + 13.2, TEJA_H, 0.5);
@@ -57,9 +58,9 @@ export function mallaMonumentos(m: Malla, d: Malla, suelo: (x: number, z: number
     for (const s of [0.9, 10.8]) { const p = F(s, 0.1); bola(p[0], p[1], y + 11.6, 1.15); }
     const c = F(e, 0.1), cz = plano(F(e - 0.6, 0), F(e + 0.6, 0), y); cz.caja(0.3, 0.9, 11.6, 12.1, 0.2, DORADA_CLARA); cz.caja(0.5, 0.7, 12.1, 13.6, 0.12, DORADA_CLARA); cz.caja(0.2, 1, 12.8, 13.05, 0.12, DORADA_CLARA); void c;
     // torre
-    const T = ([[-5.4, 10.4], [-0.4, 10.6], [-1.2, 16.8], [-5.4, 16.8]] as P2[]).map((p) => F(...p));
+    const T = ([[-4.85, 10.62], [-0.4, 10.6], [-1.2, 16.58], [-4.85, 16.58]] as P2[]).map((p) => F(...p));
     lados(T, hondo, y + 17, DORADA, SILLERIA);
-    banda(T, y + 12.4, y + 12.7, 0.18, DORADA_CLARA); banda(T, y + 16.8, y + 17.2, 0.35, DORADA_CLARA); banda(T, y - 0.3, y + 0.9, 0.15, '#75694a'); banda(T, y + 0.9, y + 1.02, 0.2, DORADA_CLARA);
+    banda(T, y + 12.4, y + 12.7, 0.18, DORADA_CLARA); banda(T, y + 16.8, y + 17.2, 0.35, DORADA_CLARA); banda(T, hondo, y + 0.9, 0.15, '#75694a'); banda(T, y + 0.9, y + 1.02, 0.2, DORADA_CLARA);
     aPunta(T, y + 17.2, [(T[0][0] + T[2][0]) / 2, y + 18.2, (T[0][1] + T[2][1]) / 2], TEJA_H, 0.2);
     for (const [a, b] of [[T[0], T[1]], [T[1], T[2]], [T[2], T[3]], [T[3], T[0]]] as [P2, P2][]) { const w = plano(a, b, y); w.arco(w.L / 2, 1.9, 13.2, 16.1, 0.04, DORADA_CLARA); w.arco(w.L / 2, 1.4, 13.3, 15.8, 0.07, HUECO); w.rect(w.L / 2 - 0.35, w.L / 2 + 0.35, 13.9, 14.7, 0.09, '#6b5a34'); }
     { const w = plano(T[0], T[1], y); w.rect(2, 3, 6.3, 8, 0.04, DORADA_CLARA); w.rect(2.2, 2.8, 6.5, 7.8, 0.06, HUECO); }
@@ -86,7 +87,7 @@ export function mallaMonumentos(m: Malla, d: Malla, suelo: (x: number, z: number
       e2.caja(2.45, 3.25, 1.5, 2.6, 0.05, RJ); e2.rect(2.63, 3.07, 1.68, 2.42, 0.06, HUECO); e2.caja(5.9, 6, 0.1, al2 - 0.3, 0.12, '#9a9da0');
       n2.caja(1.9, 3.7, 1.6, 3, 0.05, RJ); n2.rect(2.08, 3.52, 1.78, 2.84, 0.06, HUECO); n2.reja(2.08, 3.52, 1.78, 2.84, 0.1, 0.13); sillares(e2, 18, 0.9, 2.8, TONOS, 7); }
     // contrafuertes y cabecera del norte
-    { const yn = suelo(-34, -28.6), c1 = plano([-31.3, -25.5], [-34.2, -24.1], yn), h = y + al - 0.7 - yn, re = plano([-34.2, -24.1], [-34.8, -25.5], yn), N = plano([-34.7, -27.3], [-45.3, -22.4], yn);
+    { const yn = suelo(-34, -28.6), c1 = plano([-31.39, -25.17], [-34.33, -23.75], yn), h = y + al - 0.7 - yn, re = plano([-34.33, -23.75], [-35.12, -25.59], yn), N = plano([-34.83, -26.95], [-44.97, -22.26], yn);
       zocalo(c1, -0.1, c1.L + 0.1, 1.9, 0.26); c1.caja(0, 0.6, 1.9, h, 0.1, DORADA_CLARA); c1.caja(c1.L - 0.6, c1.L, 1.9, h, 0.1, DORADA_CLARA);
       zocalo(re, 0.05, re.L, 1.7, 0.12); re.caja(0.3, 1.2, 3.7, 5.6, 0.05, RJ); re.rect(0.5, 1, 3.95, 5.35, 0.06, HUECO); re.reja(0.5, 1, 3.95, 5.35, 0.09, 0.12);
       zocalo(N, 0, N.L, 1.9, 0.26); N.caja(0, 0.95, 1.9, h, 0.32, DORADA_CLARA); N.caja(N.L - 1.05, N.L, 1.9, h, 0.32, DORADA_CLARA); sillares(N, 70, 2.1, h - 0.6, TONOS, 23);
@@ -221,11 +222,38 @@ export function mallaMonumentos(m: Malla, d: Malla, suelo: (x: number, z: number
       m.con(MAT.madera, () => { for (const g of [-1, 1]) m.quad(pt(c + g * (w + 0.28), b1 - 0.22, v + 0.4), pt(c, b2 - 0.02, v + 0.4), pt(c, b2 + 0.1, v + 0.4), pt(c + g * (w + 0.28), b1 - 0.1, v + 0.4), '#3d2a1e', fr); });
       m.con(MAT.persiana, () => m.quad(pt(c - 0.6, b0 + 0.35, v + 0.03), pt(c + 0.6, b0 + 0.35, v + 0.03), pt(c + 0.6, b1 - 0.12, v + 0.03), pt(c - 0.6, b1 - 0.12, v + 0.03), '#7a5038', fr)); }
     // patio de la izquierda: muros de piedra y portón de tablas viejas
-    { const T: P2[] = [[-39.9, 67.6], [-36.4, 65.6], [-42, 57.6], [-46.1, 59.8]], p = plano(T[0], T[1], y), n = haciaFuera(T, 0), S = 2.7; void n;
+    { const T: P2[] = [[-39.9, 67.6], [-36.4, 65.6], [-42, 57.6], [-46.1, 59.8]], p = plano(T[0], T[1], y), n = haciaFuera(T, 0), S = 2.0; void n;
       T.forEach((a, k) => { const b = T[(k + 1) % 4]; seg.push([a[0], a[1], b[0], b[1]]); if (k !== 1) piedra(() => muro(a, b, y - 2, y - 2, y + S, y + S, '#8d816c', MAMPOSTERIA, haciaFuera(T, k))); });
       const I = ensanchar(T, -0.45); piedra(() => T.forEach((a, k) => { const j = (k + 1) % 4, b = T[j], f = haciaFuera(T, k); m.quad([a[0], y + S, a[1]], [b[0], y + S, b[1]], [I[j][0], y + S, I[j][1]], [I[k][0], y + S, I[k][1]], '#7a705e', ARRIBA); muro(I[k], I[j], y - 2, y - 2, y + S, y + S, '#8d816c', MAMPOSTERIA, [-f[0], 0, -f[2]]); }));
-      p.rect(0.55, 3.45, 0.02, 2.35, 0.03, '#3b3128'); for (let k = 0; k < 17; k++) { const s = 0.57 + k * 0.17; p.caja(s, s + 0.155, 0.04 + ((k * 7) % 5) * 0.015, 2.3 - ((k * 3) % 4) * 0.03, 0.06, k % 3 ? '#6b4a32' : '#4b3222'); } for (const h of [0.45, 1.75]) p.caja(0.57, 3.43, h, h + 0.12, 0.09, '#4b3222'); p.caja(0.45, 3.55, 2.35, 2.6, 0.08, '#5b4a3a');
+      // Portón pequeño de tablas grises, tan alto como la tapia, con un poste a la izquierda (Street View, marzo de 2025).
+      p.rect(0.85, 2.4, 0.02, S, 0.02, '#3b3128'); for (let k = 0; k < 12; k++) { const s = 0.87 + k * 0.127; p.caja(s, s + 0.112, 0.06 + ((k * 7) % 5) * 0.02, 1.86 - ((k * 3) % 4) * 0.035, 0.06, ['#8d8577', '#7d7568', '#978f80'][k % 3]); } for (const h of [0.45, 1.4]) p.caja(0.87, 2.38, h, h + 0.1, 0.085, '#6d6558'); p.caja(0.72, 0.86, -0.1, 2.05, 0.1, '#6b5a48');
       m.con(MAT.teja, () => { const a = p.en(3.3, S, 0.15), b = p.en(p.L, S, 0.15), c = p.en(p.L, S + 0.18, -0.25), e = p.en(3.3, S + 0.18, -0.25); m.quad(a, b, c, e, te, ARRIBA); }); }
+  }
+
+  // ---------- cobertizo bajo del cruce: murete de bloque, cubierta a un agua y frente abierto (Street View, marzo de 2025) ----------
+  {
+    const NO: P2 = [-28.4, 66.6], SO: P2 = [-29.2, 76.4], SE: P2 = [-21.4, 74.3], NE: P2 = [-26.1, 65.5], R: P2[] = [NO, SO, SE, NE], BLQ = '#a7a196', g = (p: P2) => suelo(...p), mez = (a: P2, b: P2, t: number): P2 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    const yb = Math.max(g(NO), g(SO)) + 2.15, ya = yb + 1.05, W = plano(NO, SO, g(mez(NO, SO, 0.5))), n1 = haciaFuera(R, 1), y1 = g(mez(SO, SE, 0.5)), S1 = plano(SO, SE, y1);
+    for (const [a, b] of [[NO, SO], [SO, SE], [NE, NO]]) seg.push([a[0], a[1], b[0], b[1]]);
+    const hiladas = (w: ReturnType<typeof plano>, a: number, b: number, h: number) => { for (let q = 0.05, f = 0; q < h; q += 0.2, f++) { w.rect(a, b, q, q + 0.012, 0.006, '#8f8a80'); for (let s = a + 0.2 + (f % 2) * 0.2; s < b; s += 0.4) w.rect(s, s + 0.011, q, Math.min(h, q + 0.2), 0.006, '#918c82'); } };
+    m.con(MAT.hormigon, () => { muro(NO, SO, g(NO) - 1, g(SO) - 1, yb, yb, BLQ, ENLUCIDO, haciaFuera(R, 0)); muro(NE, NO, g(NE) - 1, g(NO) - 1, ya, yb, BLQ, ENLUCIDO, haciaFuera(R, 3)); const q = mez(SO, SE, 0.17), ym = yb + (ya - yb) * 0.17; muro(SO, q, g(SO) - 1, g(q) - 1, yb, ym, BLQ, ENLUCIDO, n1); });
+    hiladas(W, 0, W.L, yb - W.en(0, 0, 0)[1]); hiladas(S1, 0, S1.L * 0.17, yb - y1);
+    // interior oscuro: fondo, costados y suelo
+    { const q = mez(SO, SE, 0.17), D1: P2 = mez(SO, NO, 0.45), D2: P2 = mez(SE, NE, 0.45), osc = '#4a4640', yq = yb + (ya - yb) * 0.17; const nf: V3 = [n1[0], 0, n1[2]];
+      m.con(MAT.hormigon, () => { muro(D1, D2, g(D1) - 1, g(D2) - 1, yb, ya, osc, ENLUCIDO, nf); muro(q, mez(D1, D2, 0.17), g(q) - 1, g(D1) - 1, yq, yq, '#6a665e', ENLUCIDO, [S1.en(1, 0, 0)[0] - S1.en(0, 0, 0)[0], 0, S1.en(1, 0, 0)[2] - S1.en(0, 0, 0)[2]]); });
+      // poste, viga, malla y trastos detrás
+      const b = S1.L; m.con(MAT.madera, () => { S1.caja(b * 0.17, b - 0.05, yb - y1 - 0.02, yb - y1 + 0.16, 0.02, '#5b4a3a'); });
+      for (const s of [0.18, 0.45, 0.72, 0.98]) S1.caja(b * s, b * s + 0.06, -0.3, 1.75, 0.05, '#7d8385'); S1.caja(b * 0.18, b * 0.99, 1.7, 1.75, 0.05, '#7d8385');
+      d.con(MAT.metal, () => { for (let s = b * 0.19; s < b * 0.98; s += 0.16) { const [x0, , z0] = S1.en(s, 0, 0.03), [x1, , z1] = S1.en(s + 0.012, 0, 0.03); d.quad([x0, y1 - 0.1, z0], [x1, y1 - 0.1, z1], [x1, y1 + 1.7, z1], [x0, y1 + 1.7, z0], '#8a9092', n1); } for (let h = 0.1; h < 1.7; h += 0.16) { const [x0, , z0] = S1.en(b * 0.18, 0, 0.03), [x1, , z1] = S1.en(b * 0.98, 0, 0.03); d.quad([x0, y1 + h, z0], [x1, y1 + h, z1], [x1, y1 + h + 0.012, z1], [x0, y1 + h + 0.012, z0], '#8a9092', n1); } });
+      m.con(MAT.madera, () => { for (const [s, w, h, c] of [[2.6, 1.1, 0.75, '#6b5540'], [4.3, 0.9, 1.05, '#57483a'], [5.7, 1.3, 0.6, '#74604a']] as [number, number, number, string][]) S1.caja(s, s + w, -0.3, h, -0.9, c); }); }
+    // cubierta: fibrocemento ondulado hacia la calle y teja vieja en el tramo del sur
+    { const e = ensanchar(R, 0.22), P = (a: P2, h: number): V3 => [a[0], h, a[1]], c0 = mez(e[0], e[1], 0.62), c1 = mez(e[3], e[2], 0.62), h0 = yb + 0.02, h1 = ya + 0.05; void n1;
+      m.con(MAT.hormigon, () => { m.quad(P(e[0], h0), P(c0, h0), P(c1, h1), P(e[3], h1), '#a39f94', ARRIBA); m.quad(P(e[0], h0), P(c0, h0), P(c0, h0 + 0.05), P(e[0], h0 + 0.05), '#8e8a80', haciaFuera(R, 0)); for (let k = 0; k < 34; k++) { const t0 = k / 34, t1 = t0 + 0.012, a = mez(e[0], c0, t0), b = mez(e[0], c0, t1), c = mez(e[3], c1, t1), f = mez(e[3], c1, t0); m.quad(P(a, h0 + 0.045), P(b, h0 + 0.045), P(c, h1 + 0.045), P(f, h1 + 0.045), k % 3 ? '#b5b1a5' : '#8b877c', ARRIBA); } });
+      m.con(MAT.teja, () => { m.quad(P(c0, h0 + 0.05), P(e[1], h0 + 0.05), P(e[2], h1 + 0.08), P(c1, h1 + 0.08), '#94675a', ARRIBA); }); m.con(MAT.madera, () => { m.quad(P(e[0], h0 - 0.01), P(e[1], h0 - 0.01), P(e[2], h1 - 0.01), P(e[3], h1 - 0.01), '#4e4336', [0, -1, 0]); m.quad(P(e[1], h0 - 0.02), P(e[2], h1 - 0.02), P(e[2], h1 + 0.09), P(e[1], h0 + 0.06), '#5b4a3a', n1); }); }
+    // Dos ventanucos de la casa de piedra que asoma por detrás, por encima de la cubierta.
+    { const C = plano(NE, [-20.3, 76.8], g(NE)); for (const [q, w, h0, h1] of [[0.9, 0.6, 3.75, 4.6], [6.7, 0.5, 3.95, 4.5]]) { C.rect(q - 0.08, q + w + 0.08, h0 - 0.08, h1 + 0.08, 0.02, '#8c7a60'); C.rect(q, q + w, h0, h1, 0.04, HUECO); C.rect(q + w / 2 - 0.02, q + w / 2 + 0.02, h0, h1, 0.05, '#4a4038'); } }
+    // puerta metálica del lado norte
+    { const N = plano(NE, NO, g(NO)); N.rect(0.3, 2.2, 0.02, 1.95, 0.02, '#2f6048'); for (let s = 0.4; s < 2.2; s += 0.2) N.rect(s, s + 0.015, 0.05, 1.93, 0.028, '#254c39'); }
   }
 
   // ---------- casa de la escalera, junto al puente ----------

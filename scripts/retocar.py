@@ -198,5 +198,19 @@ if len(casa) == 3:
     a, b, c3 = (casa['3130501VM9633S_part%d' % k] for k in (1, 2, 3))
     b.update(plantas=c3['plantas'], at=c3.get('at'), color=c3['color'], h0=min(a['h0'], b['h0'], c3['h0']), h1=max(b['h1'], c3['h1'], a['h1']), p=[-153.8, -156, -148.4, -155.4, -145.9, -155.2, -145.6, -157.8, -144.7, -167.1, -152.7, -167.8]); b.pop('huecos', None)
     d['edificios'] = [e for e in d['edificios'] if e is not a and e is not c3]
+# Paso entre la iglesia y la 3229613: el Catastro dibuja el alero. La señal limita a 3 m, así que el muro va 0,6 m más adentro.
+for e in d['edificios']:
+    if e['id'].startswith('3229613VM9632N'):
+        e['p'] = [-46.5, -6.45, -52.54, -12.79, -57.5, -8.1, -51.29, -2.46]
+# Esquinas que el Catastro dibuja por el alero y cerraban la calle (Street View, marzo de 2025: Sebastianas 10 y Mayor 55).
+for a, b in (((-100.6, -50.4), (-101.0, -49.3)), ((-104.2, -52.1), (-104.15, -52.5)), ((-96.5, -51.2), (-96.5, -51.6)), ((77.7, 123.1), (77.88, 122.53)), ((-41.2, .3), (-43.2, 1.24))):
+    for e in d['edificios']:
+        for q in [e['p']] + ([e['fachada']['frente']] if (e.get('fachada') or {}).get('frente') else []):
+            for k in range(0, len(q), 2):
+                if abs(q[k] - a[0]) < .06 and abs(q[k + 1] - a[1]) < .06: q[k], q[k + 1] = b
+# Plaza de La Fuente: las dos líneas de OpenStreetMap pasaban por dentro del huerto; van por la plaza y por el callejón.
+for c in d['calles']:
+    if c['id'] == 162096232: c['p'] = [-37.5, -5.5, -89.8, -42.5, -5.6, -94.2]
+    if c['id'] == 162096255: c['p'] = [10.8, -2.7, -137.8, 2, -3.4, -128.7, -3.6, -3.9, -124.1, -17.8, -4.9, -119.6, -31.8, -5.3, -113.6, -34.5, -5.4, -111.6, -43.2, -5.6, -105.2]; c['ancho'] = min(c['ancho'], 3.6)
 json.dump(d, open(P, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(f'{n} volúmenes retocados, {mov} fachadas recolocadas, {num} números de portal, {ejes} tejados orientados, {med} alturas corregidas con láser')
