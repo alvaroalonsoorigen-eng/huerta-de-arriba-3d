@@ -12,7 +12,7 @@ import { cargarCelda, malla, type Pieza, type Pueblo } from './cocido';
 import { Jugador } from './Jugador';
 import { Matas } from './Matas';
 
-const Efectos = lazy(() => import('./Efectos').then((m) => ({ default: m.Efectos })));
+const Efectos = lazy(() => import('./Efectos').then((m) => ({ default: m.Efectos }), () => ({ default: () => null }))); // Sin efectos se pasea igual.
 const FINO = 32;
 
 export const HORIZONTE = '#c3d0dc';

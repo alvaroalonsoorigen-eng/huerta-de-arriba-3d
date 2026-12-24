@@ -16,12 +16,14 @@ export const CRUCE: [number, number][] = [[-49.8, 68.6], [-46.9, 76], [-45.4, 81
 export const RELLANO: [number, number][] = [[-47.4, 74], [-45.2, 81], [-45, 84.9], [-46.6, 84.5], [-51.2, 83.6], [-55.4, 81.7], [-60, 79.7], [-61, 76], [-56, 71]];
 /** Losa de la marquesina y pie de las señales, a la cota de la carretera. */
 export const PARADA: [number, number][] = [[-38.6, 91.6], [-36, 89.3], [-31, 89.3], [-29.6, 91.6], [-32.4, 95.6], [-35.4, 94.2], [-38.2, 94.6]];
+/** A menos de `m` metros del contorno: así el canto de una losa no cae a trozos al cauce. */
+const junto = (r: [number, number][], x: number, z: number, m: number) => r.some((a, k) => { const b = r[(k + 1) % r.length], ux = b[0] - a[0], uz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz))); return Math.hypot(a[0] + ux * t - x, a[1] + uz * t - z) < m; });
 /** Se registra antes que nada, para que carretera, aceras y jugador pasen por encima del cauce. */
 export function suelosPropios(d: Datos) {
   sueloTerraza(d);
   const p = CRUCE.flat(), xs = CRUCE.map((q) => q[0]), zs = CRUCE.map((q) => q[1]);
-  registrarSuelo(d, { x0: Math.min(...xs) - 1, x1: Math.max(...xs) + 1, z0: Math.min(...zs) - 1, z1: Math.max(...zs) + 1, dentro: (x, z) => dentro(x, z, p) || CRUCE.some((a, k) => { const b = CRUCE[(k + 1) % CRUCE.length], ux = b[0] - a[0], uz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz))); return Math.hypot(a[0] + ux * t - x, a[1] + uz * t - z) < 0.75; }), y: cotaOriginal }, true);
-  registrarSuelo(d, { x0: -39, x1: -29, z0: 89, z1: 96, dentro: (x, z) => dentro(x, z, PARADA.flat()), y: cotaOriginal });
+  registrarSuelo(d, { x0: Math.min(...xs) - 1, x1: Math.max(...xs) + 1, z0: Math.min(...zs) - 1, z1: Math.max(...zs) + 1, dentro: (x, z) => dentro(x, z, p) || junto(CRUCE, x, z, 0.75), y: cotaOriginal }, true);
+  registrarSuelo(d, { x0: -39, x1: -29, z0: 89, z1: 96, dentro: (x, z) => dentro(x, z, PARADA.flat()) || junto(PARADA, x, z, 0.1), y: cotaOriginal });
   registrarSuelo(d, { x0: -62, x1: -44, z0: 70, z1: 86, dentro: (x, z) => dentro(x, z, RELLANO.flat()), y: cotaOriginal });
 }
 /** Nivel del agua: baja con el terreno, sin escalones. */
@@ -48,6 +50,8 @@ export function mallaRio(d: Datos): Malla {
       });
       for (let k = 0; k + 1 < filas.length; k++) {
         if (!dentroCasco(...pts[k]) || !dentroCasco(...pts[k + 1])) continue;
+        // Donde el cauce está excavado, la orilla es el propio terreno: la tira parda salía en picos entre la hierba.
+        if (orilla && Math.max(peso(...pts[k]), peso(...pts[k + 1])) > 0.6) continue;
         for (let f = 0; f < 4; f++) m.quad(filas[k][f], filas[k][f + 1], filas[k + 1][f + 1], filas[k + 1][f], matiz(color, azar(k * 5 + f), 0.07), [0, 1, 0]);
       }
     };
@@ -57,6 +61,8 @@ export function mallaRio(d: Datos): Malla {
   return m;
 }
 
+/** Puntos cada medio metro por el borde del cruce: las matas guardan distancia con el asfalto. */
+const CRUCE_P = CRUCE.flatMap((a, k) => { const b = CRUCE[(k + 1) % CRUCE.length], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 2); return Array.from({ length: n }, (_, i) => [a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n]); });
 /** Zarzas y sauces de la ribera, [x, z, talla]: masa continua en la orilla este, como en la foto; al oeste, solo aguas arriba. */
 export function arbustosRio(): number[][] {
   const out: number[][] = []; let k = 0;
@@ -66,7 +72,7 @@ export function arbustosRio(): number[][] {
       const x = ax + ux * s, z = az + uz * s, a = (q: number) => azar(k * 11 + q), este = x > -40;
       if (x < -100 || x > 20 || (x > -53 && x < -36 && z > 83.5 && z < 97) || (este && z < 97.5)) continue;
       const l = este ? (-uz > 0 ? 1 : -1) : k % 2 ? 1 : -1, d = l * (este ? 5.2 + 2.8 * a(40) : 4.6 + 3 * a(40)), px = x - uz * d, pz = z + ux * d;
-      if ((px > -62 && px < -44 && pz < 85.5) || (px > -62 && px < -44 && pz > 83) || dentro(px, pz, PARADA.flat())) continue;
+      if ((px > -62 && px < -44 && pz < 85.5) || (px > -62 && px < -44 && pz > 83) || dentro(px, pz, PARADA.flat()) || CRUCE_P.some(([qx, qz]) => Math.hypot(px - qx, pz - qz) < 1.5) || dentro(px, pz, CRUCE.flat())) continue;
       out.push([px, pz, 1.55 + 0.75 * a(41)]);
     }
   }

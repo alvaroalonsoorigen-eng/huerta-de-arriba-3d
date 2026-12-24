@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "cocer": "python3 scripts/parcelas.py && node scripts/cocer.mjs",
+    "cocer": "python3 scripts/ejes.py && python3 scripts/parcelas.py && node scripts/cocer.mjs",
     "build": "tsc -b && npm run cocer && vite build",
     "preview": "vite preview",
     "datos": "python3 scripts/fetch.py && python3 scripts/build.py && python3 scripts/direcciones.py && python3 scripts/alturas.py && python3 scripts/retocar.py",

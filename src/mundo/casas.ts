@@ -56,4 +56,19 @@ function escaleraReal(m: Malla, d: Malla, P: Pared, o: Obra) {
   for (let k = 0; k + 1 < c.length; k++) o.segs.push([...c[k], ...c[k + 1]]);
 }
 
-export const PIEZAS: Record<string, ((m: Malla, d: Malla, P: Pared, o: Obra) => void) | undefined> = { '3329309VM9632N_part2': escaleraReal };
+/** Mayor 75: porche abierto con cancela baja de barrotes y la puerta de la casa al fondo (foto del Catastro de 2015). */
+function porcheMayor75(m: Malla, d: Malla, P: Pared, o: Obra) {
+  if (Math.abs(P.L - 3.26) > 0.1) return;
+  const s0 = P.L / 2 - 1.18, s1 = P.L / 2 + 1.18, g = o.g(P.L / 2), v = -0.12;
+  d.con(MAT.metal, () => {
+    for (const h of [0.1, 1.02]) barra(d, P, [s0, v, g + h], [s1, v, g + h], 0.014, FORJA);
+    for (let s = s0 + 0.1; s < s1 - 0.05; s += 0.115) barra(d, P, [s, v, g + 0.06], [s, v, g + 1.06], 0.007, FORJA);
+    for (const s of [s0 + 0.02, (s0 + s1) / 2, s1 - 0.02]) barra(d, P, [s, v, g], [s, v, g + (s > s0 + 1 && s < s1 - 1 ? 1.3 : 1.08)], 0.02, FORJA);
+  });
+  // Puerta oscura en la pared del fondo, de (107.7,133.1) a (111,136), hacia la izquierda.
+  const q = (t: number, y: number, n: number): V3 => [107.7 + 0.751 * t - 0.66 * n, y, 133.1 + 0.66 * t + 0.751 * n], n: V3 = [-0.66, 0, 0.751];
+  m.con(MAT.madera, () => { m.quad(q(1.1, g, 0.4), q(2.1, g, 0.4), q(2.1, g + 2.15, 0.4), q(1.1, g + 2.15, 0.4), '#33271f', n); for (const t of [1.35, 1.6, 1.85]) m.quad(q(t, g + 0.1, 0.41), q(t + 0.015, g + 0.1, 0.41), q(t + 0.015, g + 2.1, 0.41), q(t, g + 2.1, 0.41), '#1f1712', n); });
+  const a = P.en(s0, 0, v), b = P.en(s1, 0, v); o.segs.push([a[0], a[2], b[0], b[2]]);
+}
+
+export const PIEZAS: Record<string, ((m: Malla, d: Malla, P: Pared, o: Obra) => void) | undefined> = { '3329309VM9632N_part2': escaleraReal, '3428909VM9632N_part1': porcheMayor75 };

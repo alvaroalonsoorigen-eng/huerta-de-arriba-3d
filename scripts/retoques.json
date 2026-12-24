@@ -329,9 +329,52 @@
     ],
     "h": "R@3.3:0.8 v@4.4:0.4 G@7.9:2.4",
     "po": "metal",
-    "gh": 2.5
+    "gh": 2.5,
+    "eje": [
+     -0.6088,
+     -0.7933
+    ]
    },
    "n": "Tejado de chapa rojiza en pico sobre el portón (foto del Catastro). Con uso industrial el motor no deja girar el caballete."
+  },
+  {
+   "id": "3428920VM9632N_part1",
+   "n": "Real 40 y 42: el Catastro parte en dos una casa con un solo tejado, con el caballete encima del linde (foto del Catastro y foto aérea)",
+   "p": [
+    106.3,
+    89.5,
+    101.3,
+    98.9,
+    114.7,
+    105.4,
+    119.8,
+    95.3
+   ],
+   "quita": [
+    "3428921VM9632N_part1"
+   ],
+   "plantas": 2,
+   "uso": "residencial",
+   "color": "#ddb79d",
+   "ano": 1930,
+   "eje": [
+    -0.8829,
+    -0.4696
+   ],
+   "fachada": {
+    "m": "m",
+    "c": "#a5937c",
+    "k": "#2f5a40",
+    "frente": [
+     106.3,
+     89.5,
+     101.3,
+     98.9
+    ],
+    "h": "G@3.0:2.3 P@6.75:1.2/v@2.8:0.55 v@6.6:0.7/v@3.8:0.65",
+    "gw": 2.3,
+    "at": 6.2
+   }
   }
  ],
  "planta": {

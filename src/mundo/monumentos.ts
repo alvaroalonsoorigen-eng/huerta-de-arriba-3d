@@ -21,6 +21,12 @@ export function mallaMonumentos(m: Malla, d: Malla, suelo: (x: number, z: number
     const b = r[(k + 1) % r.length]; seg.push([a[0], a[1], b[0], b[1]]);
     if (!sin.includes(k)) piedra(() => muro(a, b, y0, y0, y1, y1, c, tipo, haciaFuera(r, k)));
   });
+  // Campana de bronce con su yugo de madera, de perfil (tamaño estimado; antes era un cuadrado pardo).
+  const campana = (w: ReturnType<typeof plano>, c: number, h: number, v: number) => {
+    const f: V3 = [w.en(0, 0, 1)[0] - w.en(0, 0, 0)[0], 0, w.en(0, 0, 1)[2] - w.en(0, 0, 0)[2]], p = [[0, 0.4], [0.05, 0.4], [0.13, 0.34], [0.35, 0.27], [0.6, 0.23], [0.74, 0.17], [0.8, 0.06]];
+    d.con(MAT.metal, () => { for (let k = 0; k + 1 < p.length; k++) for (const [t0, t1, col] of [[-1, -0.35, '#4a4230'], [-0.35, 0.4, '#7c6b3f'], [0.4, 1, '#574c33']] as [number, number, string][]) d.quad(w.en(c + p[k][1] * t0, h + p[k][0], v), w.en(c + p[k][1] * t1, h + p[k][0], v), w.en(c + p[k + 1][1] * t1, h + p[k + 1][0], v), w.en(c + p[k + 1][1] * t0, h + p[k + 1][0], v), col, f); });
+    w.caja(c - 0.42, c + 0.42, h + 0.8, h + 0.98, v + 0.03, '#4b3222');
+  };
   // Bola sobre pedestal, remate de las esquinas.
   const bola = (x: number, z: number, y: number, e = 1) => { m.mat = MAT.piedra; for (const [r0, r1, a, b] of [[0.3, 0.3, 0, 0.45], [0.16, 0.12, 0.45, 0.8], [0.12, 0.27, 0.8, 1], [0.27, 0.12, 1, 1.25], [0.12, 0.02, 1.25, 1.6]]) K.tronco(x, z, r0 * e, r1 * e, y + a * e, y + b * e, 8, 0.4, DORADA_OSCURA); m.mat = MAT.liso; };
 
@@ -62,7 +68,7 @@ export function mallaMonumentos(m: Malla, d: Malla, suelo: (x: number, z: number
     lados(T, hondo, y + 17, DORADA, SILLERIA);
     banda(T, y + 12.4, y + 12.7, 0.18, DORADA_CLARA); banda(T, y + 16.8, y + 17.2, 0.35, DORADA_CLARA); banda(T, hondo, y + 0.9, 0.15, '#75694a'); banda(T, y + 0.9, y + 1.02, 0.2, DORADA_CLARA);
     aPunta(T, y + 17.2, [(T[0][0] + T[2][0]) / 2, y + 18.2, (T[0][1] + T[2][1]) / 2], TEJA_H, 0.2);
-    for (const [a, b] of [[T[0], T[1]], [T[1], T[2]], [T[2], T[3]], [T[3], T[0]]] as [P2, P2][]) { const w = plano(a, b, y); w.arco(w.L / 2, 1.9, 13.2, 16.1, 0.04, DORADA_CLARA); w.arco(w.L / 2, 1.4, 13.3, 15.8, 0.07, HUECO); w.rect(w.L / 2 - 0.35, w.L / 2 + 0.35, 13.9, 14.7, 0.09, '#6b5a34'); }
+    for (const [a, b] of [[T[0], T[1]], [T[1], T[2]], [T[2], T[3]], [T[3], T[0]]] as [P2, P2][]) { const w = plano(a, b, y); w.arco(w.L / 2, 1.9, 13.2, 16.1, 0.04, DORADA_CLARA); w.arco(w.L / 2, 1.4, 13.3, 15.8, 0.07, HUECO); campana(w, w.L / 2, 13.95, 0.09); }
     { const w = plano(T[0], T[1], y); w.rect(2, 3, 6.3, 8, 0.04, DORADA_CLARA); w.rect(2.2, 2.8, 6.5, 7.8, 0.06, HUECO); }
     // armazón de hierro del campanillo
     const tx = (T[0][0] + T[2][0]) / 2, tz = (T[0][1] + T[2][1]) / 2; m.mat = MAT.metal; for (const [i, j] of [[-0.6, -0.6], [0.6, -0.6], [0.6, 0.6], [-0.6, 0.6]]) K.tronco(tx + i * 0.6, tz + j * 0.6, 0.04, 0.03, y + 17.5, y + 20, 5, 0, FORJA); K.tronco(tx, tz, 0.03, 0.02, y + 19.9, y + 21.3, 5, 0, FORJA); m.mat = MAT.liso;
@@ -193,7 +199,9 @@ export function mallaMonumentos(m: Malla, d: Malla, suelo: (x: number, z: number
     R.forEach((a, k) => { const b = R[(k + 1) % 4], n = haciaFuera(R, k); seg.push([a[0], a[1], b[0], b[1]]); piedra(() => { if (k === 0) { muro(a, b, y - 2, y - 2, y + f1, y + f1, '#d9d3c6', MAMPOSTERIA, n); muro(a, b, y + f1, y + f1, y + al, y + al, BL, ENLUCIDO, n); } else muro(a, b, y - 2, y - 2, y + al, y + al, k === 3 ? '#9b7260' : '#cfc7b8', k === 3 ? MANCHADO : ENLUCIDO, n); }); });
     // hastiales y tejado a dos aguas, con la cumbrera paralela a la calle
     const mi: P2 = [(A[0] + D[0]) / 2, (A[1] + D[1]) / 2], md: P2 = [(B[0] + C[0]) / 2, (B[1] + C[1]) / 2];
-    piedra(() => { for (const [a, b, c, t] of [[D, A, mi, '#9b7260'], [B, C, md, '#cfc7b8']] as [P2, P2, P2, string][]) { const n: V3 = a === D ? haciaFuera(R, 3) : haciaFuera(R, 1); const ti = a === D ? MANCHADO : ENLUCIDO; muro(a, c, y + al, y + al, y + al, y + cu, t, ti, n); muro(c, b, y + al, y + al, y + cu, y + al, t, ti, n); } });
+    piedra(() => { for (const [a, b, c, t] of [[D, A, mi, '#9b7260'], [B, C, md, '#cfc7b8']] as [P2, P2, P2, string][]) { const n: V3 = a === D ? haciaFuera(R, 3) : haciaFuera(R, 1); const ti = a === D ? MANCHADO : ENLUCIDO; const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      // El piñón comparte origen con la pared de abajo: así las manchas siguen y no se ve la junta.
+      m.marco = { ox: a[0], oz: a[1], ux: (b[0] - a[0]) / l, uz: (b[1] - a[1]) / l, tipo: ti, L: l }; m.tri([a[0], y + al, a[1]], [b[0], y + al, b[1]], [c[0], y + cu, c[1]], t, n); m.marco = null; } });
     const te = '#a4553f', V0 = 0.62, caida = (cu - al) / (hondo / 2), h0 = al - V0 * caida;
     m.con(MAT.teja, () => { m.quad(v3(-0.12, h0 + 0.12, V0), v3(L + 0.12, h0 + 0.12, V0), v3(L + 0.12, cu + 0.12, -hondo / 2), v3(-0.12, cu + 0.12, -hondo / 2), te, ARRIBA); m.quad(v3(-0.12, al - 0.1, -hondo - 0.35), v3(L + 0.12, al - 0.1, -hondo - 0.35), v3(L + 0.12, cu + 0.12, -hondo / 2), v3(-0.12, cu + 0.12, -hondo / 2), te, ARRIBA); });
     m.con(MAT.madera, () => { m.quad(v3(-0.12, h0, V0), v3(L + 0.12, h0, V0), v3(L + 0.12, al, 0), v3(-0.12, al, 0), '#4b3222', [0, -1, 0]); m.quad(v3(-0.12, h0, V0), v3(L + 0.12, h0, V0), v3(L + 0.12, h0 + 0.12, V0), v3(-0.12, h0 + 0.12, V0), '#3d2a1e', fr); for (let s = 0.1; s < L; s += 0.48) { m.quad(v3(s, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 - 0.1, V0 - 0.05), v3(s + 0.1, al - 0.12, 0), v3(s, al - 0.12, 0), '#3d2a1e', [0, -1, 0]); m.quad(v3(s, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 + 0.02, V0 - 0.05), v3(s, h0 + 0.02, V0 - 0.05), '#3d2a1e', fr); } });

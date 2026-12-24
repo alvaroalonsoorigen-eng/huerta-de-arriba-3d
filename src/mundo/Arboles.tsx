@@ -1,3 +1,4 @@
+import { abeto } from './follaje';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { type BufferGeometry, Color, InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three';
@@ -14,12 +15,15 @@ const E: (Especie & { escala: number })[] = [
 ];
 // Árboles podados de plaza, situados a mano (en Huerta de Arriba no hay ninguno comprobado).
 const PLAZA: [number, number][] = [];
+/** Los tres abetos vistos en las fotos: junto al río, dentro del cementerio y junto a la calle Real. [x, z, talla] */
+const ABETOS: number[][] = [[-13.5, 141, 2.75], [-145.3, 273.4, 2.9], [35.6, -86.3, 1.75]];
 const MAX = 260;
 
 export function Arboles({ datos, suelo }: { datos: Datos; suelo: (x: number, z: number) => number }) {
   const tipos = useMemo(() => {
     const todos = (datos.arboles ?? []).filter((a) => !PLAZA.some(([x, z]) => Math.hypot(a[0] - x, a[1] - z) < 5));
     return [...E.map((e, t) => ({ e: e.escala, cerca: arbol(e, true, 11 + t), lejos: arbol(e, false, 11 + t), lista: todos.filter((a) => a[3] === t) })),
+      { e: 1.6, cerca: abeto(true), lejos: abeto(false), lista: ABETOS },
       { e: 1, cerca: podado(true), lejos: podado(false), lista: PLAZA.map(([x, z]) => [x, z, 1.6, 5]) }];
   }, [datos]);
   useFrame((_, dt) => { viento.value += Math.min(dt, 0.1); });

@@ -87,11 +87,11 @@ function medianeras(eds: Edificio[]) {
     });
   });
   const altos = eds.map((e) => (esMonumento(e.id) ? -1e9 : e.h1 + alero(e)));
-  const pegado = (b: number, p: P2, q: P2) => {
+  const pegado = (b: number, p: P2, q: P2, desde = -Infinity) => {
     const mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2;
     const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, ux = (q[0] - p[0]) / l, uz = (q[1] - p[1]) / l;
     for (const o of celdas.get(Math.floor(mx / 4) + ',' + Math.floor(mz / 4)) ?? []) {
-      if (o.b === b) continue;
+      if (o.b === b || altos[o.b] < desde) continue;
       const [ax, az, bx, bz] = o.s;
       const ol = Math.hypot(bx - ax, bz - az) || 1, ox = (bx - ax) / ol, oz = (bz - az) / ol;
       if (Math.abs(ux * oz - uz * ox) > 0.18) continue;
@@ -323,10 +323,10 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
         if (L < 1e-3) { segmentos.push([p[0], p[1], q[0], q[1]]); continue; }
         const ux = (q[0] - p[0]) / L, uz = (q[1] - p[1]) / L;
-        // Una pared de varias plantas con huecos leídos solo es medianera si está tapada de punta a punta: con el centro tapado se quedaba ciega entera.
-        const leida = anillo === ext && [{ frente: f.frente, h: f.h }, ...(f.otras ?? [])].some(({ frente: l, h }) => l && h?.includes('/') && Math.min(Math.hypot(l[0] - p[0], l[1] - p[1]) + Math.hypot(l[2] - q[0], l[3] - q[1]), Math.hypot(l[2] - p[0], l[3] - p[1]) + Math.hypot(l[0] - q[0], l[1] - q[1])) < 0.6);
+        // Una pared con huecos leídos solo es medianera si la tapa de punta a punta una casa casi tan alta: con el centro tapado, o con un anejo bajo delante, se quedaba ciega entera.
+        const leida = anillo === ext && [{ frente: f.frente, h: f.h }, ...(f.otras ?? [])].some(({ frente: l, h }) => l && h && /[^_/ ]/.test(h) && Math.min(Math.hypot(l[0] - p[0], l[1] - p[1]) + Math.hypot(l[2] - q[0], l[3] - q[1]), Math.hypot(l[2] - p[0], l[3] - p[1]) + Math.hypot(l[0] - q[0], l[1] - q[1])) < 0.6);
         const en = (t: number): P2 => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
-        const medianera = anillo === ext && esMedianera(idx, p, q) && (!leida || (esMedianera(idx, p, en(0.3)) && esMedianera(idx, en(0.7), q)));
+        const medianera = anillo === ext && esMedianera(idx, p, q) && (!leida || (esMedianera(idx, p, en(0.3), ale - 1.5) && esMedianera(idx, en(0.7), q, ale - 1.5)));
         ctx.hueco = null; ctx.cortes = []; ctx.cont = [];
         const lado = f.otras?.find((o) => o.c && ((Math.hypot(p[0] - o.frente[0], p[1] - o.frente[1]) < 0.3 && Math.hypot(q[0] - o.frente[2], q[1] - o.frente[3]) < 0.3) || (Math.hypot(q[0] - o.frente[0], q[1] - o.frente[1]) < 0.3 && Math.hypot(p[0] - o.frente[2], p[1] - o.frente[3]) < 0.3)));
         const cF = lado ? new Color(lado.c) : cFach, cA = lado ? cF : cAlta; ctx.pared = cF; ctx.paredAlta = cA;
@@ -728,6 +728,7 @@ function puertaAbierta(m: Malla, P: Pared, s: number, g: number, w: number, h: n
   P.caja(m, s1, s1 + 0.18, g, g + h + 0.2, -G, 0.06, SILLAR_CLARO);
   P.caja(m, s0 - 0.18, s1 + 0.18, g + h, g + h + 0.25, -G, 0.06, SILLAR_CLARO);
   P.caja(m, s0, s1, g + h - 0.02, g + h, -G, 0, SILLAR_CLARO, true);
+  if (SIN_HOJAS.has(c.e.id)) return;
   P.caja(m, s0, s0 + 0.06, g, g + h - 0.05, -G - w / 2, -G, col);
   P.caja(m, s1 - 0.06, s1, g, g + h - 0.05, -G - w / 2, -G, col);
 }
@@ -735,11 +736,13 @@ function puertaAbierta(m: Malla, P: Pared, s: number, g: number, w: number, h: n
 const SALA_ESTRECHA: Record<string, { margen: number; fondo?: number }> = {};
 
 const SUELO_INTERIOR: Record<string, string> = {};
-const PARED_INTERIOR: Record<string, string> = {};
+const PARED_INTERIOR: Record<string, string> = { '3428909VM9632N_part1': '#8f7f69', '001903000VM96C_part1': '#8f8c84' };
 const TECHO_ALTO = new Set<string>();
-const TECHO_INTERIOR: Record<string, string> = {};
+const TECHO_INTERIOR: Record<string, string> = { '3428909VM9632N_part1': '#7a5b45', '001903000VM96C_part1': '#6f6a62' };
 const ZOCALO_INTERIOR: Record<string, [string, number]> = {};
-const SIN_VIGAS = new Set<string>();
+const SIN_VIGAS = new Set<string>(['3428909VM9632N_part1', '001903000VM96C_part1']);
+/** Porches abiertos, sin hojas de puerta (foto del Catastro). */
+const SIN_HOJAS = new Set<string>(['3428909VM9632N_part1', '001903000VM96C_part1']);
 
 const PUERTAS_ENTRE: { a: P2; b: P2; alto: number }[] = [];
 function puertasEntre(suelo: (x: number, z: number) => number) {

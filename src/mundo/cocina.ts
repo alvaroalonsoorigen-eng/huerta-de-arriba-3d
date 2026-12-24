@@ -10,8 +10,8 @@ import { mallaTapias } from './tapias';
 import { mallaParcelas } from './parcelas';
 import { mallaCasco, mallaEntorno } from './terreno';
 import { mallaUrbano } from './urbano';
-import { puestos } from './Matas';
-import type { Malla } from './malla';
+import { MATAS_FIJAS, puestos } from './Matas';
+import { MAT, type Malla } from './malla';
 import { comprime, type Tramo } from './codec';
 
 /** Lado de los trozos: los grandes van siempre cargados; los finos (ventanas, rejas...) solo cerca. */
@@ -101,9 +101,23 @@ export function cocer(d: Datos, aviso: (t: string) => void) {
   };
   const g = (m: Malla, suave = false) => m.geometria(suave);
   echa(g(mallaCasco(d), true), 'suelo', 'todo', 160); echa(g(mallaEntorno(d), true), 'lejos', 'todo', 1600); echa(g(mallaRio(d)), 'rio', 'todo', 400); echa(g(mallaCampo(), true), 'suelo', 'todo', 160);
-  echa(g(mallaCalles(d)), 'calle', 'reparte'); echa(g(ed.malla), 'muros', 'todo'); echa(g(tap.malla), 'muros', 'reparte');
-  echa(g(urb.malla), 'urbano', 'reparte'); echa(g(mob.malla), 'urbano', 'reparte');
-  echa(g(par.manto), 'calle', 'todo'); echa(g(par.piezas), 'muros', 'reparte');
+  // Celdas de 25 cm con suelo duro (asfalto, hormigón, losa...): ahí no nace ninguna mata.
+  const DURO = new Set<number>([MAT.asfalto, MAT.hormigon, MAT.adoquin, MAT.baldosa, MAT.losa]), duras = new Set<number>(), Q = 0.25, celda = (x: number, z: number) => Math.floor(x / Q) * 100003 + Math.floor(z / Q);
+  const anota = (q: BufferGeometry) => {
+    const p = q.attributes.position.array, n = q.attributes.normal.array, a = q.attributes.aspecto.array;
+    for (let t = 0; t < p.length / 9; t++) {
+      if (!DURO.has(Math.round(a[t * 12 + 2])) || Math.abs(n[t * 12 + 1]) < 90) continue;
+      const [ax, az, bx, bz, cx, cz] = [0, 2, 3, 5, 6, 8].map((k) => p[t * 9 + k]), D = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(D) < 1e-6) continue;
+      for (let i = Math.floor(Math.min(ax, bx, cx) / Q); i * Q <= Math.max(ax, bx, cx); i++) for (let j = Math.floor(Math.min(az, bz, cz) / Q); j * Q <= Math.max(az, bz, cz); j++) {
+        const x = (i + 0.5) * Q, z = (j + 0.5) * Q, u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / D, v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / D;
+        if (u > -0.05 && v > -0.05 && u + v < 1.05) duras.add(celda(x, z));
+      }
+    }
+    return q;
+  };
+  echa(anota(g(mallaCalles(d))), 'calle', 'reparte'); echa(g(ed.malla), 'muros', 'todo'); echa(g(tap.malla), 'muros', 'reparte');
+  echa(anota(g(urb.malla)), 'urbano', 'reparte'); echa(g(mob.malla), 'urbano', 'reparte');
+  echa(anota(g(par.manto)), 'calle', 'todo'); echa(g(par.piezas), 'muros', 'reparte');
   ed.detalles.forEach((q) => echa(g(q.malla), 'fino', 'fino'));
   const B = new Paquete(), mallas = [...sacos.values()].map((s) => envasar(s, B, s.capa === 'suelo' || s.capa === 'lejos'));
   // Los suelos especiales (plaza, aceras, vasos) se guardan como una rejilla de alturas de 12 cm.
@@ -112,7 +126,7 @@ export function cocer(d: Datos, aviso: (t: string) => void) {
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = s.x0 + i * paso, z = s.z0 + j * paso; v[j * nx + i] = s.dentro(x, z) ? Math.round(s.y(x, z) * 200) : -32768; }
     return { x0: s.x0, z0: s.z0, paso, nx, nz, v: B.lista(v, 1) };
   });
-  const matas = new Float32Array(puestos(d).filter(([x, z]) => azar(x * 3 + z) < 0.75).flatMap(([x, z, v]) => [x, suelo(x, z), z, v]));
+  const matas = new Float32Array([...MATAS_FIJAS, ...puestos(d).filter(([x, z, v]) => { if (azar(x * 3 + z) >= 0.75) return false; const r = v > 1 ? 1 : 0.5; for (let a = 0; a < 8; a++) if (duras.has(celda(x + Math.cos(a * 0.785) * r, z + Math.sin(a * 0.785) * r))) return false; return !duras.has(celda(x, z)); })].flatMap(([x, z, v]) => [x, suelo(x, z), z, v]));
   const celdas: Record<string, { nombre: string; datos: Uint8Array }> = {};
   let tri = 0;
   for (const [k, s] of finos) { const P = new Paquete(), h = envasar(s, P, false); tri += s.p.length / 9; celdas[k] = { nombre: `c_${k.replace(',', '_')}.letux`, datos: P.cerrar({ mallas: [h] }) }; }

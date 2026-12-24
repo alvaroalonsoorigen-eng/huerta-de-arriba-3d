@@ -3,10 +3,13 @@ import { useFrame } from '@react-three/fiber';
 import { type BufferGeometry, Color, type Group, InstancedMesh, Matrix4, type MeshStandardMaterial, Quaternion, Vector3 } from 'three';
 import { azar, caja, dentro, type Datos } from '../datos';
 import { TACTIL } from '../entrada';
-import { mata, materialFollaje } from './follaje';
+import { hierba, materialFollaje, zarza } from './follaje';
 import { arbustosRio } from './rio';
 
 const FUERA = new Set(['cultivo', 'plaza', 'deporte', 'piscina', 'cementerio', 'aparcamiento', 'agua']);
+
+/** Matas junto al muro del cementerio, [x, z, talla]. */
+export const MATAS_FIJAS: number[][] = [[-143.5, 262.8, 1.3], [-147, 263.2, 1.4], [-150.4, 262.6, 1.2], [-128, 258.6, 1.2], [-159.4, 270, 1.5], [-160, 277, 1.7]];
 
 export function puestos(d: Datos): number[][] {
   const r = d.casco, oc = d.colorCasco;
@@ -48,10 +51,11 @@ export function puestos(d: Datos): number[][] {
   return out;
 }
 
-const TROZO_M = 40, LEJOS = TACTIL ? 45 : 85;
+/** Hasta CERCA van las matas completas; más allá, las de pocos planos. */
+const TROZO_M = 20, LEJOS = TACTIL ? 45 : 85, CERCA = TACTIL ? 12 : 26;
 
 export function Matas({ lista }: { lista: Float32Array }) {
-  const geo = useMemo(() => [mata(3), mata(1)], []);
+  const geo = useMemo(() => [[hierba(true), hierba(false)], [zarza(true), zarza(false)]], []);
   const mat = materialFollaje();
   const grupo = useRef<Group>(null), t = useRef(1);
   const trozos = useMemo(() => {
@@ -68,8 +72,8 @@ export function Matas({ lista }: { lista: Float32Array }) {
     let nuevos = 0;
     for (const q of trozos) {
       const d = Math.hypot(q.x - camera.position.x, q.z - camera.position.z), si = d < LEJOS + TROZO_M * 0.71 && camera.position.y < 60;
-      if (si && !q.im && nuevos < 6) { q.im = levanta(lista, q.l, geo[q.g], mat); grupo.current?.add(q.im); nuevos++; }
-      if (q.im) q.im.visible = si;
+      if (si && !q.im && nuevos < 12) { q.im = levanta(lista, q.l, geo[q.g][1], mat); grupo.current?.add(q.im); nuevos++; }
+      if (q.im) { q.im.visible = si; q.im.geometry = geo[q.g][d < CERCA + TROZO_M * 0.71 ? 0 : 1]; }
     }
   });
   return <group ref={grupo} />;
@@ -81,7 +85,7 @@ function levanta(v: Float32Array, l: number[], geo: BufferGeometry, mat: MeshSta
   l.forEach((k, i) => {
     const x = v[k], z = v[k + 2], t = azar(x * 17 + z * 3), r = v[k + 3] > 1 ? v[k + 3] - 0.6 : (v[k + 3] ? 0.45 : 0.3) + t * 0.45;
     q.setFromAxisAngle(eje, t * 6.28);
-    im.setMatrixAt(i, mt.compose(new Vector3(x, v[k + 1] - 0.04, z), q, new Vector3(r, r * (0.55 + t * 0.3), r * (0.8 + t * 0.4))));
+    im.setMatrixAt(i, mt.compose(new Vector3(x, v[k + 1] - 0.03 - r * (v[k + 3] > 1 ? 0.1 : 0.12), z), q, new Vector3(r, r * (0.55 + t * 0.3), r * (0.8 + t * 0.4))));
     im.setColorAt(i, c.copy(TONOS[Math.floor(azar(x + z * 11) * TONOS.length)]).multiplyScalar(0.9 + t * 0.2));
   });
   im.name = 'matas'; im.receiveShadow = true; im.computeBoundingSphere();
