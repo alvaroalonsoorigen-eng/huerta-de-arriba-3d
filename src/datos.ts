@@ -7,7 +7,8 @@ export type Fachada = {
   m: string; c: string; k: string; b?: number; arco?: number; z?: number; e?: string; frente?: number[]; h?: string;
   zc?: string; pb?: number; pj?: number; rc?: string; q?: number; al?: string; bc?: number; mi?: number; ch?: number;
   rj?: number; po?: string; pu?: string; te?: number; mp?: number;
- gw?: number; gh?: number;
+  /** ej: 1 si la nave respeta el caballete de «eje». */
+  gw?: number; gh?: number; ej?: number;
   /** c2, m2: color y aparejo de la planta alta. pt: tipo de puerta (0 a 3). pv: 1 si la carpintería es metálica. */
   c2?: string; m2?: string; pt?: number; pv?: number; zh?: number; kp?: string;
   /** at: altura del alero sobre la rasante; vu: vuelo; pd: pendiente del tejado. */

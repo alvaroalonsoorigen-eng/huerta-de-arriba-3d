@@ -35,7 +35,7 @@ function util(m: Malla, segs: Segmento[]) {
     m.quad(v(a, 1, a1), v(b, 1, b1), v(b, -1, b1), v(a, -1, a1), c, [0, 1, 0]);
     for (const [p, y0, y1, d] of [[a, a0, a1, -1], [b, b0, b1, 1]] as [P2, number, number, number][]) m.quad(v(p, 1, y0), v(p, -1, y0), v(p, -1, y1), v(p, 1, y1), c, [((b[0] - a[0]) / l) * d, 0, ((b[1] - a[1]) / l) * d]);
   });
-  const cara = (a: P2, b: P2, y0: number, y1: number, c: string, mat: number, n: V3) => m.con(mat, () => m.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], c, n));
+  const cara = (a: P2, b: P2, y0: number, y1: number, c: string, mat: number, n: V3, tipo = 0) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; m.marco = tipo ? { ox: a[0], oz: a[1], ux: (b[0] - a[0]) / l, uz: (b[1] - a[1]) / l, tipo, L: l } : null; m.con(mat, () => m.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], c, n)); m.marco = null; };
   const reja = (a: P2, b: P2, ya: number, yb: number) => {
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]), en = (s: number): P2 => [a[0] + ((b[0] - a[0]) * s) / l, a[1] + ((b[1] - a[1]) * s) / l], y = (s: number) => ya + ((yb - ya) * s) / l;
     for (const h of [0.1, 0.9]) barra(a, b, 0.035, ya + h, ya + h + 0.035, yb + h, yb + h + 0.035, NEGRO, MAT.metal);
@@ -80,10 +80,10 @@ export function mallaCobertizos(m: Malla, segs: Segmento[], suelo: (x: number, z
   const v = (p: P2, y: number): V3 => [p[0], y, p[1]];
   { // Casa 001902800: zócalo, terraza, barandilla y escalera.
     const P = '#b9a27c', z: P2[] = [[-73.7, -246.1], f2(0, 0), f2(0, FT), f2(E0, FT), f2(E1, FT), f2(LF, FT), f2(LF, 0), [-64.7, -249.1]], cen: P2 = [-67.6, -243.1];
-    z.forEach((a, k) => { const b = z[(k + 1) % z.length], g: P2 = [(a[0] + b[0]) / 2 - cen[0], (a[1] + b[1]) / 2 - cen[1]], l = Math.hypot(...g), o: P2 = [(g[0] / l) * 0.04, (g[1] / l) * 0.04]; cara([a[0] + o[0], a[1] + o[1]], [b[0] + o[0], b[1] + o[1]], 4.6, PISO, P, MAT.piedra, [g[0], 0, g[1]]); });
+    z.forEach((a, k) => { const b = z[(k + 1) % z.length], g: P2 = [(a[0] + b[0]) / 2 - cen[0], (a[1] + b[1]) / 2 - cen[1]], l = Math.hypot(...g), o: P2 = [(g[0] / l) * 0.04, (g[1] / l) * 0.04]; cara([a[0] + o[0], a[1] + o[1]], [b[0] + o[0], b[1] + o[1]], 4.6, PISO, P, MAT.piedra, [g[0], 0, g[1]], 2); });
     m.con(MAT.baldosa, () => m.quad(v(f2(-0.04, -0.02), PISO), v(f2(LF + 0.04, -0.02), PISO), v(f2(LF + 0.04, FT + 0.05), PISO), v(f2(-0.04, FT + 0.05), PISO), '#a8654c', ARR));
     for (let k = 0; k < 8; k++) { const t = FT + k * EH, h = PISO - 0.155 * k; cara(f2(E0, t), f2(E1, t), k === 7 ? 4.8 : h - 0.155, h, '#a8654c', MAT.barro, [FN[0], 0, FN[1]]); if (k < 7) m.con(MAT.barro, () => m.quad(v(f2(E0, t), h - 0.155), v(f2(E1, t), h - 0.155), v(f2(E1, t + EH), h - 0.155), v(f2(E0, t + EH), h - 0.155), '#a8654c', ARR));
-      if (k < 7) for (const [s, q] of [[E0, -1], [E1, 1]]) cara(f2(s, t), f2(s, t + EH), 4.8, h - 0.155, P, MAT.piedra, [FU[0] * q, 0, FU[1] * q]); }
+      if (k < 7) for (const [s, q] of [[E0, -1], [E1, 1]]) cara(f2(s, t), f2(s, t + EH), 4.8, h - 0.155, P, MAT.piedra, [FU[0] * q, 0, FU[1] * q], 2); }
     reja(f2(0.05, 0.05), f2(0.05, FT - 0.06), PISO, PISO); reja(f2(0.05, FT - 0.06), f2(E0 - 0.05, FT - 0.06), PISO, PISO); reja(f2(E1 + 0.05, FT - 0.06), f2(LF - 0.05, FT - 0.06), PISO, PISO); reja(f2(LF - 0.05, 0.05), f2(LF - 0.05, FT - 0.06), PISO, PISO);
     for (const s of [E0 + 0.05, E1 - 0.05]) reja(f2(s, FT), f2(s, FT + 7 * EH), PISO - 0.1, PISO - 1.1);
   }

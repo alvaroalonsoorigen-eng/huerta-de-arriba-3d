@@ -1,0 +1,52 @@
+{
+ "nombre": "Huerta de Arriba", "clave": "huerta-de-arriba-3d", "color": "#a5212b", "carpeta": "que-ver-en-huerta-de-arriba",
+ "titulo": "Qué ver en Huerta de Arriba (Burgos): guía y paseo en 3D",
+ "descripcion": "Qué ver en Huerta de Arriba, en la Sierra de la Demanda (Burgos): iglesia de San Martín Obispo, ermitas de Santa María y San Vitores, fiestas y paseo en 3D.",
+ "entradilla": "Huerta de Arriba es un pueblo de la Sierra de la Demanda, en la provincia de Burgos, junto al límite con La Rioja. Está a 1.205 metros de altitud y junto al río Tejero. Estos son sus lugares principales. Casi todos tienen un enlace que te deja delante, en el paseo en 3D, desde el móvil o el ordenador.",
+ "lugares": [
+  {"id": "iglesia-de-san-martin-obispo", "h": "Iglesia de San Martín Obispo", "pos": "-20.5,22,0&yaw=22&pitch=10", "alt": "Iglesia de San Martín Obispo de Huerta de Arriba, en la plaza San Vitores, recreada en 3D", "tipo": "Church",
+   "t": ["La iglesia parroquial reúne dos épocas. Del templo románico conserva el ábside, de planta cuadrada, y la bóveda de cañón. El resto es neoclásico, de 1729.", "Dentro, la pieza principal es el retablo mayor, neoclásico y con algunos rasgos barrocos. San Martín es el patrón de la parroquia y su fiesta es el 11 de noviembre."]},
+  {"id": "ermita-de-santa-maria", "h": "Ermita de Santa María", "pos": "-109.5,-286,0&yaw=16&pitch=4", "alt": "Ermita de Santa María de Huerta de Arriba y su portada, recreadas en 3D", "tipo": "Church",
+   "t": ["Es una ermita de estilo románico, en las afueras del pueblo. En el paseo en 3D puedes subir por su camino y ponerte delante de la portada."]},
+  {"id": "ermita-de-san-vitores", "h": "Ermita de San Vitores", "pos": "-180,-126.5,0&yaw=36&pitch=6", "alt": "Ermita de San Vitores de Huerta de Arriba, junto a la carretera, en 3D", "tipo": "Church",
+   "t": ["El Ayuntamiento la incluye entre los lugares de interés del municipio como ermita románica. Está junto a la carretera y lleva el nombre del santo patrón del pueblo, al que se dedican las fiestas de agosto."]},
+  {"id": "ayuntamiento-y-calle-real", "h": "Ayuntamiento y calle Real", "pos": "-2.4,-13.6,0&yaw=-15&pitch=14", "alt": "Ayuntamiento de Huerta de Arriba, con su soportal de tres arcos, en 3D", "tipo": "CityHall",
+   "t": ["La casa consistorial está en la calle Real, a unos pasos de la iglesia. Se reconoce por el soportal de tres arcos y la escalinata."]},
+  {"id": "puente-jarrin-y-rio-tejero", "h": "Puente Jarrín y río Tejero", "pos": "-44.6,88.6,0&yaw=-145&pitch=-6", "alt": "Puente Jarrín sobre el río Tejero, en Huerta de Arriba, en 3D", "tipo": "TouristAttraction",
+   "t": ["El puente cruza el Tejero a la entrada del pueblo. El río nace en el propio término municipal y su agua sigue por el Pedroso, el Arlanza y el Pisuerga hasta llegar al Duero."]},
+  {"id": "plaza-la-fuente", "h": "Plaza La Fuente", "pos": "-51.6,-95.4,0&yaw=-56&pitch=-1", "alt": "Fuente de tres caños de la plaza La Fuente de Huerta de Arriba en 3D", "tipo": "TouristAttraction",
+   "t": ["En esta plaza está la fuente de tres caños. En el paseo en 3D te deja justo delante."]},
+  {"id": "calle-mayor", "h": "Calle Mayor y casas de piedra", "pos": "9,41.5,0&yaw=-145&pitch=5", "alt": "Casas de piedra de la calle Mayor de Huerta de Arriba en 3D", "tipo": "TouristAttraction",
+   "t": ["Junto con la calle Sebastianas, es un buen sitio para ver las casas de piedra. Huerta de Arriba fue tierra de ovejas trashumantes, las que cambiaban de pastos con la estación, y de ahí vino buena parte de su prosperidad."]},
+  {"id": "campo-de-futbol", "h": "Campo de fútbol", "pos": "-309,156,0&yaw=-125&pitch=2", "alt": "Campo de fútbol de hierba de Huerta de Arriba en 3D", "tipo": "SportsActivityLocation",
+   "t": ["El Ayuntamiento mostró cómo avanzaba el proyecto en diciembre de 2022. En el paseo en 3D se puede pisar el césped."]},
+  {"id": "virgen-de-vega", "h": "Ermita y romería de la Virgen de Vega", "pos": "", "alt": "", "tipo": "Church",
+   "t": ["Fuera del pueblo, en una meseta entre Huerta de Arriba, Huerta de Abajo, Tolbaños de Arriba y Tolbaños de Abajo, está la ermita de la Virgen de Vega, con una talla de madera del siglo XVIII. Los cuatro pueblos se reúnen allí el primer sábado de septiembre. No está en el paseo en 3D."]},
+  {"id": "rutas", "h": "Rutas por la Sierra de la Demanda", "pos": "", "alt": "", "tipo": "TouristAttraction",
+   "t": ["Por Huerta de Arriba pasan dos senderos de gran recorrido: el GR 82, que recorre la Sierra de la Demanda, y el GR 290, Dos Aguas, con una etapa a pie de 12,8 km desde Barbadillo de Herreros.", "Turismo Burgos incluye además el pueblo en la ruta del río Pedroso y el valle de Valdelaguna, de 52 km."]}
+ ],
+ "preguntas": [
+  ["¿Dónde está Huerta de Arriba?", "En la provincia de Burgos (Castilla y León), en la Sierra de la Demanda, a 84 km de la ciudad de Burgos por carretera."],
+  ["¿Cuántos habitantes tiene Huerta de Arriba?", "120 habitantes a 1 de enero de 2026, según el INE (Instituto Nacional de Estadística)."],
+  ["¿A qué altitud está Huerta de Arriba?", "A 1.205 metros, según Wikipedia."],
+  ["¿Cuándo son las fiestas de Huerta de Arriba?", "Las patronales de San Vitores, el 26, 27 y 28 de agosto. La romería de la Virgen de Vega, el primer sábado de septiembre. San Martín, el 11 de noviembre. Entre finales de abril y primeros de mayo se celebra El Mayo, en el que se corta un pino y se levanta en el pueblo."],
+  ["¿Qué antigüedad tiene Huerta de Arriba?", "El Ayuntamiento sitúa en 1045 el primer manuscrito que la menciona, con el nombre de Orta Superiora. Hay restos mucho más antiguos: en 1927 aparecieron armas, herramientas y adornos de la Edad del Bronce, de entre los años 1000 y 900 antes de Cristo."],
+  ["¿Se puede visitar Huerta de Arriba por internet?", "Sí. Huerta de Arriba 3D permite recorrer sus calles a pie y verlas desde el aire, gratis y sin instalar nada."],
+  ["¿Es una web oficial?", "No. Es un proyecto personal hecho con datos abiertos. Las fachadas son una recreación orientativa. Para horarios y visitas, consulta con el Ayuntamiento."]
+ ],
+ "fuentes": [
+  ["Ayuntamiento de Huerta de Arriba: lugares de interés", "https://www.huertadearriba.es/lugares-de-interes"],
+  ["Ayuntamiento de Huerta de Arriba: historia", "https://www.huertadearriba.es/historia"],
+  ["Ayuntamiento de Huerta de Arriba: fiestas y tradiciones", "https://www.huertadearriba.es/fiestas-y-tradiciones"],
+  ["Ayuntamiento de Huerta de Arriba: campo de fútbol", "https://www.huertadearriba.es/noticias/campo-de-futbol-huerta-de-arriba"],
+  ["Diputación de Burgos: Huerta de Arriba", "https://www.burgos.es/provincia/localidad/huerta-de-arriba"],
+  ["Diputación de Burgos, mancomunidades: Huerta de Arriba", "https://mancomunidades.burgos.es/node/58"],
+  ["Turismo Burgos: ruta del río Pedroso y el valle de Valdelaguna", "https://turismoburgos.org/ruta-del-rio-pedroso-y-el-valle-de-valdelaguna-2/"],
+  ["Junta de Castilla y León: GR 290, de Barbadillo de Herreros a Huerta de Arriba", "https://www.turismocastillayleon.com/es/naturaleza/rutas-naturaleza/dos-aguas-sierra-demanda-barbadillo-herreros-huerta-arriba"],
+  ["INE: población de los municipios de Burgos", "https://www.ine.es/jaxiT3/Tabla.htm?t=2862"],
+  ["Wikipedia: Huerta de Arriba", "https://es.wikipedia.org/wiki/Huerta_de_Arriba"],
+  ["Wikipedia: Virgen de Vega", "https://es.wikipedia.org/wiki/Virgen_de_Vega_(Sierra_de_la_Demanda)"],
+  ["Wikipedia: GR 82", "https://es.wikipedia.org/wiki/GR-82"]
+ ],
+ "geo": [42.1166, -3.0819], "region": "Burgos", "mismo": ["https://es.wikipedia.org/wiki/Huerta_de_Arriba", "https://www.wikidata.org/wiki/Q1765226", "https://www.huertadearriba.es/"]
+}

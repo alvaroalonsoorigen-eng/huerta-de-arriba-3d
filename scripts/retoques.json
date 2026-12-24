@@ -196,6 +196,66 @@
    ]
   },
   {
+   "id": "09176A00500239_part1",
+   "p": [
+    329.4,
+    353,
+    336.6,
+    347.9,
+    342.7,
+    356.4,
+    335.5,
+    361.6
+   ],
+   "color": "#cfc4ab",
+   "uso": "industrial",
+   "plantas": 1,
+   "at": 2.0,
+   "fachada": {
+    "m": "r",
+    "c": "#b5b0a2",
+    "k": "#4a4a48",
+    "pd": 0.02,
+    "vu": 0.15,
+    "al": "losa"
+   },
+   "n": "Depósito bajo con losa plana. Sin el entrante del Catastro: así la caseta no queda como pared medianera y salen sus huecos."
+  },
+  {
+   "id": "09176A00500239_part2",
+   "p": [
+    338.8,
+    368.8,
+    340.2,
+    370.3,
+    345.6,
+    365.1,
+    341.3,
+    360.6,
+    335.8,
+    365.7,
+    337.2,
+    367.2,
+    336.3,
+    368,
+    337.7,
+    369.5
+   ],
+   "color": "#837e63",
+   "uso": "industrial",
+   "plantas": 1,
+   "at": 2.4,
+   "fachada": {
+    "m": "r",
+    "c": "#a5815f",
+    "k": "#4a4a48",
+    "pd": 0.02,
+    "vu": 0.15,
+    "al": "losa"
+   },
+   "n": "Segundo depósito, revoco ocre y cubierta plana con musgo."
+  },
+  {
    "id": "aerea-09176A00500239-torre",
    "p": [
     329.8,
@@ -214,7 +274,7 @@
    "fachada": {
     "m": "r",
     "c": "#c2beb2",
-    "k": "#2f6a4a",
+    "k": "#e2e2de",
     "pd": 0.02,
     "vu": 0.25,
     "at": 4.8,
@@ -235,7 +295,9 @@
       ],
       "h": "_/V@1.2:1.2 V@2.85:1.4"
      }
-    ]
+    ],
+    "al": "losa",
+    "kp": "#2f6a4a"
    },
    "n": "Caseta de dos alturas del depósito (foto del Catastro de 2015 y foto aérea). El Catastro la une al depósito bajo. Fondo de 4 m según la foto aérea; alto estimado con la puerta."
   }

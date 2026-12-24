@@ -9,7 +9,10 @@ export const PUEBLO: {
   /** Calles o puntos que se cargan en 2K al acercarse. */
   fino: { calles: RegExp; puntos: [number, number][] };
   firmes: [RegExp, Firme][]; aceras: [RegExp, Acera][];
+  /** Página «Qué ver en…» del propio paseo. */
+  guia?: string;
 } = {
+  guia: './que-ver-en-huerta-de-arriba/',
   nombre: 'Huerta de Arriba', clave: 'huerta-de-arriba', sub: 'Sierra de la Demanda, Burgos', escudo: 'Escudo de Huerta de Arriba',
   creditoEscudo: 'Escudo: Asqueladd, Wikimedia Commons (CC BY-SA 3.0).',
   saltos: 'la plaza San Vitores, la iglesia, el Ayuntamiento y otras calles',
