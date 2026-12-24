@@ -76,10 +76,12 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
   if (tipo > 0.5) {
     float u = a.x, v = a.y, pie = a.w, L = 1e3;
     float esq = floor(tipo / 10.); tipo -= esq * 10.;
+    // 37: revoco deteriorado de una casa en uso, con pocas calvas; el 7 a secas es el de las ruinas.
+    bool leve = esq > 2.5 && tipo > 6.5, bloque = esq > 4.5; if (leve || bloque) esq = 0.;
     if (esq > 0.5) { L = a.w; pie = -999.; }
     vec2 q = vec2(u, v);
     float capa = 0., t = 2.4, f = 0.9, rel = 0.8;
-    bool sillar = tipo == 1. && esq < 0.5;
+    bool sillar = tipo == 1. && esq < 0.5 && !bloque; // 51: bloque de hormigón claro, 40 x 20 cm a rompejuntas
     if (tipo == 1.) { capa = 0.; t = 1.7; f = 1.; rel = 0.9; }
     else if (tipo == 2.) { capa = 3.; t = 2.3; f = 1.0; rel = 1.3; }
     else if (tipo == 4.) { capa = 4.; t = 1.9; f = 0.85; rel = 0.9; }
@@ -105,7 +107,7 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
       if (tipo == 7.) {
         // Revoco viejo: asoma la mampostería por donde se ha caído, más cerca del suelo.
         float alto = pie > -900. ? clamp((v - pie) / 4., 0., 1.) : 0.6;
-        float k = nubes(q * vec2(0.9, 1.1) + 11.) + (0.16 - alto * 0.2);
+        float k = nubes(q * vec2(0.9, 1.1) + 11.) + (leve ? 0.03 - alto * 0.1 : 0.16 - alto * 0.2);
         float borde = smoothstep(0.57, 0.6, k);
         vec3 piedra = vec3(0.47, 0.36, 0.23) * grano(q / 2.3, 3., 1.);
         s.c = mix(s.c * mix(1., 0.75, smoothstep(0.5, 0.57, k)), piedra, borde);
@@ -116,6 +118,14 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
       // Churretes verticales bajo aleros y alféizares.
       float ch = ruido(vec2(u * 5., v * 0.35)) * ruido(vec2(u * 1.3 + 5., v * 0.2));
       s.c *= 1. - 0.15 * smoothstep(0.35, 0.75, ch);
+    }
+    if (bloque) {
+      float fila = floor(v / 0.2), uu = u / 0.4 + 0.5 * mod(fila, 2.), fb = max(fwidth(u), fwidth(v)) * 0.7, nit = smoothstep(0.12, 0.02, fb);
+      vec2 f2 = vec2(fract(uu) * 0.4, fract(v / 0.2) * 0.2), bo = min(f2, vec2(0.4, 0.2) - f2);
+      float lad = smoothstep(0.004 - fb, 0.011 + fb, min(bo.x, bo.y));
+      vec3 cl = c * mix(vec3(1.), g, 0.35) * mix(1., 0.93 + 0.14 * h21(vec2(floor(uu), fila)), nit) * (0.93 + 0.12 * nubes(q * 0.6)) * (0.94 + 0.12 * ruido(q * 34.) * nit);
+      s.c = mix(cl * 0.96, mix(c * 0.6, cl, lad), nit);
+      s.rel = vec3(s.rel.xy + 0.3 * vec2(f2.x < 0.2 ? -1. : 1., f2.y < 0.1 ? -1. : 1.) * step(bo, vec2(0.014)) * nit, 0.9); s.fuerza = 0.8;
     }
     if (sillar) {
       // Sillares: hiladas de alto variable, piezas de ancho distinto y tono propio, con junta rehundida.
@@ -349,13 +359,13 @@ export function materialMuros(mats: Materiales, capa = 0) {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (sup.fuerza > 0.) normal = relieve(normal, -vViewPosition, sup.uv, sup.rel, sup.fuerza);');
   };
   if (TACTIL) m.defines = { ...m.defines, LIGERO: '' };
-  m.customProgramCacheKey = () => 'muros7';
+  m.customProgramCacheKey = () => 'muros10';
   return m;
 }
 
 // En el archivo único, `data-de` apunta a la copia ligera ya incrustada para no repetirla.
 const incrustado = (id: string): string | undefined => { const e = document.getElementById(id); return e?.dataset.de ? incrustado(e.dataset.de) : e?.textContent || undefined; };
-const ruta = (n: string) => incrustado('mat-' + n.replace(/\W/g, '-')) || `${import.meta.env.BASE_URL}mat/${n}`;
+const ruta = (n: string) => incrustado('mat-' + n.replace(/\W/g, '-')) || `${import.meta.env.BASE_URL}mat/${n}${import.meta.env.MARCA}`;
 
 async function imagen(n: string): Promise<HTMLImageElement> {
   return insiste(async () => { const i = new Image(); i.src = ruta(n); await i.decode(); return i; });
@@ -383,11 +393,14 @@ function pila(talla: number, letra: string, anis: number, capas = Array.from({ l
 
 let fina: Promise<void> | null = null;
 /** Santiago Mínguez y la plaza: revoco, piedra, hormigón y enfoscado a 2048 píxeles (1024 en el móvil). */
-export function cargarFina() {
+export function cargarFina(gl: WebGLRenderer, quieto: () => boolean) {
   if (fina || document.getElementById('datos-pueblo')) return;
   const talla = TACTIL ? 1024 : 2048;
+  // Subir estas fotos a la tarjeta gráfica cuesta un tirón: se hace de una en una y mientras la persona está parada (como mucho 20 s de espera).
+  const pausa = () => new Promise<void>((ok) => { const t0 = performance.now(); let n = 0; const mira = () => { n = quieto() ? n + 1 : 0; if (n >= 4 || performance.now() - t0 > 20000) ok(); else setTimeout(mira, 100); }; mira(); });
   fina = (async () => {
-    const a = await pila(talla, 'c', 8, [2, 3, 8, 0]), b = await pila(talla, 'n', 8, [2, 3, 8, 0]);
+    const a = await pila(talla, 'c', 8, [2, 3, 8, 0]); await pausa(); gl.initTexture(a);
+    const b = await pila(talla, 'n', 8, [2, 3, 8, 0]); await pausa(); gl.initTexture(b);
     comunes.tGrano2.value = a; comunes.tRelieve2.value = b; comunes.u2k.value = 1;
   })().catch(() => { /* sin alta definición se sigue con la normal */ });
 }

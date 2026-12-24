@@ -6,13 +6,21 @@ export type Edificio = {
   fuente?: string; especial?: string; at?: number; eje?: [number, number]; fachada?: Fachada;
 };
 export type Fachada = {
-  /** cu: cubierta de placa ondulada gris en vez de teja. */
-  cu?: 'placa';
+  /** cu: cubierta de placa ondulada gris o de pizarra en vez de teja. */
+  cu?: 'placa' | 'pizarra';
+  /** ca: tejado a cuatro aguas; 1 sobre la propia planta o el rectángulo común de una casa partida. av: 1 si las ventanas acaban en arco. */
+  ca?: 1 | number[]; av?: number;
   m: string; c: string; k: string; b?: number; arco?: number; z?: number; e?: string; frente?: number[]; h?: string;
   zc?: string; pb?: number; pj?: number; rc?: string; q?: number; al?: string; bc?: number; mi?: number; ch?: number;
   rj?: number; po?: string; pu?: string; te?: number; mp?: number;
   /** ej: 1 si la nave respeta el caballete de «eje». */
   gw?: number; gh?: number; ej?: number;
+  /** m: 'q' es bloque claro a rompejuntas. kd: color de la puerta si no es el de las ventanas. */
+  kd?: string;
+  /** kg: color del portón si no es el de las ventanas. qc: color de las cadenas de esquina. sp: 1 si la foto enseña las ventanas sin persiana. */
+  kg?: string; qc?: string; sp?: number;
+  /** pl: 1 si la cubierta es plana. un: tejado de una sola agua; 1 o -1, el lado del caballete donde queda la cumbre. ya: altura sobre la rasante a la que empieza el color de arriba (c2, m2). */
+  pl?: number; un?: number; ya?: number;
   /** c2, m2: color y aparejo de la planta alta. pt: tipo de puerta (0 a 3). pv: 1 si la carpintería es metálica. */
   c2?: string; m2?: string; pt?: number; pv?: number; zh?: number; kp?: string;
   /** at: altura del alero sobre la rasante; vu: vuelo; pd: pendiente del tejado. */
@@ -55,8 +63,8 @@ export async function cargarDatos(): Promise<Datos> {
   const dentroPagina = (id: string) => document.getElementById(id)?.textContent;
   const texto = dentroPagina('datos-pueblo'), b64 = dentroPagina('datos-terreno');
   const [json, bin] = texto && b64 ? [JSON.parse(texto) as Json, Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer] : await Promise.all([
-    baja(`${base}${import.meta.env.SSR ? 'data/pueblo.json' : 'cocido/pueblo.json'}`).then((b) => JSON.parse(new TextDecoder().decode(b)) as Json),
-    baja(`${base}data/terreno.bin`),
+    baja(`${base}${import.meta.env.SSR ? 'data/pueblo.json' : 'cocido/pueblo.json' + import.meta.env.MARCA}`).then((b) => JSON.parse(new TextDecoder().decode(b)) as Json),
+    baja(`${base}data/terreno.bin${import.meta.env.SSR ? '' : import.meta.env.MARCA}`),
   ]);
   const rejilla = (m: MetaRejilla): Rejilla => ({ ...m, v: new Int16Array(bin, m.offset, m.nx * m.nz) });
   const c = json.terreno.casco, oc = json.terreno.colorCasco;

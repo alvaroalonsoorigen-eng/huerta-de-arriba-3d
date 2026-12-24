@@ -12,6 +12,7 @@ if (existsSync(R + '/src/mundo/campo.ts')) (await M('campo')).sueloCampo?.(d);
 const suelo = (x, z) => D.alturaSuelo(d, x, z), HOJA = -15, AGUA = -20;
 // Posiciones sin hojas ni agua: la vegetación no cuenta como pieza.
 const pos = (m, limpia) => { const g = m.geometria(), p = g.attributes.position.array; if (!limpia) return p; const a = g.attributes.aspecto.array, o = []; for (let v = 0; v < p.length / 3; v += 3) { const t = Math.round(a[v * 4 + 2]); if (t !== HOJA && t !== AGUA) for (let q = 0; q < 9; q++) o.push(p[v * 3 + q]); } return new Float32Array(o); };
+(await M('urbano')).mallaUrbano(d, suelo); (await M('bordes')).CABLES.length = 0;
 const ed = (await M('edificios')).mallaEdificios(d.edificios, suelo, d), tap = (await M('tapias')).mallaTapias(d, suelo), urb = (await M('urbano')).mallaUrbano(d, suelo), mob = (await M('mobiliario')).mallaMobiliario(d, suelo), cal = (await M('calles')).mallaCalles(d);
 const CABLES = existsSync(R + '/src/mundo/bordes.ts') ? (await M('bordes')).CABLES : [];
 const pU = pos(urb.malla, true), pM = pos(mob.malla, true), pE = pos(ed.malla), pT = pos(tap.malla), pC = pos(cal), detalle = ed.detalles.map((q) => pos(q.malla));
@@ -75,4 +76,14 @@ for (const { a, b, flecha } of CABLES) {
   for (const [c, q] of estrechos) mal.push([q.libre < q.total / 2 ? 'ACERA COME CALZADA' : 'CALLE ESTRECHA', `${c.nombre ?? c.tipo} (${c.id}): ${f(q.libre)} m libres de ${f(q.total)} entre paredes en x ${f(q.x)}, z ${f(q.z)}; ${q.n} puntos`]);
   if (process.env.PERFIL) for (const [c, q] of estrechos) console.log(c.id, c.nombre ?? '', f(q.x), f(q.z), 'pared', q.que.join('/'), [q.a, q.b].map((t) => `${f(q.x + q.ux * t)},${f(q.z + q.uz * t)}`).join(' | '), 'perfil cm', q.h.map((v) => Math.round(v * 100)).join(' '));
   console.log(`${medidas} secciones de calle medidas de pared a pared.`); }
-mal.sort((a, b) => a[0].localeCompare(b[0])); for (const q of mal) console.log(q.join(': ')); console.log(`\n${I.length} piezas y ${CABLES.length} cables revisados, ${mal.length} avisos.`); process.exit(0);
+// Huecos: umbral de las puertas y peldaños, muros o firmes delante de puertas y ventanas (comprobación tomada de Almazul).
+const HUECOS = (await M('edificios')).HUECOS ?? [], obra = new Rej(2); obra.mete(pU); obra.mete(pM);
+for (const h of HUECOS) {
+  const x = h.x + h.nx * 0.3, z = h.z + h.nz * 0.3, y = piso(x, z, h.y0 + 1), en = `x ${f(h.x)}, z ${f(h.z)}, ${h.id.slice(0, 7)}`;
+  // Con peldaño o cuña de hormigón delante, un umbral de hasta 0,6 m en una calle en cuesta es correcto.
+  if (h.puerta && !h.peldano && h.y0 - y > 0.25) mal.push(['PUERTA ALTA', `umbral a ${(h.y0 - y).toFixed(2)} m del suelo; ${en}`]);
+  if (h.puerta && y - h.y0 > 0.04) mal.push(['PUERTA HUNDIDA', `suelo ${(y - h.y0).toFixed(2)} m por encima del umbral; ${en}`]);
+  if (!h.puerta) for (const k of obra.cerca(x, z, 0)) { const t = obra.t[k], q = llano(t) ? alturaEn(t, x, z) : null; if (q !== null && q > h.y0 + 0.1 && q < h.y1 - 0.1) { mal.push(['HUECO TAPADO', `por una pieza a ${(q - h.y0).toFixed(2)} m sobre el alféizar; ${en}`]); break; } }
+}
+if (process.argv[2]) for (const q of process.argv[2].split(';')) { const [x, z] = q.split(',').map(Number); console.log('SONDA', q, 'suelo', suelo(x, z).toFixed(3)); for (const [n, P] of [['calles', pC], ['urbano', pU], ['mobiliario', pM], ['edif', pE], ['tapias', pT], ['urbano con hojas', pos(urb.malla)]]) { const o = []; for (let k = 0; k < P.length; k += 9) { const h = alturaEn(P.subarray(k, k + 9), x, z); if (h !== null) o.push((h - suelo(x, z)).toFixed(3)); } console.log('  ', n, [...new Set(o)].sort().join(' ')); } }
+mal.sort((a, b) => a[0].localeCompare(b[0])); for (const q of mal) console.log(q.join(': ')); console.log(`\n${I.length} piezas y ${CABLES.length} cables y ${HUECOS.length} huecos revisados, ${mal.length} avisos.`); process.exit(0);

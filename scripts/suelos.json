@@ -46,7 +46,9 @@
   {"ref": "3428917", "t": "prado", "p": [81.8, 105.2, 82.4, 103.2, 85.8, 97.6, 92.3, 98, 89.1, 104, 87.4, 107.3], "n": "Se ve en la foto aérea del IGN"},
   {"ref": "3428912", "t": "prado", "p": [105.0, 117.2, 105.4, 117.5, 102.2, 130.6, 101.9, 130.3, 99.7, 128.4, 99.8, 128.1, 103.0, 115.4], "n": "Se ve en la foto aérea del IGN"},
   {"ref": "3428911", "t": "prado", "p": [105.4, 117.5, 107.8, 119.5, 104.7, 132.8, 102.2, 130.6], "n": "Hierba al oeste; el este queda en sombra"},
-  {"ref": "002401600", "t": "prado", "p": [-92.5, 123.8, -93.3, 124.7, -100.6, 118.7, -96.7, 114.1, -89.4, 120.1], "n": "Hierba al norte; el sur queda en sombra"}
+  {"ref": "002401600", "t": "prado", "p": [-92.5, 123.8, -93.3, 124.7, -100.6, 118.7, -96.7, 114.1, -89.4, 120.1], "n": "Hierba al norte; el sur queda en sombra"},
+  {"ref": "3230820", "t": "prado", "p": [-125.4, -94.3, -122.2, -94.1, -121.7, -92.4, -120.2, -88.6, -120.1, -88.2, -124.7, -87.1], "n": "Huerta de hierba (Street View)"},
+  {"ref": "3427405", "t": "prado", "p": [115.6, 160.2, 109.8, 155.6, 115.6, 148.1, 122.0, 153.0, 117.7, 158.1], "n": "Hierba en talud con tierra y grava (Street View)"}
  ],
  "invernaderos": [
   {"ref": "3230801", "p": [-81.6, -81, -76.6, -81, -76.6, -78.2, -81.6, -78.2], "alero": 1.6, "cumbrera": 2.2, "n": "Planta de la foto aérea del IGN; altura estimada"},

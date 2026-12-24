@@ -119,6 +119,16 @@ for ref, ix in grupos.items():
 sv = json.load(open(R + '/scripts/street_view.json'))
 n = 0
 es_solar = lambda e: (sv.get(e['id'][:7]) or {}).get('solar') or (sv.get(e['id']) or {}).get('solar')
+FC = json.load(open(R + '/scripts/fotos_catastro.json')) if os.path.exists(R + '/scripts/fotos_catastro.json') else {}
+# Almacenes de pueblo: el Catastro los da como industriales y la foto aérea enseña teja. Se dibujan como casa de teja, no como nave de chapa.
+import colorsys
+na = 0
+for e in eds:
+    g = e.get('color')
+    if e.get('uso') not in ('industrial', 'agricola') or not g or 'b' in [(c or {}).get('m') for c in (e.get('fachada'), sv.get(e['id']), sv.get(e['id'][:7]), FC.get(e['id'].split('_')[0]))]: continue
+    mt, _, sat = colorsys.rgb_to_hls(*(int(g[i:i + 2], 16) / 255 for i in (1, 3, 5)))
+    if 8 <= mt * 360 <= 33 and sat >= .18: e['uso'] = 'almacen'; na += 1
+print(na, 'almacenes con tejado de teja')
 solares = [e['p'] for e in eds if es_solar(e)]
 d['edificios'] = eds = [e for e in eds if not es_solar(e)]
 for e in eds:
@@ -129,7 +139,7 @@ for e in eds:
     f = e.setdefault('fachada', {'m': 'r', 'c': '#d8ccb8', 'k': '#6a5a48'})
     for c in capas:
         for k, v in (c or {}).items():
-            if k in ('eje', 'h0', 'h1'): e[k] = v; continue
+            if k in ('eje', 'h0', 'h1', 'uso', 'color'): e[k] = v; continue
             if k == 'estado': e.pop('estado', None); continue
             # Los huecos solo van en el volumen que da a la calle: el resto del solar no hereda puertas.
             if k == 'h' and not (f.get('frente') or (c or {}).get('frente')): continue
@@ -137,7 +147,6 @@ for e in eds:
             else: f[k] = v
     n += 1
 # Casas leídas en la foto de fachada del Catastro (2015 a 2019), solo donde no hay ficha de Street View.
-FC = json.load(open(R + '/scripts/fotos_catastro.json')) if os.path.exists(R + '/scripts/fotos_catastro.json') else {}
 nf = 0
 for ref, c in FC.items():
     g = [e for e in eds if e['id'].split('_')[0] == ref]

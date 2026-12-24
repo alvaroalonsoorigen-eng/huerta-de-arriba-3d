@@ -75,6 +75,7 @@ function envasar(s: Saco, P: Paquete, suave: boolean) {
 export function cocer(d: Datos, aviso: (t: string) => void) {
   suelosPropios(d); sueloCampo(d);
   const suelo = (x: number, z: number) => alturaSuelo(d, x, z);
+  mallaUrbano(d, suelo); // primera pasada: deja apuntadas las aceras para que los umbrales queden por encima
   const ed = mallaEdificios(d.edificios, suelo, d), tap = mallaTapias(d, suelo), urb = mallaUrbano(d, suelo), mob = mallaMobiliario(d, suelo), par = mallaParcelas(d, suelo);
   const troncos = (d.arboles ?? []).flatMap(([x, z]) => { const r = 0.25; return [x - r, z - r, x + r, z - r, x + r, z - r, x + r, z + r, x + r, z + r, x - r, z + r, x - r, z + r, x - r, z - r]; });
   const segs = new Float32Array([...[...ed.segmentos, ...tap.segmentos, ...urb.segmentos, ...mob.segmentos, ...par.segmentos].flat(), ...troncos]);

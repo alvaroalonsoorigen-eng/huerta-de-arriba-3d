@@ -1,5 +1,6 @@
 /** Los cuatro puntos en máximo detalle: cruce del Puente Jarrín, calle Real, camino de la ermita y plaza La Fuente.
  *  Situado con Street View (marzo de 2025), fotos de visitantes y ortofoto del IGN. Todo está medido a ojo sobre esas imágenes. */
+import { ACERAS } from './calles';
 import { ShapeUtils, Vector2 } from 'three';
 import { alturaTerreno, azar, type Datos } from '../datos';
 import { MAT, matiz, type Malla, type V3 } from './malla';
@@ -48,6 +49,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
   const corta = (q: P2[], eje: 0 | 1, v: number, mayor: boolean): P2[] => { const o: P2[] = [], f = (p: P2) => (mayor ? p[eje] - v : v - p[eje]); q.forEach((p, k) => { const n = q[(k + 1) % q.length], a = f(p), b = f(n); if (a >= 0) o.push(p); if (a * b < 0) { const t = a / (a - b); o.push([p[0] + (n[0] - p[0]) * t, p[1] + (n[1] - p[1]) * t]); } }); return o; };
   /** Suelo recortado por un contorno cualquiera, en triángulos pequeños que siguen el terreno. */
   const firme = (r: P2[], sobre: number, mat: number, c: string, C = 2, remate = true) => m.con(mat, () => {
+    if (sobre > 0.03) ACERAS.push({ q: r.flat(), sobre });
     // Remate: arcén que baja al terreno en los firmes, canto macizo en las aceras; los parches van a ras.
     if (remate && sobre > 0.075 && sobre <= FIRME + 0.005) faldonCerrado(m, r, suelo, sobre, c, mat); else if (sobre > FIRME + 0.05) faldonCerrado(m, r, suelo, sobre, c, mat, true);
     for (const t of ShapeUtils.triangulateShape(r.map((p) => new Vector2(...p)), [])) { const T = t.map((k) => r[k]), xs = T.map((p) => p[0]), zs = T.map((p) => p[1]);
@@ -202,11 +204,11 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
       // Canto del tablero, estribos y vano por donde pasa el Tejero.
       const P = frente(a, b), y = cotaOriginal((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); if ((P.nx * (a[0] + 45) + P.nz * (a[1] - 90)) < 0) { P.nx = -P.nx; P.nz = -P.nz; }
       caja(P, -0.3, P.L + 0.3, y - 0.35, y + 0.2, 0.05, 0.3, '#a39d90', MAT.hormigon); if (a[0] > -40) caja(P, 0.1, P.L - 0.1, y - 0.2, y + 0.32, -0.34, -0.14, '#8d897f', MAT.hormigon); caja(P, -1.6, 0.9, y - 3, y - 0.3, -0.6, 0.12, '#8b8474', MAT.piedra); caja(P, P.L - 0.9, P.L + 1.6, y - 3, y - 0.3, -0.6, 0.12, '#8b8474', MAT.piedra); m.con(MAT.liso, () => P.plano(m, 0.9, P.L - 0.9, y - 3, y - 0.3, 0, '#15171a')); }
-    // Canto de la losa de la marquesina, hasta enterrarse en el talud.
-    PARADA.forEach((a, k) => { const b = PARADA[(k + 1) % PARADA.length], y0 = cotaOriginal(...a), y1 = cotaOriginal(...b); m.con(MAT.hormigon, () => { for (const q of [1, -1]) m.quad([a[0], y0 + 0.095, a[1]], [b[0], y1 + 0.095, b[1]], [b[0], y1 - 2.2, b[1]], [a[0], y0 - 2.2, a[1]], '#98917f', [q * (b[1] - a[1]), 0, -q * (b[0] - a[0])]); }); });
+    // Canto de la losa de la marquesina, hasta enterrarse en el talud. Es su único borde: la losa y la hierba van sin faldón propio, que salía en cuñas por las esquinas.
+    PARADA.forEach((a, k) => { const b = PARADA[(k + 1) % PARADA.length], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.4), v = (i: number, h: number): V3 => { const x = a[0] + ((b[0] - a[0]) * i) / n, z = a[1] + ((b[1] - a[1]) * i) / n; return [x, cotaOriginal(x, z) + h, z]; }; m.con(MAT.enfoscado, () => { for (let i = 0; i < n; i++) for (const q of [1, -1]) m.quad(v(i, 0.1), v(i + 1, 0.1), v(i + 1, -2.2), v(i, -2.2), '#98917f', [q * (b[1] - a[1]), 0, -q * (b[0] - a[0])]); }); });
     // Faldón alrededor del cruce: tapa el escalón donde el terreno baja hacia el cauce.
     CRUCE.forEach((a, k) => { const b = CRUCE[(k + 1) % CRUCE.length], y0 = cotaOriginal(...a), y1 = cotaOriginal(...b); m.con(MAT.tierra, () => { for (const q of [1, -1]) m.quad([a[0], y0 + FIRME, a[1]], [b[0], y1 + FIRME, b[1]], [b[0], y1 - 2.2, b[1]], [a[0], y0 - 2.2, a[1]], '#6f6a4c', [q * (b[1] - a[1]), 0, -q * (b[0] - a[0])]); }); });
-    firme([[-36.9, 91], [-36, 89.3], [-31, 89.3], [-29.6, 91.6], [-32.4, 95.6], [-35.4, 94.2]], 0.1, MAT.hormigon, '#a39d8f', 1.2); firme([[-38.6, 91.6], [-36.9, 91], [-35.4, 94.2], [-38.2, 94.6]], 0.09, MAT.hierba, '#6d7a45', 1.2);
+    firme([[-36.9, 91], [-36, 89.3], [-31, 89.3], [-29.6, 91.6], [-32.4, 95.6], [-35.4, 94.2]], 0.1, MAT.hormigon, '#a39d8f', 1.2, false); firme([[-38.6, 91.6], [-36.9, 91], [-35.4, 94.2], [-38.2, 94.6]], 0.09, MAT.hierba, '#6d7a45', 1.2, false);
     firme(RELLANO, 0.09, MAT.hierba, '#6d7a45', 1.2); firme([[-60, 79.7], [-58.8, 78.6], [-51, 82.3], [-49.7, 81.7], [-50.3, 83.1], [-51.2, 83.6], [-55.4, 81.7]], 0.12, MAT.hormigon, '#a29a8a', 1.2);
     ribera();
     for (const [x, z, cam] of [[-45.7, 84.1, [-36, 85]], [-46.4, 96.5, [-62, 95]]] as [number, number, P2][]) { const P = hacia(x, z, cam), y = suelo(x, z) + 1.25, W = 0.56, H = 0.4; const [px, , pz] = P.en(0, 0, -0.09); palo(px, pz, 1.6, 0.085);
@@ -259,7 +261,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     brazo(frente([-43.3, 35.7], [-54.8, 41.8]), 7.6, suelo(-50.5, 38.6) + 6); farol(frente([-6.4, 16.4], [0.7, 28.1]), 0.45, suelo(-7, 16.9) + 5);
     farola(-132.6, -92, [-128.6, -89.3], 7, false); { const x = -73.2, z = 31.7, y = suelo(x, z); palo(x, z, 3.3, 0.09, GRIS); palo(x, z, 0.4, 0.2, GRIS); fernandina(x, y + 3.3, z, 1.15); }
     // Haz de cables grapado bajo el alero de 3130704.
-    cables(m, frente([-124.4, -67.2], [-129.8, -83.6]), suelo(-126.4, -75.8) + 4.2, 3);
+    cables(m, frente([-124.4, -67.2], [-129.8, -83.6]), suelo(-126.4, -75.8) + 4.2, suelo(-126.4, -75.8) + 4.2, 3);
   }
 
   // ================= 2. Calle Real: Ayuntamiento, iglesia y número 11 =================
@@ -294,7 +296,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     // Asfalto del cruce delante de la iglesia: tapa el triángulo de tierra que quedaba entre las dos calles.
     firme([[-49.5, -33.5], [-49, -26.5], [-47.6, -22.5], [-46.2, -22.4], [-45.4, -24], [-34.9, -28.8], [-30, -27.6], [-24.3, -26.1], [-21.4, -29.4], [-22.2, -29.5], [-30.4, -33.3], [-40, -34.5]], FIRME, MAT.asfalto, '#66645f', 1.5);
     cebra([-43, -25.8], [-43, -34], 3.6); raya([-47, -33.5], [-47, -27], 0.35);
-    { const x = -48.1, z = -16.05, P = hacia(x, z, [-44.6, -26.3]), y = suelo(x, z) + 2; palo(x, z, 2.35); redonda(P, y, 0.3, '#f3f2ee'); texto(P, '3', 0, y - 0.12, 0.24, 0.058, NEGRO); }
+    { const x = -48.1, z = -16.05, P = hacia(x, z, [-44.6, -26.3]), y = suelo(x, z) + 2; palo(x, z, 2.35); redonda(P, y, 0.3, '#f3f2ee'); texto(P, '3 m', 0, y - 0.06, 0.13, 0.058, NEGRO); m.con(MAT.plastico, () => { for (const q of [-1, 1]) m.tri(P.en(q * 0.15, y, 0.058), P.en(q * 0.22, y + 0.055, 0.058), P.en(q * 0.22, y - 0.055, 0.058), NEGRO, [P.nx, 0, P.nz]); }); }
     // Farola de pie y barandilla de la plaza.
     { const x = -7.7, z = 0.8, y = suelo(x, z); palo(x, z, 0.5, 0.26, NEGRO); palo(x, z, 0.75, 0.18, NEGRO); palo(x, z, 3.3, 0.085, NEGRO); fernandina(x, y + 3.3, z, 1.25); }
     barandilla([[-9.5, -1.2], [-12.4, -0.5], [-18.2, 1.7]], NEGRO, 0.95);
@@ -410,13 +412,15 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     firme([[82, 41.4], [85.5, 41.6], [92.2, 45.8], [95.4, 47.6], [95.2, 50.9], [94.4, 56.4], [93.5, 61.6], [93.2, 68], [89.8, 68], [89.3, 61], [88.3, 57.4], [86.1, 50], [83.5, 44.9]], 0.155, MAT.hormigon, HOR, 1.6);
     firme([[-1.5, -106.6], [6, -110.2], [13.8, -111.3], [17.6, -102.5], [20.5, -107.4], [18.1, -109.2], [12.9, -116], [9.5, -119.5], [1.5, -112.5]], 0.165, MAT.asfalto, AS, 1.6);
     firme([[-76, -217.4], [-66, -214.6], [-65.6, -218], [-60, -218], [-58.4, -213.4], [-60.2, -211], [-58.4, -205.6], [-56.2, -196.6], [-60.6, -197.6], [-64, -204], [-68, -209.2], [-75, -212]], 0.155, MAT.hormigon, HOR, 1.6);
+    // Ensanche de hormigón entre 3230206 y 3230901, hasta la tapia del huerto (foto aérea).
+    firme([[-97.5, -134.5], [-95, -133.2], [-92.6, -127.3], [-95.6, -127.9], [-99.7, -126.7], [-98, -130]], FIRME - 0.008, MAT.hormigon, HOR, 1.5);
     firme([[-96, -147], [-85.2, -145.4], [-82.4, -143.2], [-83, -141], [-95.6, -136.2]], 0.165, MAT.tierra, '#a39a83', 1.6);
   }
 
   // ================= 6. Cementerio =================
   {
     const N: P2[] = [[-156.9, 266], [-140.3, 266.7], [-141, 283.2], [-157.5, 282.5]], PI = '#a08a68', G = 0.5;
-    firme([[-139.8, 264.6], [-135.4, 255], [-131.6, 255.4], [-131.8, 260.4], [-128, 264.6], [-128.6, 276], [-133.5, 277.6], [-140, 275.4]], 0.16, MAT.asfalto, '#5a5957', 1.5);
+    firme([[-139.8, 264.6], [-135.4, 255], [-131.6, 255.4], [-131.8, 260.4], [-128, 264.6], [-128.6, 276], [-133.5, 277.6], [-140, 275.4]], 0.18, MAT.asfalto, '#5a5957', 1.5);
     firme(N.map(([x, z]): P2 => [x + (x < -149 ? 0.4 : -0.4), z + (z < 275 ? 0.4 : -0.4)]), 0.05, MAT.hierba, '#696d49', 1.5);
     const S0 = 8.9, tramo = (a: P2, b: P2, hueco: boolean) => { const P = frente(a, b); if (P.nx * (a[0] + b[0] + 298) + P.nz * (a[1] + b[1] - 549) < 0) { P.nx = -P.nx; P.nz = -P.nz; } const gr = (q: number) => { const e = P.en(q, 0, 0); return suelo(e[0], e[2]); }, g0 = gr(0), g1 = gr(P.L), gm = gr(P.L / 2), top = (q: number) => { const t = q / P.L; return (t < 0.5 ? g0 + (gm - g0) * t * 2 : gm + (g1 - gm) * (t - 0.5) * 2) + 2.2; }, n = Math.round(P.L / 0.9); for (let k = 0; k < n; k++) { const s0 = (P.L * k) / n, s1 = (P.L * (k + 1)) / n; if (hueco && s1 > S0 - 0.6 && s0 < S0 + 0.6) continue; const g = gr((s0 + s1) / 2), t0 = top(s0), t1 = top(s1); for (const [d, q] of [[0, 1], [-G, -1]]) { const [ox, , oz] = P.en(0, 0, d); m.marco = { ox, oz, ux: P.ux, uz: P.uz, tipo: 2, L: P.L, g }; m.con(MAT.piedra, () => m.quad(P.en(s0, g - 1, d), P.en(s1, g - 1, d), P.en(s1, t1, d), P.en(s0, t0, d), PI, [P.nx * q, 0, P.nz * q])); m.marco = null; }
       m.con(MAT.piedra, () => { const c = matiz('#6f6a5b', azar(k + a[0]), 0.12), u = s0 + 0.006, w = s1 - 0.006, h = 0.13; m.quad(P.en(u, t0 + h, 0.1), P.en(w, t1 + h, 0.1), P.en(w, t1 + h + 0.03, -G - 0.1), P.en(u, t0 + h + 0.03, -G - 0.1), c, ARRIBA); for (const [d, q] of [[0.1, 1], [-G - 0.1, -1]]) m.quad(P.en(u, t0, d), P.en(w, t1, d), P.en(w, t1 + h, d), P.en(u, t0 + h, d), c, [P.nx * q, 0, P.nz * q]); }); } if (hueco) { const e = P.en(S0 - 0.6, 0, -0.2), f = P.en(S0 + 0.6, 0, -0.2); segs.push([...a, e[0], e[2]], [f[0], f[2], ...b]); } else segs.push([...a, ...b]); return P; };

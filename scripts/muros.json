@@ -59,7 +59,8 @@
   "porton": "no",
   "n": "Murete de mampostería con malla verde, patio de 3428914 (Mayor 65): trazado de la foto aérea y Street View",
   "reja_h": 1.0,
-  "reja_color": "#2f7d63"
+  "reja_color": "#2f7d63",
+  "opaca": true
  },
  {
   "p": [

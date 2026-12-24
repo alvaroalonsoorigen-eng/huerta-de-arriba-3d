@@ -10,9 +10,9 @@ export type Parcelas = {
   /** prado: hierba; seco: hierba agostada; huerto: hierba con caballones plantados; labrado: tierra con caballones; solar: tierra y grava. */
   suelos: { t: 'prado' | 'seco' | 'huerto' | 'labrado' | 'solar'; p: number[]; eje?: P2 }[];
   invernaderos: { p: number[]; alero: number; cumbrera: number }[];
-  cancelas: { a: P2; b: P2; alto: number }[];
+  cancelas: { a: P2; b: P2; alto: number; hojas?: number; color?: string; pilares?: number; malla?: number }[];
 };
-const MANTO = { prado: ['#4d5638', MAT.hierba], seco: ['#706c4c', MAT.hierba], huerto: ['#665843', MAT.barro], labrado: ['#6c5c4a', MAT.barro], solar: ['#a89f8c', MAT.barro] } as const;
+const MANTO = { prado: ['#4d5638', MAT.hierba], seco: ['#706c4c', MAT.hierba], huerto: ['#5d513c', MAT.barro], labrado: ['#5b4e3a', MAT.tierra], solar: ['#a89f8c', MAT.barro] } as const;
 const ARRIBA: V3 = [0, 1, 0], SOBRE = 0.035, NEGRO = '#262626';
 
 /** Recorta un polígono por el semiplano a·x + b·z <= c. */
@@ -48,12 +48,12 @@ export function mallaParcelas(d: Datos, suelo: Suelo) {
     // Caballones: lomos bajos siguiendo la labor, cada metro.
     const [ux, uz] = (() => { const e = s.eje ?? [1, 0], l = Math.hypot(...e); return [e[0] / l, e[1] / l]; })(), vx = -uz, vz = ux, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, R = Math.hypot(b.x1 - b.x0, b.z1 - b.z0) / 2;
     const verde = s.t === 'huerto', alto = verde ? 0.16 : 0.11, semi = verde ? 0.2 : 0.34, L = 2;
-    manto.con(verde ? MAT.hierba : MAT.barro, () => {
+    manto.con(verde ? MAT.hierba : MAT.tierra, () => {
       for (let v = -R; v <= R; v += 1) for (let u = -R; u < R; u += L) {
         const e = (a: number, o: number): P2 => [cx + ux * a + vx * (v + o), cz + uz * a + vz * (v + o)];
         if (![e(u, -semi), e(u, semi), e(u + L, -semi), e(u + L, semi)].every(([x, z]) => dentro(x, z, s.p))) continue;
         const y = (p: P2, h: number): V3 => [p[0], suelo(...p) + h, p[1]], h = alto * (0.8 + 0.4 * azar(n + Math.round(v * 9)));
-        const col = verde ? matiz('#46542f', azar(Math.round(u * 3 + v * 17)), 0.16) : matiz('#655441', azar(Math.round(v * 17)), 0.08);
+        const col = verde ? matiz('#46542f', azar(Math.round(u * 3 + v * 17)), 0.16) : matiz('#54472f', azar(Math.round(v * 17)), 0.12);
         for (const g of [semi, -semi]) manto.quad(y(e(u, g), 0), y(e(u + L, g), 0), y(e(u + L, 0), h), y(e(u, 0), h), col, [vx * Math.sign(g), 1, vz * Math.sign(g)]);
       }
     });
@@ -74,15 +74,16 @@ export function mallaParcelas(d: Datos, suelo: Suelo) {
       prisma(piezas, p[0], p[1], ux, uz, 0.04, 0.06, pie(p), ya, '#8d9296'); piezas.quad(t(p, -0.02, ya + 0.02), t(p, 0.02, ya + 0.02), t(o, 0.02, yc + 0.02), t(o, -0.02, yc + 0.02), '#8d9296', ARRIBA);
     } });
   }
-  // Cancelas de dos hojas de barrotes; cada hoja apoya en su lado del terreno.
-  for (const { a, b, alto } of q.cancelas) piezas.con(MAT.metal, () => {
+  // Cancelas de barrotes, de una o dos hojas, por encima del punto más alto del paso.
+  for (const { a, b, alto, hojas = 2, color = NEGRO, pilares, malla } of q.cancelas) piezas.con(MAT.metal, () => {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, en = (t: number): P2 => [a[0] + ux * t, a[1] + uz * t];
     const y = Math.max(...[0, 0.25, 0.5, 0.75, 1].map((t) => suelo(...en(t * L)))) + 0.06;
-    for (const t of [0.05, L - 0.05]) { const p = en(t); prisma(piezas, ...p, ux, uz, 0.1, 0.1, suelo(...p) - 0.2, y + alto + 0.05, NEGRO); }
-    for (const [t0, t1] of [[0.12, L / 2 - 0.015], [L / 2 + 0.015, L - 0.12]]) {
+    for (const t of [0.05, L - 0.05]) { const p = en(t); prisma(piezas, ...p, ux, uz, 0.1, 0.1, suelo(...p) - 0.2, y + alto + 0.05, color); }
+    if (pilares) piezas.con(MAT.piedra, () => { for (const t of [-0.17, L + 0.17]) { const p = en(t); prisma(piezas, ...p, ux, uz, 0.36, 0.5, suelo(...p) - 0.3, y + alto + 0.1, '#9a917f'); prisma(piezas, ...p, ux, uz, 0.46, 0.6, y + alto + 0.1, y + alto + 0.2, '#b3aa98'); } });
+    for (const [t0, t1] of hojas === 1 ? [[0.12, L - 0.12]] : [[0.12, L / 2 - 0.015], [L / 2 + 0.015, L - 0.12]]) {
       const m = en((t0 + t1) / 2), l = t1 - t0, n = Math.max(2, Math.round(l / 0.13));
-      for (const [h, g] of [[0, 0.05], [0.35, 0.03], [alto - 0.05, 0.05]]) prisma(piezas, ...m, ux, uz, l, 0.04, y + h, y + h + g, NEGRO);
-      for (let k = 0; k <= n; k++) prisma(piezas, ...en(t0 + (l * k) / n), ux, uz, k % n ? 0.018 : 0.04, k % n ? 0.018 : 0.04, y, y + alto, NEGRO);
+      for (const [h, g] of [[0, 0.05], ...(malla ? Array.from({ length: 6 }, (_, i) => [(alto * (i + 1)) / 7, 0.012]) : [[0.35, 0.03]]), [alto - 0.05, 0.05]]) prisma(piezas, ...m, ux, uz, l, 0.04, y + h, y + h + g, color);
+      for (let k = 0; k <= n; k++) prisma(piezas, ...en(t0 + (l * k) / n), ux, uz, k % n ? 0.018 : 0.04, k % n ? 0.018 : 0.04, y, y + alto, color);
     }
     segmentos.push([...a, ...b]);
   });

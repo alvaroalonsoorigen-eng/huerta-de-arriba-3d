@@ -3,7 +3,10 @@ import { PUEBLO } from '../pueblo';
 import { faldon } from './bordes';
 import { Malla, MAT, matiz, type V3 } from './malla';
 
-function firme(c: Calle): { color: string; sobre: number; mat: number } {
+/** Contornos de los suelos y aceras hechos a mano (detalles.ts) y su altura: las puertas los miran para que el umbral quede encima. */
+export const ACERAS: { q: number[]; sobre: number }[] = [];
+
+export function firme(c: Calle): { color: string; sobre: number; mat: number } {
   const n = c.nombre ?? '', f = PUEBLO.firmes.find(([r]) => r.test(n));
   if (f) return { ...f[1], mat: MAT[f[1].mat] };
   if (c.firme === 'asphalt' || c.tipo === 'primary' || c.tipo === 'tertiary') return { color: '#6f6d6a', sobre: 0.15, mat: MAT.asfalto };
@@ -77,8 +80,8 @@ export function mallaCalles(d: Datos): Malla {
         m.quad(sube(w(A[2], A[1], tr)), sube(w(A[2], A[3], tr)), sube(w(B[2], B[3], tr)), sube(w(B[2], B[1], tr)), J, [0, 1, 0]);
       }
     });
-    // Dentro del pueblo la carretera no lleva líneas pintadas (comprobado en Street View).
-    if ((c.tipo === 'primary' || c.tipo === 'tertiary') && !c.nombre) {
+    // Dentro del pueblo la carretera no lleva líneas pintadas (comprobado en Street View); 1089721912 es la entrada junto a las casas y no trae nombre.
+    if ((c.tipo === 'primary' || c.tipo === 'tertiary') && !c.nombre && c.id !== 1089721912) {
       let acc = 0;
       // Los trazos discontinuos van enteros: si un cruce corta uno, no se pinta el trozo que sobra.
       const cortados = new Set<number>();

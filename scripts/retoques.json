@@ -389,31 +389,93 @@
    -154.4,
    -64.3,
    -154.94
+  ],
+  "3330207VM9633S_part1": [
+   20.9,
+   -126,
+   15.5,
+   -130.4,
+   11,
+   -126.7,
+   14.2,
+   -121.6
   ]
  },
  "muros": [
   {
    "p": [
-    65.2,
-    106,
-    68.6,
-    104.2,
-    66.5,
-    101.2,
-    72.6,
-    97.2,
     77.5,
     103.6,
     68.1,
     109.6
    ],
+   "alto": 2.8,
    "tipo": "piedra",
-   "alto": 2.4,
    "color": "#cdbb8c",
    "remate": "nada",
    "marco": 5,
    "porton": "no",
-   "n": "Obra de Mayor sin cubierta (Street View, marzo de 2025): bloque amarillento de 2 a 2,7 m, abierta a la calle. Trazado del Catastro; qué lados están levantados, estimado"
+   "n": "Obra de Mayor sin cubierta (Street View, marzo de 2025), bloque amarillento. Trazado del Catastro; muro derecho, 2,8 m estimados en la foto"
+  },
+  {
+   "p": [
+    65.2,
+    106,
+    68.6,
+    104.2
+   ],
+   "alto": 2.8,
+   "tipo": "piedra",
+   "color": "#cdbb8c",
+   "remate": "nada",
+   "marco": 5,
+   "porton": "no",
+   "n": "Obra de Mayor sin cubierta (Street View, marzo de 2025), bloque amarillento. Trazado del Catastro; muro izquierdo, primer escalón: altura estimada"
+  },
+  {
+   "p": [
+    68.6,
+    104.2,
+    66.5,
+    101.2
+   ],
+   "alto": 3.15,
+   "tipo": "piedra",
+   "color": "#cdbb8c",
+   "remate": "nada",
+   "marco": 5,
+   "porton": "no",
+   "n": "Obra de Mayor sin cubierta (Street View, marzo de 2025), bloque amarillento. Trazado del Catastro; muro izquierdo, segundo escalón: altura estimada"
+  },
+  {
+   "p": [
+    66.5,
+    101.2,
+    68.6,
+    99.9
+   ],
+   "alto": 3.5,
+   "tipo": "piedra",
+   "color": "#cdbb8c",
+   "remate": "nada",
+   "marco": 5,
+   "porton": "no",
+   "n": "Obra de Mayor sin cubierta (Street View, marzo de 2025), bloque amarillento. Trazado del Catastro; muro izquierdo contra la casa del fondo, unos 3,5 m: el pie no se ve en la foto"
+  },
+  {
+   "p": [
+    65.45,
+    106.3,
+    67.85,
+    109.3
+   ],
+   "tipo": "malla",
+   "color": "#a5a199",
+   "murete": 0.04,
+   "reja_h": 1.8,
+   "porton": "no",
+   "teja": false,
+   "n": "Malla de obra en el borde de la solera (Street View, marzo de 2025); altura estimada"
   }
  ]
 }

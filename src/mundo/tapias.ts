@@ -1,7 +1,7 @@
 import { Color } from 'three';
 import { azar, caja, dentro, type Datos, type TipoTapia } from '../datos';
 import { prisma } from './piezas';
-import { Malla, matiz, type V3 } from './malla';
+import { Malla, MAT, matiz, type V3 } from './malla';
 
 const PIEDRAS = ['#b49a72', '#a89070', '#b8a07a', '#a8957a', '#b09670'];
 const ENCALADO = '#ebe6dc', TEJA = '#9a5c46', MADERA = '#6a4a32';
@@ -127,7 +127,6 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
         const f = i / nPost, x = ax + ux * L * f, z = az + uz * L * f, y = base0 + (base1 - base0) * f;
         prisma(m, x, z, ux, uz, reja.tablas ? 0.09 : 0.05, reja.tablas ? 0.09 : 0.05, y - (reja.malla ? 0.2 : 0), y + H + (reja.malla ? 0.2 : 0), reja.color);
       }
-      const mx = (ax + bx) / 2, mz = (az + bz) / 2, ym = (base0 + base1) / 2;
       // Los largueros siguen la pendiente del tramo: con piezas horizontales la valla hacía escalones.
       const larguero = (s: number, h0: number, h1: number, c: string) => {
         const E = (p: V3, y: number): V3 => [p[0], p[1] + y, p[2]], p = (g: number, fin: boolean) => P(fin ? [bx, bz] : [ax, az], g, fin ? base1 : base0), g = s / 2;
@@ -138,7 +137,7 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
         for (const hh of [0.12, 0.42, 0.72]) larguero(0.03, hh, hh + 0.2, reja.color);
       } else if (reja.malla) {
         larguero(0.05, H + 0.15, H + 0.2, GRIS);
-        if (tt.opaca) prisma(m, mx, mz, ux, uz, L, 0.02, ym + 0.05, ym + H + 0.1, '#2f5a3c');
+        if (tt.opaca) m.con(MAT.tela, () => larguero(0.02, 0.05, H + 0.1, reja.color === GRIS ? '#2f5a3c' : reja.color));
         else for (const hh of [0.35, 0.75, 1.15]) larguero(0.015, hh, hh + 0.015, '#9ea5a9');
       } else {
         larguero(0.05, H - 0.05, H, reja.color);
