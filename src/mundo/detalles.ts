@@ -12,6 +12,7 @@ import { Pared } from './pared';
 import { anotaCable, faldonCerrado } from './bordes';
 import { cables } from './carpinteria';
 import type { Segmento } from './edificios';
+import { fuente } from './mon/fuente';
 
 export type P2 = [number, number];
 type Suelo = (x: number, z: number) => number;
@@ -297,9 +298,6 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     firme([[-49.5, -33.5], [-49, -26.5], [-47.6, -22.5], [-46.2, -22.4], [-45.4, -24], [-34.9, -28.8], [-30, -27.6], [-24.3, -26.1], [-21.4, -29.4], [-22.2, -29.5], [-30.4, -33.3], [-40, -34.5]], FIRME, MAT.asfalto, '#66645f', 1.5);
     cebra([-43, -25.8], [-43, -34], 3.6); raya([-47, -33.5], [-47, -27], 0.35);
     { const x = -48.1, z = -16.05, P = hacia(x, z, [-44.6, -26.3]), y = suelo(x, z) + 2; palo(x, z, 2.35); redonda(P, y, 0.3, '#f3f2ee'); texto(P, '3 m', 0, y - 0.06, 0.13, 0.058, NEGRO); m.con(MAT.plastico, () => { for (const q of [-1, 1]) m.tri(P.en(q * 0.15, y, 0.058), P.en(q * 0.22, y + 0.055, 0.058), P.en(q * 0.22, y - 0.055, 0.058), NEGRO, [P.nx, 0, P.nz]); }); }
-    // Farola de pie y barandilla de la plaza.
-    { const x = -7.7, z = 0.8, y = suelo(x, z); palo(x, z, 0.5, 0.26, NEGRO); palo(x, z, 0.75, 0.18, NEGRO); palo(x, z, 3.3, 0.085, NEGRO); fernandina(x, y + 3.3, z, 1.25); }
-    barandilla([[-9.5, -1.2], [-12.4, -0.5], [-18.2, 1.7]], NEGRO, 0.95);
     // Cables vistos en Street View: de la iglesia al número 11 y de ahí hacia el este.
     cable([-20.9, suelo(-20.2, -18.5) + 7, -19.7], [-5.7, suelo(-5.7, -21.8) + 6, -21.8], 0.35); cable([-5.7, suelo(-5.7, -21.8) + 6, -21.8], [9.8, suelo(9.8, -18) + 6.6, -18.1], 0.5);
     // Tendidos que cruzan la calle Real: de la esquina de la iglesia al alero del número 1, y de ahí a la casa de enfrente (Street View, marzo de 2025).
@@ -352,22 +350,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
   {
     firme([[-54.6, -103], [-48, -103.4], [-43.4, -107.6], [-41, -103.9], [-41, -101], [-38.7, -95.5], [-36.4, -90.6], [-41, -87.6], [-45.6, -91], [-50.4, -95.2], [-54.8, -96.6]], FIRME, MAT.asfalto, '#8b867d');
     acera([[-53, -102.1], [-47.5, -102.6], [-42.9, -106.9]], [[-52.8, -103.1], [-47.9, -103.6], [-43.3, -107.9]], '#99938a');
-    // La fuente: muro con las alas en pendiente, cuerpo central con frontón, tres caños y pilón corrido.
-    const P = frente([-47.4, -102.4], [-44.3, -96.4]), y = suelo(-46, -99.4) + FIRME, c = 2.85, PI = '#8d8168', CO = '#a39a86', D = 0.42, ley = (s: number) => (s < c ? 1 + (0.32 * s) / c : 1.32 - (0.4 * (s - c)) / (P.L - c));
-    P.nx = -Math.abs(P.nx); P.nz = Math.abs(P.nz);
-    const paño = (a: number, b: number, h: (s: number) => number, d0: number, d1: number, col: string, tipo: number) => { for (const [d, k] of [[d1, 1], [d0, -1]]) { const [ox, , oz] = P.en(0, 0, d); m.marco = { ox, oz, ux: P.ux, uz: P.uz, tipo, L: P.L, g: y }; m.quad(P.en(a, y - 0.8, d), P.en(b, y - 0.8, d), P.en(b, y + h(b), d), P.en(a, y + h(a), d), col, [P.nx * k, 0, P.nz * k]); m.marco = null; } m.con(MAT.piedra, () => { for (const [s, k] of [[a, -1], [b, 1]]) m.quad(P.en(s, y - 0.8, d0), P.en(s, y - 0.8, d1), P.en(s, y + h(s), d1), P.en(s, y + h(s), d0), col, [P.ux * k, 0, P.uz * k]); }); };
-    const albardilla = (a: number, b: number, ha: number, hb: number, d0: number, d1: number, g: number) => m.con(MAT.piedra, () => { const v = (s: number, h: number, d: number) => P.en(s, y + h, d), n = Math.max(1, Math.round(Math.abs(b - a) / 0.95)); for (let k = 0; k < n; k++) { const s0 = a + ((b - a) * k) / n + 0.006, s1 = a + ((b - a) * (k + 1)) / n - 0.006, h0 = ha + ((hb - ha) * k) / n, h1 = ha + ((hb - ha) * (k + 1)) / n, t = matiz(CO, azar(k * 5 + a), 0.1); m.quad(v(s0, h0 + g, d0), v(s1, h1 + g, d0), v(s1, h1 + g, d1), v(s0, h0 + g, d1), t, ARRIBA); m.quad(v(s0, h0, d0), v(s1, h1, d0), v(s1, h1, d1), v(s0, h0, d1), t, [0, -1, 0]); for (const [d, q] of [[d1, 1], [d0, -1]]) m.quad(v(s0, h0, d), v(s1, h1, d), v(s1, h1 + g, d), v(s0, h0 + g, d), t, [P.nx * q, 0, P.nz * q]); for (const [s, h, q] of [[s0, h0, -1], [s1, h1, 1]]) m.quad(v(s, h, d0), v(s, h, d1), v(s, h + g, d1), v(s, h + g, d0), t, [P.ux * q, 0, P.uz * q]); } });
-    paño(0, c - 0.52, ley, -D, 0, PI, 2); paño(c + 0.52, P.L, ley, -D, 0, PI, 2);
-    albardilla(-0.06, c - 0.52, ley(0), ley(c - 0.52), -D - 0.07, 0.07, 0.12); albardilla(c + 0.52, P.L + 0.06, ley(c + 0.52), ley(P.L), -D - 0.07, 0.07, 0.12);
-    paño(c - 0.52, c + 0.52, () => 1.62, -D - 0.06, 0.1, '#a08e6e', 1);
-    m.con(MAT.piedra, () => { for (const [d, k] of [[0.1, 1], [-D - 0.06, -1]]) m.tri(P.en(c - 0.52, y + 1.62, d), P.en(c + 0.52, y + 1.62, d), P.en(c, y + 2.12, d), '#a08e6e', [P.nx * k, 0, P.nz * k]); });
-    albardilla(c - 0.76, c, 1.48, 2.16, -D - 0.16, 0.2, 0.17); albardilla(c, c + 0.76, 2.16, 1.48, -D - 0.16, 0.2, 0.17);
-    caja(P, c - 0.25, c + 0.25, y + 1.36, y + 1.46, 0.1, 0.17, '#8f8570', MAT.piedra); caja(P, c - 0.1, c + 0.1, y + 0.9, y + 1.22, 0.1, 0.115, '#2f6db3', MAT.plastico); P.plano(m, c - 0.05, c + 0.05, y + 1.06, y + 1.17, 0.12, '#f0efea'); for (let k = 0; k < 3; k++) P.plano(m, c - 0.07, c + 0.07, y + 0.93 + k * 0.035, y + 0.945 + k * 0.035, 0.12, '#f0efea');
-    for (const s of [c - 0.28, c, c + 0.28]) { caja(P, s - 0.07, s + 0.07, y + 0.4, y + 0.54, 0.1, 0.13, '#7d725d', MAT.piedra); caja(P, s - 0.018, s + 0.018, y + 0.45, y + 0.486, 0.12, 0.36, '#5b4a36', MAT.metal); m.con(MAT.agua, () => { for (let k = 0; k < 5; k++) { const q = (t: number, w: number): V3 => P.en(s + w, y + 0.45 - 0.33 * t * t, 0.36 + 0.1 * t); m.quad(q(k / 5, -0.011), q(k / 5, 0.011), q((k + 1) / 5, 0.011), q((k + 1) / 5, -0.011), '#c4d6da', [P.nx, 0.2, P.nz]); } }); }
-    const W = 1.05, a = -0.3, b = P.L + 0.35, B = 0.24;
-    m.con(MAT.piedra, () => { const n = 6; for (let k = 0; k < n; k++) P.caja(m, a + ((b - a) * k) / n + 0.005, a + ((b - a) * (k + 1)) / n - 0.005, y - 0.6, y + 0.24, W - B, W, matiz('#a19886', azar(k * 9), 0.09).getStyle(), false); for (const [s0, s1] of [[a, a + B], [b - B, b]]) P.caja(m, s0, s1, y - 0.6, y + 0.24, 0, W - B, '#9b927f', false); });
-    m.con(MAT.agua, () => m.quad(P.en(a + B, y + 0.12, 0), P.en(b - B, y + 0.12, 0), P.en(b - B, y + 0.12, W - B), P.en(a + B, y + 0.12, W - B), '#3c5552', ARRIBA));
-    { const q = [P.en(a, 0, W), P.en(b, 0, W), P.en(b, 0, -D), P.en(a, 0, -D)]; q.forEach((v, k) => { const n = q[(k + 1) % 4]; segs.push([v[0], v[2], n[0], n[2]]); }); }
+    fuente(m, suelo(-46, -99.4) + FIRME, segs);
     // Fachada del antiguo bar: parra sobre la puerta, armario del contador y rótulo apagado.
     const F = frente([-47.9, -103.6], [-43.3, -107.9]), g = suelo(-45.6, -105.4);
     m.con(MAT.madera, () => { F.caja(m, 0.2, 0.27, g, g + 3, 0.02, 0.09, '#5d4a38'); F.caja(m, 0.2, F.L - 0.2, g + 2.98, g + 3.04, 0.08, 0.14, '#5d4a38'); });

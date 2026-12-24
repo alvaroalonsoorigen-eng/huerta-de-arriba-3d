@@ -21,7 +21,6 @@
   {"ref": "carretera 35", "a": [12.8, 106.87], "b": [16.2, 109.13], "alto": 1.8, "n": "Cancela negra de 4,3 m (Street View), margen de 1 m"},
   {"ref": "carretera 35", "a": [18.6, 110.85], "b": [20.5, 112.2], "alto": 1.6, "color": "#3f6b45", "pilares": 1, "n": "Cancela verde de dos hojas entre pilares (Street View); altura estimada"},
   {"ref": "3230820", "a": [-125.95, -94.6], "b": [-125.82, -93.65], "alto": 1.5, "hojas": 1, "color": "#6f7579", "n": "Portillo metálico de la esquina norte (Street View); medidas estimadas"},
-  {"ref": "3427405", "a": [109.7, 161.2], "b": [112.85, 162.95], "alto": 1.5, "color": "#3f6b45", "n": "Cancela verde de dos hojas (Street View), de casa a casa"},
-  {"ref": "3329304", "a": [8.96, -57.04], "b": [10.14, -58.41], "alto": 1.6, "color": "#8d9296", "pilares": 1, "malla": 1, "n": "Cancela de malla de dos hojas entre pilares, paso junto a la casa 22 (Street View); medidas estimadas"}
+  {"ref": "3427405", "a": [109.7, 161.2], "b": [112.85, 162.95], "alto": 1.5, "color": "#3f6b45", "n": "Cancela verde de dos hojas (Street View), de casa a casa"}
  ]
 }

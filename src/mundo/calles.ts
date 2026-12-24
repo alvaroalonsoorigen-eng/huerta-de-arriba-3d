@@ -1,4 +1,4 @@
-import { alturaSuelo, azar, type Calle, type Datos } from '../datos';
+import { alturaSuelo, alturaTerreno, azar, type Calle, type Datos } from '../datos';
 import { PUEBLO } from '../pueblo';
 import { faldon } from './bordes';
 import { Malla, MAT, matiz, type V3 } from './malla';
@@ -54,7 +54,8 @@ export function mallaCalles(d: Datos): Malla {
       const nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;
       return ancho.map((f): V3 => {
         const x = p[0] + nx * semi * f, z = p[1] + nz * semi * f;
-        return [x, alturaSuelo(d, x, z) + sobre, z];
+        // Bajo el enlosado de la plaza la calle sigue el terreno, no los peldaños: si no, asoma entre las losas.
+        return [x, (c.nombre === 'Plaza San Vitores' ? alturaTerreno : alturaSuelo)(d, x, z) + sobre, z];
       });
     });
     for (let k = 0; k + 1 < filas.length; k++) {

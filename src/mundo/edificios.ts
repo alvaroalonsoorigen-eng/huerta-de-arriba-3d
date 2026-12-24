@@ -2,11 +2,11 @@ import { Color, ShapeUtils, Vector2 } from 'three';
 import { azar, caja, dentro, registrarSuelo, type Calle, type Datos, type Edificio, type Fachada } from '../datos';
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
-import { PIEZAS } from './casas';
+import { PIEZAS, SUELTAS } from './casas';
 import { PIZARRA } from './kit';
 import { ACERAS, firme } from './calles';
 import { esMonumento, mallaMonumentos } from './monumentos';
-import { antena, pintarForja, elegirCochera, balconR, cables, contador, placa, portonR, puertaR, recercado, teja, ventanaR, type Hueco } from './carpinteria';
+import { antena, arcoRebajado, pintarForja, elegirCochera, balconR, cables, contador, placa, portonR, puertaR, recercado, teja, ventanaR, type Hueco } from './carpinteria';
 
 /** Casas hechas a mano: levantan ellas mismas su fachada principal. */
 type Casa = { id: string; fachada: (m: Malla, P: Pared, o: { g: (s: number) => number; ale: number }) => void; alero: (m: Malla, P: Pared, o: { ale: number; vuelo: number; pendiente: number }) => void };
@@ -377,7 +377,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         if (aMedida) aMedida.fachada(m, P, { g: (sv) => suelo(p[0] + ux * sv + uz * 0.6, p[1] + uz * sv - ux * 0.6), ale });
         else if (conFachada && a === principal && decorada) decorada(m, dm, P, suelo(p[0] + ux * L / 2 + uz * 0.6, p[1] + uz * L / 2 - ux * 0.6), ale, ctx.cortes, f.c);
         else if (conFachada) fachada(dm, P, ctx, a === principal);
-        if (anillo === ext) PIEZAS[e.id]?.(m, dm, P, { g: (sv) => suelo(p[0] + ux * sv + uz * 0.6, p[1] + uz * sv - ux * 0.6), ale, vuelo, segs: segmentos });
+        if (anillo === ext) (PIEZAS[e.id] ?? SUELTAS[e.id])?.(m, dm, P, { g: (sv) => suelo(p[0] + ux * sv + uz * 0.6, p[1] + uz * sv - ux * 0.6), ale, vuelo, segs: segmentos });
         if (conFachada && !aMedida && !(decorada && a === principal) && L > 2.2 && !nave) {
           // Placas solares vistas en la foto aérea, apoyadas en el faldón.
     for (const [x0, z0, x1, z1] of f.sol ?? []) dm.con(MAT.placa, () => {
@@ -434,6 +434,8 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
           m.marco = null;
           for (const fin of [false, true]) if (qe >= 30 || (qe === 20) === fin) {
             const x0 = fin ? q[0] : p[0], z0 = fin ? q[1] : p[1], g = suelo(x0 + uz * 0.6, z0 - ux * 0.6), tope = Math.min(ale, alto(x0, z0)) - 0.02;
+            // Junto a un portón pegado a la medianera no hay columna de sillares.
+            if (ctx.cortes.some((h) => (fin ? h.b > L - 0.52 : h.a < 0.52))) continue;
             for (let k = 0, y = g - 0.3; y < tope - 0.05; k++, y += 0.34) {
               const w = k % 2 ? 0.28 : 0.5, s0 = fin ? L - w : 0, s1 = fin ? L : w, y1 = Math.min(tope, y + 0.31), A = (s: number, yy: number): V3 => [p[0] + ux * s + uz * 0.012, yy, p[1] + uz * s - ux * 0.012];
               m.quad(A(s0, y), A(s1, y), A(s1, y1), A(s0, y1), cPied.clone().multiplyScalar(0.92 + 0.16 * azar(k * 7 + a)), fuera);
@@ -472,7 +474,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
             banda(u, w, hq.y, hq.y, au, aw, cF, tipo === 1 || tipo === 4 || tipo === 5 ? tipo : tipo);
             continue;
           }
-          if (hz && !(fija && medianera)) { // también en la pared pegada solo en parte a otra: antes el zócalo se cortaba en la esquina
+          if (hz && !(f.zf && !leida && !lado) && !(fija && medianera)) { // también en la pared pegada solo en parte a otra: antes el zócalo se cortaba en la esquina
             const zu = Math.min(gz(u[0], u[1]) + hz, au - 0.3), zw = Math.min(gz(w[0], w[1]) + hz, aw - 0.3);
             banda(u, w, lu, lw, zu, zw, cZoc, f.zc === 'piedra' ? 6 : 3);
             lu = zu; lw = zw;
@@ -773,6 +775,7 @@ function ventana(m: Malla, P: Pared, s: number, y0: number, y1: number, w: numbe
   c.cortes.push(h);
   const t = c.rnd('vn' + s.toFixed(1) + y0.toFixed(1)), pers = c.f.kp ?? PERS[Math.floor(c.rnd('pc') * PERS.length)];
   const rc = c.f.rc ? (c.f.rc === 'piedra' ? SILLAR_CLARO : c.f.rc) : '';
+  if (rc && c.f.ar) arcoRebajado(m, P, h, 0.14, rc);
   if (rc) recercado(m, P, h, 0.14, rc, !o.alfeizar && y1 - y0 > 1.8);
   else if (c.piedra) m.con(MAT.piedra, () => P.caja(m, h.a - 0.16, h.b + 0.16, y1, y1 + 0.2, 0, 0.02, SILLAR_CLARO));
   ventanaR(c.mm, m, P, h, {
@@ -823,11 +826,12 @@ function puertaCasa(m: Malla, P: Pared, s: number, g: number, c: Ctx, arco: bool
     const d = Math.max(0, 0.1 - h.a) - Math.max(0, h.b - P.L + 0.1); h.a += d; h.b += d; s += d;
     if (!escalinata) pisar(P, h, (v) => c.suelo(...(P.en(v, 0, 0.6).filter((_, i) => i !== 1) as [number, number])), c.ale - 0.12);
   }
+  if (c.f.up) { h.y0 += c.f.up; h.y1 = Math.min(h.y1 + c.f.up, c.ale - 0.12); }
   c.cortes.push(h);
   const rc = c.f.rc ? (c.f.rc === 'piedra' ? SILLAR_CLARO : c.f.rc) : c.piedra ? SILLAR_CLARO : '';
   if (rc) recercado(m, P, h, 0.17, rc, true);
   const tp = c.f.pt ?? (c.f.e === 'mal' ? 1 : k < 0.45 ? 0 : k < 0.62 ? 1 : k < 0.85 ? 2 : c.f.h && !FIJA(c.e.id) ? 1 : 3);
-  puertaR(c.mm, m, P, h, tp, c.puerta, rc ? new Color(rc) : c.pared.clone(), P.x + s * 3, c.f.kc);
+  puertaR(c.mm, m, P, h, tp, c.puerta, rc ? new Color(rc) : c.pared.clone(), P.x + s * 3, c.f.kc, c.f.km);
   const xc = s + (c.rnd('ld') < 0.5 ? -1 : 1) * (w / 2 + 0.42);
   c.cont.push([xc, g + 1.35]);
 }
@@ -850,7 +854,9 @@ function porton(m: Malla, P: Pared, s: number, g: number, w: number, h: number, 
   if (!FIJA(x.e.id)) s = Math.max(w / 2 + 0.08, Math.min(P.L - w / 2 - 0.08, s)); else if (s - w / 2 < 0.1 || s + w / 2 > P.L - 0.1) return;
   const q: Hueco = { a: s - w / 2, b: s + w / 2, y0: g + 0.06, y1: g + h };
   if (!FIJA(x.e.id)) pisar(P, q, (v) => x.suelo(...(P.en(v, 0, 0.6).filter((_, i) => i !== 1) as [number, number])), x.ale - 0.12);
+  if (x.f.up) { q.y0 += x.f.up; q.y1 = Math.min(q.y1 + x.f.up, x.ale - 0.12); }
   x.cortes.push(q);
+  if (x.f.ar && x.f.rc) { recercado(m, P, q, 0.14, x.f.rc, true); arcoRebajado(m, P, q, 0.14, x.f.rc); }
   portonR(x.mm, m, P, q, metal ? c : c.clone().lerp(new Color('#6b4a30'), 0.25), metal, x.pared.clone(), P.x + s);
 }
 
@@ -889,8 +895,10 @@ function puertaAbierta(m: Malla, P: Pared, s: number, g: number, w: number, h: n
 
 const SALA_ESTRECHA: Record<string, { margen: number; fondo?: number }> = {};
 
+/** Porches con las paredes de dentro de piedra vista. */
+const FONDO_PIEDRA = new Set<string>(['3428909VM9632N_part1']);
 const SUELO_INTERIOR: Record<string, string> = {};
-const PARED_INTERIOR: Record<string, string> = { '3428909VM9632N_part1': '#8f7f69', '001903000VM96C_part1': '#59554d' };
+const PARED_INTERIOR: Record<string, string> = { '3428909VM9632N_part1': '#a08c74', '001903000VM96C_part1': '#59554d' };
 const TECHO_ALTO = new Set<string>();
 const TECHO_INTERIOR: Record<string, string> = { '3428909VM9632N_part1': '#7a5b45', '001903000VM96C_part1': '#3d3a35' };
 const ZOCALO_INTERIOR: Record<string, [string, number]> = {};
@@ -1001,8 +1009,10 @@ function interior(m: Malla, ext: P2[], ab: { a: number; s0: number; s1: number; 
     if (L < 1e-3) continue;
     const ux = (q[0] - p[0]) / L, uz = (q[1] - p[1]) / L, dentro_: V3 = [-uz, 0, ux];
     const tramo = (sa: number, sb: number, ya: number) => {
+      if (FONDO_PIEDRA.has(e.id)) m.marco = { ox: p[0], oz: p[1], ux, uz, tipo: 2, L };
       m.quad([p[0] + ux * sb, ya, p[1] + uz * sb], [p[0] + ux * sa, ya, p[1] + uz * sa],
         [p[0] + ux * sa, y1, p[1] + uz * sa], [p[0] + ux * sb, y1, p[1] + uz * sb], PARED, dentro_);
+      if (FONDO_PIEDRA.has(e.id)) m.marco = null;
       if (ZI && ya < y0) {
         const ox = -uz * 0.015, oz = ux * 0.015;
         m.quad([p[0] + ux * sb + ox, y0, p[1] + uz * sb + oz], [p[0] + ux * sa + ox, y0, p[1] + uz * sa + oz],

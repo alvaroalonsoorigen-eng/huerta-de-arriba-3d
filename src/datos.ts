@@ -22,7 +22,8 @@ export type Fachada = {
   /** pl: 1 si la cubierta es plana. un: tejado de una sola agua; 1 o -1, el lado del caballete donde queda la cumbre. ya: altura sobre la rasante a la que empieza el color de arriba (c2, m2). */
   pl?: number; un?: number; ya?: number;
   /** c2, m2: color y aparejo de la planta alta. pt: tipo de puerta (0 a 3). pv: 1 si la carpintería es metálica. */
-  c2?: string; m2?: string; pt?: number; pv?: number; zh?: number; kp?: string;
+  /** up: metros que suben los umbrales; ar: recercados en arco; km: color del cerco de la puerta. */ up?: number; ar?: number; km?: string;
+  c2?: string; m2?: string; pt?: number; pv?: number; zh?: number; /** 1: el zócalo solo va en las paredes leídas en foto. */ zf?: number; kp?: string;
   /** at: altura del alero sobre la rasante; vu: vuelo; pd: pendiente del tejado. */
   cb?: number; no?: number; gi?: number; at?: number; vu?: number; pd?: number;
  ac?: number; fj?: string; sol?: number[][]; kc?: string; otras?: { frente: number[]; h: string; c?: string; m?: string }[];

@@ -38,6 +38,13 @@ export function recercado(m: Malla, P: Pared, h: Hueco, w: number, c: C, conPie:
   });
 }
 
+/** Remate curvo de un recercado: la foto enseña el dintel en arco rebajado sobre el hueco recto. */
+export function arcoRebajado(m: Malla, P: Pared, h: Hueco, w: number, c: C, f = 0.17) {
+  const N = 10, a = h.a - w, l = h.b - h.a + 2 * w, y = h.y1 + w, al = (t: number) => f * (1 - (2 * t - 1) ** 2);
+  m.con(MAT.enfoscado, () => { for (let i = 0; i < N; i++) { const t = i / N, u = (i + 1) / N, A = P.en(a + l * t, y + al(t), 0.022), B = P.en(a + l * u, y + al(u), 0.022);
+    m.quad(P.en(a + l * t, y - 0.002, 0.022), P.en(a + l * u, y - 0.002, 0.022), B, A, c, [P.nx, 0, P.nz]); m.quad(A, B, P.en(a + l * u, y + al(u), 0), P.en(a + l * t, y + al(t), 0), c, [0, 1, 0]); } });
+}
+
 function marcoHoja(m: Malla, P: Pared, a: number, b: number, y0: number, y1: number, d: number, g: number, w: number, c: C, mat: number) {
   m.con(mat, () => {
     P.caja(m, a, a + w, y0, y1, d, d + g, c); P.caja(m, b - w, b, y0, y1, d, d + g, c);
@@ -84,11 +91,12 @@ export function reja(m: Malla, P: Pared, a: number, b: number, y0: number, y1: n
 }
 
 /** Tipos de puerta: 0 cuarterones de madera, 1 tablas viejas, 2 metálica con vidrio y barrotes, 3 cortina de calle. */
-export function puertaR(mm: Malla, m: Malla, P: Pared, h: Hueco, tipo: number, c: C, pared: C, sem: number, cortina?: string) { h.paso = true;
+export function puertaR(mm: Malla, m: Malla, P: Pared, h: Hueco, tipo: number, c: C, pared: C, sem: number, cortina?: string, cerco?: string) { h.paso = true;
   const D = 0.24, { a, b, y0, y1 } = h, w = b - a, H = y1 - y0, osc = tono(c, 0.72), d = -D;
   const mat = tipo === 2 ? MAT.metal : MAT.madera;
   caja_(mm, P, h, D, pared, c, mat, '#9b9488');
-  marcoHoja(m, P, a, b, y0, y1, d + 0.004, 0.06, 0.06, tono(c, 0.85), mat);
+  marcoHoja(m, P, a, b, y0, y1, d + 0.004, 0.06, cerco ? 0.075 : 0.06, cerco ?? tono(c, 0.85), mat);
+  if (cerco) m.con(mat, () => P.caja(m, (a + b) / 2 - 0.035, (a + b) / 2 + 0.035, y0 + 0.02, y1 - 0.06, d + 0.004, d + 0.065, cerco));
   m.con(mat, () => {
     if (tipo === 0) {
       const dos = w > 1.15, hojas = dos ? [[a + 0.06, (a + b) / 2], [(a + b) / 2, b - 0.06]] : [[a + 0.06, b - 0.06]];

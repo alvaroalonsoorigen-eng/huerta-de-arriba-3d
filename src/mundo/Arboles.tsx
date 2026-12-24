@@ -5,6 +5,7 @@ import { type BufferGeometry, Color, InstancedMesh, Matrix4, Quaternion, Vector3
 import { azar, type Datos } from '../datos';
 import { TACTIL, entrada } from '../entrada';
 import { arbol, type Especie, materialFollaje, podado, viento } from './follaje';
+import { PLATANOS } from './mon/plaza';
 
 const E: (Especie & { escala: number })[] = [
   { alto: 2.0, copa: [1.15, 0.95, 1.15], tronco: 1.0, grueso: 0.1, verde: '#a3b46c', corteza: '#5d4c3c', celda: 1, ramos: 78, tam: 0.42, ramas: 6, escala: 1 },
@@ -13,8 +14,8 @@ const E: (Especie & { escala: number })[] = [
   { alto: 2.7, copa: [0.5, 2.6, 0.5], tronco: 0.5, grueso: 0.09, verde: '#587545', corteza: '#5d4c3c', celda: 2, ramos: 110, tam: 0.33, ramas: 0, escala: 2.1 },
   { alto: 1.9, copa: [1.35, 1.0, 1.35], tronco: 0.8, grueso: 0.13, verde: '#718c4c', corteza: '#5a4736', celda: 2, ramos: 95, tam: 0.42, ramas: 6, escala: 1.5 },
 ];
-// Árboles podados de plaza, situados a mano (en Huerta de Arriba no hay ninguno comprobado).
-const PLAZA: [number, number][] = [];
+// Plátanos podados de la plaza San Vitores.
+const PLAZA = PLATANOS;
 /** Los tres abetos vistos en las fotos: junto al río, dentro del cementerio y junto a la calle Real. [x, z, talla] */
 const ABETOS: number[][] = [[-13.5, 141, 2.75], [-145.3, 273.4, 2.9], [35.6, -86.3, 1.75]];
 const MAX = 260;

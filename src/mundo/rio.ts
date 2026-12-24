@@ -3,6 +3,8 @@ import { alturaTerreno, azar, dentro, registrarSuelo, type Datos } from '../dato
 import { Malla, MAT, matiz, type V3 } from './malla';
 import R0 from './rio.json';
 import { sueloTerraza } from './terrazas';
+import { sueloAyuntamiento } from './mon/ayuntamiento';
+import { sueloPlaza } from './mon/plaza';
 
 /** Relieve anterior a excavar el cauce: es la cota de la carretera y del tablero del puente. */
 export const enZonaRio = (x: number, z: number) => x > R0.x0 && z > R0.z0 && x < R0.x0 + (R0.nx - 1) * R0.paso && z < R0.z0 + (R0.nz - 1) * R0.paso;
@@ -20,7 +22,7 @@ export const PARADA: [number, number][] = [[-38.6, 91.6], [-36, 89.3], [-31, 89.
 const junto = (r: [number, number][], x: number, z: number, m: number) => r.some((a, k) => { const b = r[(k + 1) % r.length], ux = b[0] - a[0], uz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz))); return Math.hypot(a[0] + ux * t - x, a[1] + uz * t - z) < m; });
 /** Se registra antes que nada, para que carretera, aceras y jugador pasen por encima del cauce. */
 export function suelosPropios(d: Datos) {
-  sueloTerraza(d);
+  sueloTerraza(d); sueloPlaza(d); sueloAyuntamiento(d);
   const p = CRUCE.flat(), xs = CRUCE.map((q) => q[0]), zs = CRUCE.map((q) => q[1]);
   registrarSuelo(d, { x0: Math.min(...xs) - 1, x1: Math.max(...xs) + 1, z0: Math.min(...zs) - 1, z1: Math.max(...zs) + 1, dentro: (x, z) => dentro(x, z, p) || junto(CRUCE, x, z, 0.75), y: cotaOriginal }, true);
   registrarSuelo(d, { x0: -39, x1: -29, z0: 89, z1: 96, dentro: (x, z) => dentro(x, z, PARADA.flat()) || junto(PARADA, x, z, 0.1), y: cotaOriginal });

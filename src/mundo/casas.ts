@@ -1,7 +1,9 @@
 /** Piezas propias de algunas casas, leídas en Street View (marzo de 2025) y en la foto de fachada del Catastro (2015). */
 import { azar } from '../datos';
+import { antena, bajante } from './carpinteria';
+import { hojas } from './piezas';
 import { Malla, MAT, type V3 } from './malla';
-import type { Pared } from './pared';
+import { Pared } from './pared';
 import type { Segmento } from './edificios';
 
 type Obra = { g: (s: number) => number; ale: number; vuelo: number; segs: Segmento[] };
@@ -65,6 +67,8 @@ function porcheMayor75(m: Malla, d: Malla, P: Pared, o: Obra) {
     for (let s = s0 + 0.1; s < s1 - 0.05; s += 0.115) barra(d, P, [s, v, g + 0.06], [s, v, g + 1.06], 0.007, FORJA);
     for (const s of [s0 + 0.02, (s0 + s1) / 2, s1 - 0.02]) barra(d, P, [s, v, g], [s, v, g + (s > s0 + 1 && s < s1 - 1 ? 1.3 : 1.08)], 0.02, FORJA);
   });
+  // Losa de hormigón que vuela sobre el porche, de esquina a esquina.
+  m.con(MAT.enfoscado, () => P.caja(m, 0.02, P.L - 0.02, g + 2.62, g + 2.92, -0.05, 0.3, '#b7b2a6'));
   // Puerta oscura en la pared del fondo, de (107.7,133.1) a (111,136), hacia la izquierda.
   const q = (t: number, y: number, n: number): V3 => [107.7 + 0.751 * t - 0.66 * n, y, 133.1 + 0.66 * t + 0.751 * n], n: V3 = [-0.66, 0, 0.751];
   m.con(MAT.madera, () => { m.quad(q(1.1, g, 0.4), q(2.1, g, 0.4), q(2.1, g + 2.15, 0.4), q(1.1, g + 2.15, 0.4), '#33271f', n); for (const t of [1.35, 1.6, 1.85]) m.quad(q(t, g + 0.1, 0.41), q(t + 0.015, g + 0.1, 0.41), q(t + 0.015, g + 2.1, 0.41), q(t, g + 2.1, 0.41), '#1f1712', n); });
@@ -72,3 +76,68 @@ function porcheMayor75(m: Malla, d: Malla, P: Pared, o: Obra) {
 }
 
 export const PIEZAS: Record<string, ((m: Malla, d: Malla, P: Pared, o: Obra) => void) | undefined> = { '3329309VM9632N_part2': escaleraReal, '3428909VM9632N_part1': porcheMayor75 };
+
+/** ¿Es esta pared la que va de a a b (en cualquier sentido)? */
+const es = (P: Pared, a: number[], b: number[]) => { const f = P.en(P.L, 0, 0), q = (x: number, z: number, c: number[]) => Math.hypot(x - c[0], z - c[1]) < 0.25; return (q(P.x, P.z, a) && q(f[0], f[2], b)) || (q(P.x, P.z, b) && q(f[0], f[2], a)); };
+/** Pared nueva entre dos puntos, mirando al mismo lado que P. */
+const tendida = (P: Pared, a: number[], b: number[]) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l; return ux * P.ux + uz * P.uz > 0 ? new Pared(a[0], a[1], ux, uz, l) : new Pared(b[0], b[1], -ux, -uz, l); };
+
+/** Carretera 45: un solo balcón de lado a lado con barandilla blanca de barrotes (foto del Catastro). */
+function balcon45(m: Malla, d: Malla, P: Pared, o: Obra) {
+  if (!es(P, [112.9, 162.9], [116.9, 164.6])) return;
+  const Q = tendida(P, [112.9, 162.9], [122.6, 167.2]), y = Math.max(6.7, Math.min(o.g(P.L / 2) + 2.75, o.ale - 1.75)), F = 0.85, a = 0.04, b = Q.L - 0.04, BLANCO = '#e4e4e0', H = 0.95;
+  m.con(MAT.hormigon, () => Q.caja(m, a, b, y - 0.17, y - 0.01, -0.12, F, '#8f897e'));
+  d.con(MAT.metal, () => {
+    for (const h of [0.08, H]) { barra(d, Q, [a, F - 0.05, y + h], [b, F - 0.05, y + h], 0.018, BLANCO); for (const s of [a + 0.02, b - 0.02]) barra(d, Q, [s, 0, y + h], [s, F - 0.05, y + h], 0.018, BLANCO); }
+    const n = Math.round((b - a) / 0.125); for (let i = 0; i <= n; i++) { const s = a + 0.02 + ((b - a - 0.04) * i) / n; barra(d, Q, [s, F - 0.05, y], [s, F - 0.05, y + H], i % 12 ? 0.009 : 0.02, BLANCO); }
+    for (const s of [a + 0.02, b - 0.02]) for (let f = 0.12; f < F - 0.1; f += 0.125) barra(d, Q, [s, f, y], [s, f, y + H], 0.009, BLANCO);
+  });
+}
+
+/** Carretera 41: la cubierta plana del garaje es una terraza con cierre de malla y una parra enredada (Catastro, 2015; sigue en 2025). */
+function terraza41(_m: Malla, d: Malla, P: Pared, o: Obra) {
+  if (es(P, [77.7, 138.8], [74, 135.6]) || P.L < 0.5) return;
+  const y = o.ale + 0.02, H = 1.25, f = -0.12, GALVA = '#8d9294', SARMIENTO = '#5a4634', n = Math.max(1, Math.round(P.L / 1.9));
+  d.con(MAT.metal, () => {
+    for (let i = 0; i <= n; i++) { const s = 0.12 + ((P.L - 0.24) * i) / n; barra(d, P, [s, f, y - 0.25], [s, f, y + H + 0.05], 0.022, GALVA); }
+    for (const h of [0.06, H]) barra(d, P, [0.12, f, y + h], [P.L - 0.12, f, y + h], 0.008, GALVA);
+    // Malla romboidal: hilos cruzados cada 18 cm.
+    const p = 0.18, a = 0.12, b = P.L - 0.12, h0 = 0.06, h1 = H;
+    for (let q = a - (h1 - h0); q < b; q += p) for (const k of [1, -1]) { const s0 = Math.max(a, q), s1 = Math.min(b, q + h1 - h0), yy = (s: number) => (k > 0 ? h0 + s - q : h1 - (s - q)); if (s1 - s0 > 0.02) barra(d, P, [s0, f, y + yy(s0)], [s1, f, y + yy(s1)], 0.0028, GALVA); }
+  });
+  const r = (k: number) => azar('parra' + P.x.toFixed(1) + k), brazo = (s: number, j: number) => 0.55 + j * 0.42 + 0.14 * Math.sin(s * 2.3 + j * 2 + P.x);
+  d.con(MAT.madera, () => { for (const j of [0, 1]) for (let s = 0.15; s + 0.25 < P.L; s += 0.25) { const u = Math.min(P.L - 0.1, s + 0.25); barra(d, P, [s, f + 0.03, y + brazo(s, j)], [u, f + 0.03, y + brazo(u, j)], 0.014, SARMIENTO); if (r(s * 4 + j) > 0.5) barra(d, P, [s, f + 0.03, y + brazo(s, j)], [s + (r(s * 9 + j) - 0.5) * 0.5, f + 0.05, y + brazo(s, j) + 0.1 + r(s * 7) * 0.25], 0.007, SARMIENTO); } });
+  d.con(MAT.hoja, () => hojas(d, Math.round(P.L * 34), P.x * 5 + P.z, 0.12, ['#5d7034', '#6b7d3c', '#4f632e'], (a, b) => { const s = 0.15 + a * (P.L - 0.3), j = b < 0.5 ? 0 : 1, q = P.en(s, y + brazo(s, j) + ((b * 2) % 1 - 0.45) * 0.42, f + 0.05); return { p: q, n: [P.nx, 0.25, P.nz] }; }));
+}
+
+/** Número 68, cara de la carretera (Street View, 2025): celosía blanca, bajante, y ático retranqueado forrado de chapa roja con su chimenea. */
+function trasera68(m: Malla, d: Malla, P: Pared, o: Obra) {
+  if (!es(P, [-15.7, 79.3], [-13.5, 82.8])) return;
+  const L = P.L, S = (u: number) => L - u, g = o.g(L / 2), BLANCO = '#e6e5e0', CHAPA = '#6c3638';
+  const c0 = 0.95, c1 = 3.3, y0 = g + 0.75, y1 = g + 2.15, n = Math.round((c1 - c0) / 0.2), k = Math.round((y1 - y0) / 0.2);
+  d.con(MAT.enfoscado, () => {
+    P.plano(d, S(c1), S(c0), y0, y1, 0.012, '#6a645c');
+    for (let i = 0; i <= n; i++) { const u = c0 + ((c1 - c0) * i) / n; P.caja(d, S(u) - 0.034, S(u) + 0.034, y0, y1, 0.012, 0.05, BLANCO); }
+    for (let j = 0; j <= k; j++) { const y = y0 + ((y1 - y0) * j) / k; P.caja(d, S(c1) - 0.022, S(c0) + 0.022, y - 0.034, y + 0.034, 0.012, 0.05, BLANCO); }
+  });
+  bajante(d, P, S(L - 0.14), g + 0.1, o.ale - 0.1, BLANCO);
+  // Ático: 0,7 m por detrás de la fachada; la altura es estimada.
+  const F = -0.7, A = -3.4, b0 = o.ale - 0.4, b1 = o.ale + 2.25, x0 = 0.12, x1 = L - 0.12;
+  m.con(MAT.metal, () => P.caja(m, x0, x1, b0, b1, A, F, CHAPA));
+  d.con(MAT.metal, () => { for (let s = x0; s <= x1; s += 0.2) P.caja(d, s, s + 0.035, b0, b1, F, F + 0.02, '#784042'); });
+  const v0 = b0 + 1.35, v1 = b0 + 2.35, a = S(2.2), b = S(1.2);
+  d.con(MAT.plastico, () => { P.caja(d, a - 0.06, b + 0.06, v0 - 0.06, v1 + 0.06, F, F + 0.045, BLANCO); });
+  d.con(MAT.vidrio, () => { for (const [p, q] of [[a, (a + b) / 2 - 0.02], [(a + b) / 2 + 0.02, b]]) P.plano(d, p, q, v0, v1, F + 0.05, '#2a3035'); });
+  const t = (s: number, f: number): V3 => P.en(s, b1 + 0.02 + ((F + 0.3 - f) * 0.62) / 3, f);
+  m.con(MAT.teja, () => m.quad(t(x0 - 0.15, F + 0.3), t(x1 + 0.15, F + 0.3), t(x1 + 0.15, A - 0.1), t(x0 - 0.15, A - 0.1), '#a05a40', [0, 1, 0]));
+  m.con(MAT.metal, () => { m.quad(t(x0 - 0.15, F + 0.3), t(x1 + 0.15, F + 0.3), P.en(x1 + 0.15, b1 - 0.1, F + 0.3), P.en(x0 - 0.15, b1 - 0.1, F + 0.3), '#5a2a2c', [P.nx, 0, P.nz]); for (const [s, q] of [[x0, -1], [x1, 1]]) m.tri(P.en(s, b1, F), P.en(s, b1, A), t(s, A), CHAPA, [P.ux * q, 0, P.uz * q]); });
+  const cs = S(3.3), cf = -2.3;
+  m.con(MAT.piedra, () => { P.caja(m, cs - 0.24, cs + 0.24, b1 - 0.1, b1 + 1.45, cf - 0.24, cf + 0.24, '#96573f'); });
+  m.con(MAT.hormigon, () => P.caja(m, cs - 0.31, cs + 0.31, b1 + 1.45, b1 + 1.53, cf - 0.31, cf + 0.31, '#a39c90'));
+  const w = P.en(S(1), 0, -2.4); antena(d, w[0], b1 + 0.5, w[2], 0.35);
+}
+/** Número 68, frente: bajante blanca en la esquina derecha (Catastro). */
+function frente68(_m: Malla, d: Malla, P: Pared, o: Obra) { if (es(P, [-3, 76.4], [-5.8, 73])) bajante(d, P, 0.12, o.g(0.2) + 0.1, o.ale - 0.15, '#dcdcd8'); }
+
+/** Piezas sueltas sobre casas que sigue dibujando el motor común. */
+export const SUELTAS: typeof PIEZAS = { '3427406VM9632N_part3': balcon45, '3427401VM9632N_part2': terraza41, '3328922VM9632N_part1': trasera68, '3328922VM9632N_part2': frente68 };

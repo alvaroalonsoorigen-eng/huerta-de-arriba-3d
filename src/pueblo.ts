@@ -28,7 +28,7 @@ export const PUEBLO: {
     { nombre: 'Cementerio', que: 'Final del camino', x: -131.5, z: 262, yaw: 125, pitch: 2 },
     { nombre: 'Calle Real', que: 'Hacia la parte baja', x: 17, z: -12, yaw: -148, pitch: 5 },
     { nombre: 'Calle Mayor', que: 'Casas de piedra', x: 9, z: 41.5, yaw: -145, pitch: 5 },
-    { nombre: 'Ermita San Vitores', que: 'Junto a la carretera', x: -180, z: -126.5, yaw: 36, pitch: 6 },
+    { nombre: 'Ermita San Vitores', que: 'Junto a la carretera', x: -207, z: -163, yaw: -144, pitch: 6 },
   ],
   fino: { calles: /^Calle Real$/, puntos: [[-25, 12], [-2, -20], [-40, 85], [-34, 58], [-38, -30], [-110, -300], [-104, -262], [-100, -218], [-46, -100], [-300, 165], [-240, 160], [-140, 268]] },
   firmes: [
