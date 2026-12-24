@@ -397,7 +397,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         m.marco = null;
         if (!conFachada) continue;
         if (aMedida) { aMedida.alero(dm, P, { ale, vuelo, pendiente: sube / k.semi }); continue; }
-        if (Math.abs(ux * k.tx + uz * k.tz) < 0.4 && al && L > 1.5) cornisa(dm, P, ale, al, vuelo, sube / k.semi, rnd('c' + a));
+        if (Math.abs(ux * k.tx + uz * k.tz) < 0.4 && al && L > 1.5 && Math.abs(alto((p[0] + q[0]) / 2, (p[1] + q[1]) / 2) - ale) < 0.3) cornisa(dm, P, ale, al, vuelo, sube / k.semi, rnd('c' + a));
       }
     }
 
@@ -449,6 +449,8 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
       const vx = (q[0] - p[0]) / lon, vz = (q[1] - p[1]) / lon, nx = vz, nz = -vx, cae = Math.abs(vx * k.tx + vz * k.tz) < 0.45;
       const tj = new Color();
       dm.con(MAT.barro, () => {
+        // Canal entre cobijas: cierra el hueco por el que se veía el cielo en picos.
+        if (cae) { const o = 0.02, h0 = alto(p[0], p[1]), h1 = alto(q[0], q[1]); dm.quad([p[0] - nx * o, h0 - 0.01, p[1] - nz * o], [q[0] - nx * o, h1 - 0.01, q[1] - nz * o], [q[0] - nx * o, h1 + 0.062, q[1] - nz * o], [p[0] - nx * o, h0 + 0.062, p[1] - nz * o], tj.copy(cTeja).multiplyScalar(0.5), [nx, 0, nz]); }
         if (cae) for (let sv = 0.1; sv < lon; sv += 0.2) {
           const x = p[0] + vx * sv, z = p[1] + vz * sv, r = azar(e.id + a + sv), y = alto(x, z), dn = -(alto(x + nx, z + nz) - alto(x, z));
           teja(dm, [x + nx * (0.05 + r * 0.03), y - dn * 0.05 + 0.015, z + nz * (0.05 + r * 0.03)], [x - nx * 0.5, y + dn * 0.5 + 0.03, z - nz * 0.5], 0.085, tj.copy(cTeja).multiplyScalar(0.8 + r * 0.45));
@@ -510,8 +512,8 @@ function compuesta(m: Malla, P: Pared, c: Ctx, h: string, g: (s: number) => numb
     const n = fila.length, ancho = (L - 2 * margen) / n;
     const sx = (i: number) => L - margen - (i + 0.5) * ancho;
     if (k >= caben) {
-      if (k === filas.length - 1 && fila.every((t) => t === 'v' || t === '_'))
-        fila.forEach((t, i) => { const s = sx(i); if (t === 'v' && ale - 0.9 > g(s) + 2.9) ventana(m, P, s, ale - 1.0, ale - 0.45, 0.55, c, { persiana: false, alfeizar: false }); });
+      if (k === filas.length - 1 && fila.every((t) => t[0] === 'v' || t === '_'))
+        fila.forEach((t, i) => { const q = fijo(t), s = q?.s ?? sx(i); if (t[0] === 'v' && ale - 0.9 > g(s) + 2.9) ventana(m, P, s, ale - 1.0, ale - 0.45, q?.w ?? 0.55, c, { persiana: false, alfeizar: false }); });
       return;
     }
     const balcones: number[] = [];
@@ -530,7 +532,9 @@ function compuesta(m: Malla, P: Pared, c: Ctx, h: string, g: (s: number) => numb
         else if (t === 'M') mirador_(m, P, s, gs + 0.6, c);
         return;
       }
-      const y = yB + (k - 1) * hq;
+      // Si arriba hay una fila de ventanucos que no cabe con el reparto normal, la fila de debajo baja para dejarle sitio.
+      const ultima = filas[filas.length - 1], alta = caben === filas.length - 1 && k === caben - 1 && t !== 'B' && t !== 'M' && ultima.some((x) => x[0] === 'v') && ultima.every((x) => x[0] === 'v' || x === '_');
+      const y0_ = yB + (k - 1) * hq, y = alta ? Math.min(y0_, ale - 1.2 - (t === 'v' ? 1.5 : 2.05) * fk) : y0_;
       if (t === 'B' && hq >= 1.7) {
         ventana(m, P, s, y + 0.02, y + 2.1 * fk, q?.w ?? Math.min(0.95, w), c, { persiana: true, alfeizar: false });
         if (corrido && k === 1) balcones.push(s); else { const b = q?.b ? q.b / 2 - 0.28 : 0.5; balcon(m, P, s - b, s + b, y, c.mm); }
@@ -570,9 +574,16 @@ function puertaCasa(m: Malla, P: Pared, s: number, g: number, c: Ctx, arco: bool
   const oscuro = c.puerta.clone().multiplyScalar(0.7);
   if (arco) {
     const k = Math.max(0.68, Math.min(1, ancho / 2.5));
-    P.arco(m, s, 2.5 * k, g, g + 3.45 * (0.3 + 0.7 * k), 0.03, SILLAR_CLARO);
-    P.arco(m, s, 1.7 * k, g, g + 3.0 * (0.3 + 0.7 * k), 0.05, c.puerta);
-    P.plano(m, s - 0.015, s + 0.015, g + 0.05, g + 2.9 * (0.3 + 0.7 * k), 0.06, oscuro);
+    const R = 0.85 * k, T = 1.25 * k, yr = g + 3.0 * (0.3 + 0.7 * k) - R, D = 9;
+    // Dovelas y jambas de sillar, cada pieza con su tono y su junta, y hoja de tablas de madera con clavos.
+    m.con(MAT.piedra, () => {
+      for (let i = 0; i < D; i++) { const a = (Math.PI * i) / D + 0.008, b = (Math.PI * (i + 1)) / D - 0.008, t = matiz(SILLAR_CLARO, azar(i * 7 + P.x), 0.08).getStyle(); for (let j = 0; j < 3; j++) { const u = a + ((b - a) * j) / 3, w = a + ((b - a) * (j + 1)) / 3, v = (r: number, q: number, d: number) => P.en(s + Math.cos(q) * r, yr + Math.sin(q) * r, d); m.quad(v(R, u, 0.05), v(T, u, 0.05), v(T, w, 0.05), v(R, w, 0.05), t, [P.nx, 0, P.nz]); m.quad(v(T, u, 0), v(T, u, 0.05), v(T, w, 0.05), v(T, w, 0), t, [P.ux * Math.cos(u), Math.sin(u), P.uz * Math.cos(u)]); m.quad(v(R, u, 0.01), v(R, u, 0.05), v(R, w, 0.05), v(R, w, 0.01), t, [-P.ux * Math.cos(u), -Math.sin(u), -P.uz * Math.cos(u)]); } }
+      const n = Math.max(2, Math.round((yr - g) / 0.48)); for (const l of [-1, 1]) for (let i = 0; i < n; i++) { const [a, b] = l < 0 ? [s - T, s - R] : [s + R, s + T]; P.caja(m, a, b, g - 0.3 * +(i === 0) + ((yr - g) * i) / n + 0.006, g + ((yr - g) * (i + 1)) / n - 0.006, 0, 0.05, matiz(SILLAR_CLARO, azar(i * 5 + l + P.x), 0.08).getStyle(), true); }
+    });
+    m.con(MAT.madera, () => {
+      const n = 10; for (let i = 0; i < n; i++) { const a = -R + (2 * R * i) / n + 0.005, b = -R + (2 * R * (i + 1)) / n - 0.005, al_ = (x: number) => yr + Math.sqrt(Math.max(0, R * R - x * x)), t = matiz('#' + c.puerta.getHexString(), azar(i * 3 + P.z), 0.09).getStyle(), M = (a + b) / 2; m.quad(P.en(s + a, g + 0.03, 0.02), P.en(s + M, g + 0.03, 0.02), P.en(s + M, al_(M), 0.02), P.en(s + a, al_(a), 0.02), t, [P.nx, 0, P.nz]); m.quad(P.en(s + M, g + 0.03, 0.02), P.en(s + b, g + 0.03, 0.02), P.en(s + b, al_(b), 0.02), P.en(s + M, al_(M), 0.02), t, [P.nx, 0, P.nz]); }
+    });
+    P.plano(m, s - 0.012, s + 0.012, g + 0.05, yr + R - 0.02, 0.026, oscuro);
     return;
   }
   const k = c.rnd('ti' + s.toFixed(1)), w = exacto ? ancho : Math.min(ancho, k > 0.75 ? 1.3 : 1.0), h: Hueco = { a: s - w / 2, b: s + w / 2, y0: g + 0.12, y1: Math.min(g + 2.35, c.ale - 0.3) };

@@ -146,7 +146,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[]) {
 
   // ================= 1. Cruce de la carretera, calle Sebastianas y Puente Jarrín =================
   {
-    const cam: P2 = [-40.5, 85.4], ASF = '#7c766d';
+    const cam: P2 = [-40.5, 85.4], ASF = '#726f6a';
     firme(CRUCE, FIRME, MAT.asfalto, ASF, 1.5);
     // Parches y grietas selladas del asfalto.
     for (const [r, c] of [[[[-37.6, 73], [-34.4, 71.6], [-33.7, 73], [-36.9, 74.6]], '#605d59'], [[[-44.6, 84.6], [-41, 83.4], [-40.4, 84.9], [-44, 86.2]], '#6a665f']] as [P2[], string][]) firme(r, FIRME + 0.012, MAT.asfalto, c, 1);
@@ -336,31 +336,19 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[]) {
     const NS = 40, NT = 30, h: V3[][] = Array.from({ length: NT + 1 }, (_, j) => Array.from({ length: NS + 1 }, (_, i): V3 => { const p = en(i / NS, j / NT); return [p[0], Math.max(y, suelo(...p)) + 0.07, p[1]]; }));
     m.con(MAT.hierba, () => { for (let j = 0; j < NT; j++) for (let i = 0; i < NS; i++) m.quad(h[j][i], h[j][i + 1], h[j + 1][i + 1], h[j + 1][i], matiz(Math.floor(j / 2) % 2 ? '#5a6540' : '#646f47', azar(i * 5 + j), 0.05), ARRIBA); });
     for (let k = 0; k < 900; k++) { const p = en(azar(k * 3), azar(k * 5 + 1)); junco(p[0], p[1], 0.07 + 0.06 * azar(k), '#62783c', y + 0.07); }
-    // Taludes de tierra: rojizo al sur, pardo con hierba hacia la carretera y al este.
-    /** Talud: malla propia con su inclinación, para que la tierra no salga estirada. */
-    const talud_ = (a: P2, b: P2, c: P2, d: P2, sobre: number, col: string, mat: number) => {
-      const lu = Math.hypot(b[0] - a[0], b[1] - a[1]), lv = Math.hypot(d[0] - a[0], d[1] - a[1]), nu = Math.round(lu / 1.1), nv = Math.round(lv / 0.9);
-      const en2 = (u: number, v: number): P2 => [(a[0] * (1 - u) + b[0] * u) * (1 - v) + (d[0] * (1 - u) + c[0] * u) * v, (a[1] * (1 - u) + b[1] * u) * (1 - v) + (d[1] * (1 - u) + c[1] * u) * v];
-      // Media móvil a lo largo del talud: pie y coronación seguidos, sin los escalones de la rejilla del terreno.
-      const media = (l: number[], w: number) => l.map((_, i) => { let s = 0, n = 0; for (let j = -w; j <= w; j++) { s += l[Math.max(0, Math.min(l.length - 1, i + j))]; n++; } return s / n; });
-      // Cada altura del talud sigue al terreno ya alisado, y sube lo justo para que este no asome.
-      const F = Array.from({ length: nv + 1 }, (_, k) => { const f = Array.from({ length: nu + 1 }, (_, i) => suelo(...en2(i / nu, k / nv))), l = media(f, 5), e = f.map((h, i) => Math.max(0, h - l[i])), g = media(e.map((_, i) => Math.max(...e.slice(Math.max(0, i - 3), i + 4))), 3); return l.map((h, i) => h + g[i]); });
-      const alt = (i: number, k: number) => (F[Math.max(0, k - 1)][i] + 2 * F[k][i] + F[Math.min(nv, k + 1)][i]) / 4;
-      const R = Array.from({ length: nu + 1 }, (_, i) => Array.from({ length: nv + 3 }, (_, k): V3 => { const [x, z] = en2(i / nu, k / nv), g = suelo(x, z), t = Math.min(1, k / 3), on = 0.05 * (Math.sin(x * 0.7 + z * 0.4) + Math.sin(z * 0.9 - x * 0.3));
-        return [x, k > nv ? g + (k === nv + 1 ? 0.08 : -0.5) : k ? Math.max(g + 0.05, alt(i, k) + sobre * 0.4 * t + on * t) : g - 0.1, z]; }));
-      m.con(mat, () => { for (let i = 0; i < nu; i++) for (let k = 0; k < nv + 2; k++) { const o = (q: number, r: number): V3 => { const A = R[Math.max(0, i + q - 1)][k + r], B = R[Math.min(nu, i + q + 1)][k + r], C = R[i + q][Math.max(0, k + r - 1)], E = R[i + q][Math.min(nv + 2, k + r + 1)], e = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], f = [E[0] - C[0], E[1] - C[1], E[2] - C[2]], n: V3 = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]]; return n[1] < 0 ? [-n[0], -n[1], -n[2]] : n; };
-        const n = [o(0, 0), o(1, 0), o(1, 1), o(0, 1)].reduce((s, q) => { const l = Math.hypot(...q) || 1; return [s[0] + q[0] / l, s[1] + q[1] / l, s[2] + q[2] / l]; }, [0, 0, 0]) as V3; m.quad(R[i][k], R[i + 1][k], R[i + 1][k + 1], R[i][k + 1], col, n); } }); };
-    talud_([-316.4, 225.75], [-217.3, 199.5], [-212, 215], [-311, 241], 0.3, '#a98d6e', MAT.enfoscado); talud_([-330.5, 163], [-326.5, 202], [-347, 212], [-351, 162], 0.3, '#a08a6c', MAT.enfoscado); talud_([-326.5, 199], [-312.5, 224], [-321, 246], [-348, 211], 0.35, '#998066', MAT.enfoscado);
+    // Los taludes van en campo.ts. Aquí, la escollera del lado sur: bloques encajados desde el pie hasta la berma.
+    const escollera = (a: P2, b: P2, filas: number, min: number, col: string[]) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, nx = -uz, nz = ux;
+      for (let k = 0; k * 0.95 < L; k++) for (let f = 0; f < filas; f++) { const r = azar(k * 31 + f * 7), u = k * 0.95 + 0.35 * azar(k * 3 + f) + (f % 2) * 0.48, d = 0.45 + f * 0.8 + 0.25 * r, x = a[0] + ux * u + nx * d, z = a[1] + uz * u + nz * d, g = suelo(x, z), pe = Math.abs(suelo(x + nx * 0.6, z + nz * 0.6) - suelo(x - nx * 0.6, z - nz * 0.6)) / 1.2; if (Math.abs(g - y) < 0.12 || pe < min) continue; roca(x, g + 0.02, z, 0.74 + 0.4 * azar(k * 13 + f), col[Math.floor(r * col.length)], 0.92); } };
+    escollera([-313.6, 224.9], [-219, 199.9], 13, 0.45, ['#857866', '#94866f', '#6f675a', '#a08d72']);
     firme([[-305.2, 158.4], [-303.2, 151.2], [-297, 149.2], [-294, 149.4], [-301, 157.2]], 0.1, MAT.hierba, '#6a6643', 1, false); firme([[-317, 160.8], [-329, 163.6], [-331, 153.5], [-317.6, 151]], 0.1, MAT.hierba, '#6a6643', 1, false);
-    talud_([-303.4, 157.8], [-231, 140.6], [-233.4, 131.5], [-296, 148.8], 0.1, '#6a6643', MAT.hierba); talud_([-230, 142], [-217.4, 200.6], [-207, 198], [-219, 140], 0.12, '#8f7a5f', MAT.enfoscado);
     for (let k = 0; k < 420; k++) { const t = azar(k * 3 + 7), d = 1 + 8 * azar(k * 5 + 2), x = -300 + 68 * t - 0.23 * d, z = 156.6 - 16 * t - 0.97 * d; junco(x, z, 0.14 + 0.2 * azar(k), ['#6d8244', '#83904f', '#8d8a52'][k % 3]); }
     // Porterías con su red, y red alta detrás.
     for (const [s, l] of [[0.03, -1], [0.97, 1]]) { const g = en(s, 0.52), P = hacia(g[0], g[1], en(0.5, 0.5)), W = 3.66, H = 2.44, z0 = y + 0.07; m.con(MAT.metal, () => { for (const q of [-W, W]) { P.caja(m, q - 0.06, q + 0.06, z0, z0 + H, -0.06, 0.06, '#f1f1ee'); P.caja(m, q - 0.025, q + 0.025, z0 + H - 0.05, z0 + H, -1, 0, '#dcdcd8'); P.caja(m, q - 0.025, q + 0.025, z0, z0 + 0.05, -1.9, 0, '#dcdcd8'); } P.caja(m, -W, W, z0 + H, z0 + H + 0.12, -0.06, 0.06, '#f1f1ee'); P.caja(m, -W, W, z0, z0 + 0.05, -1.92, -1.87, '#dcdcd8'); });
       m.con(MAT.tela, () => { const w = 0.006, c = '#e4e4e0'; for (let q = -W; q <= W + 0.01; q += 0.24) { m.quad(P.en(q - w, z0 + H, -1), P.en(q + w, z0 + H, -1), P.en(q + w, z0, -1.9), P.en(q - w, z0, -1.9), c, [P.nx, 0.4, P.nz]); m.quad(P.en(q - w, z0 + H, 0), P.en(q + w, z0 + H, 0), P.en(q + w, z0 + H, -1), P.en(q - w, z0 + H, -1), c, ARRIBA); } for (let k = 0; k <= 10; k++) { const t = k / 10, a = z0 + H * (1 - t), e = -1 - 0.9 * t; m.quad(P.en(-W, a, e), P.en(W, a, e), P.en(W, a + 0.012, e), P.en(-W, a + 0.012, e), c, [P.nx, 0.4, P.nz]); } });
       const [a, , b] = P.en(-W, 0, 0), [c, , e] = P.en(W, 0, 0); segs.push([a, b, a, b], [c, e, c, e]);
       const r = en(s < 0.5 ? 0.004 : 0.996, 0.52), R = hacia(r[0], r[1], en(0.5, 0.5)); m.con(MAT.metal, () => { for (let q = -9; q <= 9; q += 6) R.caja(m, q - 0.05, q + 0.05, y - 0.3, y + 6, -0.05, 0.05, '#c3c8ca'); for (const k of [6, 4, 2.1]) R.caja(m, -9, 9, y + k - 0.02, y + k, -0.01, 0.01, '#a9afb1', false); for (let q = -9; q < 9; q += 0.5) for (const k of [1, -1]) m.quad(R.en(q, y + 2.1, 0), R.en(q + 0.012, y + 2.1, 0), R.en(q + 0.012, y + 6, 0), R.en(q, y + 6, 0), '#b9bfc0', [R.nx * k, 0, R.nz * k]); for (let k = 2.6; k < 6; k += 0.5) R.caja(m, -9, 9, y + k, y + k + 0.012, -0.004, 0.004, '#b9bfc0', false); }); void l; }
-    // Escollera del lado de la carretera y del extremo este.
-    const talud: P2[] = [[-300, 154.6], [-288, 151.6], [-268, 146.9], [-248, 142.2], [-232, 138.4], [-228, 141], [-225, 152]]; parte(talud, 0.75).forEach(({ p, u }, k) => { for (let f = 0; f < 3; f++) { const d = 0.6 + f * 1.05 + 0.4 * azar(k + f), q: P2 = [p[0] + u[1] * d, p[1] - u[0] * d], g = suelo(...q); if (g < y - 0.4) roca(q[0], g + 0.12, q[1], 0.42 + 0.3 * azar(k * 3 + f), ['#7b7466', '#8d8472', '#6a665c'][(k + f) % 3], 0.85); } });
+    // Escollera del relleno hacia la carretera, como en la foto aérea.
+    escollera([-231, 140.7], [-300, 157], 6, 0.4, ['#7b7466', '#8d8472', '#6a665c']);
     // Entrada de hormigón desde la carretera, con sus juntas, y aparcamiento de zahorra.
     firme([[-317, 149], [-297, 148.6], [-303.5, 151], [-305.6, 158.6], [-312.6, 160.3], [-316, 154]], 0.12, MAT.hormigon, '#b9b1a1', 1.5); for (const [a, b] of [[[-306.8, 149], [-309, 159.4]], [[-315.6, 152.6], [-303.6, 151.4]]] as [P2, P2][]) cinta([a, b], 0.03, 0.135, MAT.liso, '#6d675d', 1);
     firme([[-333, 165], [-318, 161.2], [-315.8, 200], [-327, 202]], 0.08, MAT.tierra, '#a39d92', 2);
@@ -369,6 +357,16 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[]) {
     { const x = -299.6, z = 148.6, P = hacia(x, z, [-310, 140]), g = suelo(x, z) + 2.1; palo(x, z, 2.4); m.con(MAT.plastico, () => { const o = (e: number): P2[] => Array.from({ length: 8 }, (_, k) => [Math.cos((k + 0.5) * Math.PI / 4) * e, g + Math.sin((k + 0.5) * Math.PI / 4) * e]); dorso(P, o(0.34)); poli(P, o(0.34), 0.045, '#f1efea'); poli(P, o(0.31), 0.05, '#c3242b'); }); texto(P, 'STOP', 0, g - 0.09, 0.18, 0.055, '#f4f2ee'); }
     // Depósito blanco cilíndrico del extremo este.
     { const x = -216.3, z = 163, g = suelo(x, z), n = 24, v = (k: number, a: number): V3 => [x + Math.cos((k / n) * 6.2832) * 1.7, g + a, z + Math.sin((k / n) * 6.2832) * 1.7]; m.con(MAT.enfoscado, () => { for (let k = 0; k < n; k++) { m.quad(v(k, -0.8), v(k + 1, -0.8), v(k + 1, 2.4), v(k, 2.4), '#e3e4e1', [Math.cos((k / n) * 6.2832), 0, Math.sin((k / n) * 6.2832)]); m.tri(v(k, 2.4), v(k + 1, 2.4), [x, g + 2.6, z], '#d7d8d5', ARRIBA); } }); segs.push([x - 1.7, z, x + 1.7, z], [x, z - 1.7, x, z + 1.7]); }
+  }
+
+  // ================= Calles que llegan hasta las casas (contorno de la foto aérea del IGN; el asfalto, de Street View) =================
+  {
+    const HOR = '#a8a398', AS = '#6f6d6a';
+    firme([[33.4, 8.6], [37.2, 5.9], [44.1, 11.4], [48.2, 13.3], [52.6, 19.4], [52, 21.2], [45.7, 27], [47.6, 32], [51.4, 37.4], [56, 42.6], [54.6, 43.4], [50, 44.5], [48.4, 42.5], [42.5, 35.2], [37.8, 29], [35.2, 28], [42.4, 23.5], [37.9, 16.8]], 0.165, MAT.asfalto, AS, 1.6);
+    firme([[82, 41.4], [85.5, 41.6], [92.2, 45.8], [95.4, 47.6], [95.2, 50.9], [94.4, 56.4], [93.5, 61.6], [93.2, 68], [89.8, 68], [89.3, 61], [88.3, 57.4], [86.1, 50], [83.5, 44.9]], 0.155, MAT.hormigon, HOR, 1.6);
+    firme([[-1.5, -106.6], [6, -110.2], [13.8, -111.3], [17.6, -102.5], [20.5, -107.4], [18.1, -109.2], [12.9, -116], [9.5, -119.5], [1.5, -112.5]], 0.165, MAT.asfalto, AS, 1.6);
+    firme([[-76, -217.4], [-66, -214.6], [-65.6, -218], [-60, -218], [-58.4, -213.4], [-60.2, -211], [-58.4, -205.6], [-56.2, -196.6], [-60.6, -197.6], [-64, -204], [-68, -209.2], [-75, -212]], 0.155, MAT.hormigon, HOR, 1.6);
+    firme([[-96, -147], [-85.2, -145.4], [-82.4, -143.2], [-83, -141], [-95.6, -136.2]], 0.1, MAT.tierra, '#a39a83', 1.6);
   }
 
   // ================= 6. Cementerio =================
@@ -393,6 +391,6 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[]) {
   // Hierba suelta alrededor de la ermita y de los taludes del campo.
   for (let k = 0; k < 700; k++) { const x = -128 + 40 * azar(k * 3 + 9), z = -297 + 22 * azar(k * 7 + 4); if (z > -296.6 - (x + 122) * 0.292 + 0.4 && Math.abs(x + 112) > 1.6) junco(x, z, 0.07 + 0.12 * azar(k), ['#6d8244', '#83904f', '#5b7038', '#8d8a52'][k % 4]); }
   // Praderas: tapan las sombras y los blancos de la foto aérea junto al río y al cementerio.
-  const PRADO: P2[][] = [[[-66, 100.4], [-45, 97], [-36, 92], [-19, 99], [-4, 124], [-12, 140], [-36, 129], [-61, 111]], [[-78, 91.5], [-62, 90.2], [-62.4, 73], [-78, 78]], [[-165, 256], [-139, 252], [-127, 250], [-125, 283], [-138, 289], [-165, 289]], [[-131, -297], [-122.2, -296], [-97, -303.2], [-86, -302], [-90, -278], [-100.5, -268], [-100.2, -243], [-105.6, -243], [-106, -247], [-114, -247], [-128, -275]]];
+  const PRADO: P2[][] = [[[-66, 100.4], [-45, 97], [-35.4, 90.6], [-17.4, 97.8], [-2.4, 123.2], [-12, 140], [-36, 129], [-61, 111]], [[-78, 91.5], [-62, 90.2], [-62.4, 73], [-78, 78]], [[-165, 256], [-139, 252], [-127, 250], [-125, 283], [-138, 289], [-165, 289]], [[-131, -297], [-122.2, -296], [-97, -303.2], [-86, -302], [-90, -278], [-100.5, -268], [-100.2, -243], [-105.6, -243], [-106, -247], [-114, -247], [-128, -275]]];
   for (const r of PRADO) firme(r, 0.045, MAT.hierba, '#666c47', 2);
 }

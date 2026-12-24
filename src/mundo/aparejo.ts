@@ -246,9 +246,15 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     vec3 o1 = textureGrad(tOrto, uo, dFdx(uo), dFdy(uo)).rgb;
     vec2 ul = (w.xz - uLejos.xy) / uLejos.zw;
     vec3 o = mix(texture(tLejos, ul).rgb, o1, enO);
+    // De cerca la foto aérea solo da el tono general: sus manchas borrosas se cambian por grano nítido, y se templan blancos y amarillos.
+    vec3 lisa = mix(textureLod(tLejos, ul, 1.).rgb, textureLod(tOrto, uo, 5.).rgb, enO);
+    o = mix(o, mix(o, lisa, 0.62), cerca);
+    float lu = dot(o, vec3(0.3, 0.6, 0.1)); o *= mix(1., min(1., 0.36 / max(lu, 0.01)), cerca * 0.8);
+    o = mix(o, vec3(lu * 1.02, lu, lu * 0.8) * min(1., 0.36 / max(lu, 0.01)), smoothstep(0.55, 0.75, 1. - o.b / max(o.r, 0.01)) * 0.7);
     // Azules y violetas de la foto aérea (sombras, coches, toldos): a gris tierra.
     o = mix(o, dot(o, vec3(0.3, 0.6, 0.1)) * vec3(1.08, 1., 0.86), smoothstep(-0.01, 0.03, o.b - min(o.r, o.g) * 0.97));
     s.c = mix(o, mix(o * 1.12, c, 0.14), cerca) * 0.95;
+    s.c *= mix(1., 0.8 + 0.22 * nubes(w.xz * 0.9) + 0.2 * nubes(w.xz * 3.1 + 9.), cerca);
     float verde = smoothstep(0.0, 0.09, s.c.g - max(s.c.r, s.c.b) * 0.97);
     s.uv = w.xz / 2.;
     float lej = smoothstep(90., 10., distance(w, cameraPosition));
@@ -260,6 +266,16 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     s.fuerza = 0.9 * lej; s.rug = 0.95; return s;
   }
   else if (m == 10) { capa = 12.; t = 1.7; f = 0.95; rel = 0.9; s.c *= 0.82 + 0.34 * nubes(w.xz * 0.35); }
+  else if (m == 22) {
+    // Talud de tierra: terrones y piedra suelta, con hierba donde la pendiente deja que agarre.
+    float lej = smoothstep(120., 12., dis), man = nubes(w.xz * 0.16 + 5.), fino = nubes(w.xz * 0.7);
+    float ve = smoothstep(0.42, 0.6, man * 0.55 + fino * 0.25 + (ny - 0.78) * 1.5 + 0.09);
+    vec3 ti = c * (0.78 + 0.3 * fino) * mix(vec3(1.), vec3(1.1, 0.95, 0.84), smoothstep(0.4, 0.7, nubes(w.xz * 0.09 + 31.)));
+    vec3 hi = mix(vec3(0.105, 0.118, 0.055), vec3(0.2, 0.18, 0.1), nubes(w.xz * 0.33 + 12.));
+    s.uv = w.xz / 1.9;
+    s.c = mix(ti * granoVario(s.uv, 11., 0.95), hi * granoVario(s.uv, 12., 0.95 * lej), ve);
+    s.rel = mix(relie(s.uv, 11.).rgb, relie(s.uv, 12.).rgb, ve); s.fuerza = 1.1 * lej; s.rug = 0.96; return s;
+  }
   else if (m == 15) { s.rug = 0.8; s.c *= 0.75 + 0.5 * nubes(w.xz * 3. + w.y * 2.); return s; }
   else if (m == 11) { capa = 8.; t = 1.3; f = 0.6; rel = 0.4; }
   else if (m == 12) { s.rug = 0.5; s.c *= 0.96 + 0.06 * ruido(w.xz * 3. + w.y); return s; }
@@ -320,7 +336,7 @@ export function materialMuros(mats: Materiales, capa = 0) {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (sup.fuerza > 0.) normal = relieve(normal, -vViewPosition, sup.uv, sup.rel, sup.fuerza);');
   };
   if (TACTIL) m.defines = { ...m.defines, LIGERO: '' };
-  m.customProgramCacheKey = () => 'muros5';
+  m.customProgramCacheKey = () => 'muros7';
   return m;
 }
 

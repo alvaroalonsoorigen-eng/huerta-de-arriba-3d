@@ -5,6 +5,7 @@ import { mallaCalles } from './calles';
 import { mallaEdificios } from './edificios';
 import { mallaMobiliario } from './mobiliario';
 import { mallaRio, suelosPropios } from './rio';
+import { mallaCampo, sueloCampo } from './campo';
 import { mallaTapias } from './tapias';
 import { mallaCasco, mallaEntorno } from './terreno';
 import { mallaUrbano } from './urbano';
@@ -71,7 +72,7 @@ function envasar(s: Saco, P: Paquete, suave: boolean) {
 }
 
 export function cocer(d: Datos, aviso: (t: string) => void) {
-  suelosPropios(d);
+  suelosPropios(d); sueloCampo(d);
   const suelo = (x: number, z: number) => alturaSuelo(d, x, z);
   const ed = mallaEdificios(d.edificios, suelo, d), tap = mallaTapias(d, suelo), urb = mallaUrbano(d, suelo), mob = mallaMobiliario(d, suelo);
   const troncos = (d.arboles ?? []).flatMap(([x, z]) => { const r = 0.25; return [x - r, z - r, x + r, z - r, x + r, z - r, x + r, z + r, x + r, z + r, x - r, z + r, x - r, z + r, x - r, z - r]; });
@@ -98,14 +99,14 @@ export function cocer(d: Datos, aviso: (t: string) => void) {
     }
   };
   const g = (m: Malla, suave = false) => m.geometria(suave);
-  echa(g(mallaCasco(d), true), 'suelo', 'todo', 160); echa(g(mallaEntorno(d), true), 'lejos', 'todo', 1600); echa(g(mallaRio(d)), 'rio', 'todo', 400);
+  echa(g(mallaCasco(d), true), 'suelo', 'todo', 160); echa(g(mallaEntorno(d), true), 'lejos', 'todo', 1600); echa(g(mallaRio(d)), 'rio', 'todo', 400); echa(g(mallaCampo(), true), 'suelo', 'todo', 160);
   echa(g(mallaCalles(d)), 'calle', 'reparte'); echa(g(ed.malla), 'muros', 'todo'); echa(g(tap.malla), 'muros', 'reparte');
   echa(g(urb.malla), 'urbano', 'reparte'); echa(g(mob.malla), 'urbano', 'reparte');
   ed.detalles.forEach((q) => echa(g(q.malla), 'fino', 'fino'));
   const B = new Paquete(), mallas = [...sacos.values()].map((s) => envasar(s, B, s.capa === 'suelo' || s.capa === 'lejos'));
   // Los suelos especiales (plaza, aceras, vasos) se guardan como una rejilla de alturas de 12 cm.
   const suelos = suelosExtra(d).map((s) => {
-    const paso = 0.125, nx = Math.ceil((s.x1 - s.x0) / paso) + 1, nz = Math.ceil((s.z1 - s.z0) / paso) + 1, v = new Int16Array(nx * nz);
+    const paso = s.paso ?? 0.125, nx = Math.ceil((s.x1 - s.x0) / paso) + 1, nz = Math.ceil((s.z1 - s.z0) / paso) + 1, v = new Int16Array(nx * nz);
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = s.x0 + i * paso, z = s.z0 + j * paso; v[j * nx + i] = s.dentro(x, z) ? Math.round(s.y(x, z) * 200) : -32768; }
     return { x0: s.x0, z0: s.z0, paso, nx, nz, v: B.lista(v, 1) };
   });

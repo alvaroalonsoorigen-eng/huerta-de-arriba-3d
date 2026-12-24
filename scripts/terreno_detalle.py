@@ -27,9 +27,55 @@ for j in range(c['nz']):
             q = min(seg(x, z, RIO[n], RIO[n + 1]) for n in range(len(RIO) - 1)); fin = min(1, (x + 122) / 25, (54 - x) / 25)
             v[k] -= round(23 * max(0, min(1, (6.2 - q) / 4.4)) * max(0, fin))
             if -64 < x < -34 and q < 8 and min(fuera(x, z, r) for r in TAPADO) < 1.6: v[k] = v0[k] - 23
-        if x < -200 and 135 < z < 240:
-            if min(fuera(x, z, CAMPO), fuera(x, z, APARCA), fuera(x, z, ESQUINA)) < 5: v[k] = round(NIVEL * 10)
-            elif dentro(x, z, ENTRADA): v[k] = round(NIVEL * 10) - 2
+# Campo de fútbol: explanada a cota 7 y taludes con la pendiente que cabe entre el pie y la coronación que se ven en la foto aérea del IGN.
+# Al sur, escollera con una berma de 3 m; al oeste y al este, corte de tierra hasta el terreno natural; al norte, relleno hacia la carretera.
+LLANOS = [CAMPO, APARCA, ESQUINA, ENTRADA]
+def alt(l, x, z):
+    u, w = (x - c['x0']) / P, (z - c['z0']) / P; i, j = int(u), int(w); fx, fz = u - i, w - j; q = lambda a, b: l[b * c['nx'] + a] / 10
+    a, b, e, f = q(i, j), q(i + 1, j), q(i, j + 1), q(i + 1, j + 1)
+    return a + (b - a) * fx + (e - a) * fz if fx + fz <= 1 else f + (e - f) * (1 - fx) + (b - f) * (1 - fz)
+def cerca(x, z):
+    m = (1e9, 0, 0)
+    for r in LLANOS:
+        if dentro(x, z, r): return 0, 0, 0
+        for i in range(len(r)):
+            a, e = r[i - 1], r[i]; l = (e[0] - a[0]) ** 2 + (e[1] - a[1]) ** 2; t = max(0, min(1, ((x - a[0]) * (e[0] - a[0]) + (z - a[1]) * (e[1] - a[1])) / l)); px, pz = a[0] + (e[0] - a[0]) * t, a[1] + (e[1] - a[1]) * t; m = min(m, (math.hypot(px - x, pz - z), x - px, z - pz))
+    return m
+paso_ = lambda a, b, t: (lambda q: q * q * (3 - 2 * q))(max(0, min(1, (t - a) / (b - a))))
+CORONA = lambda x: 231 - 24.5 * (x + 300) / 94           # línea de coronación de la escollera en la foto aérea
+def berma(x):
+    x = max(-300, min(-208, x)); q = [alt(v0, x + k, CORONA(x + k)) for k in range(-16, 17, 4)]; return sum(q) / len(q) - 2.2
+def perfil(x, z):
+    """Altura del talud y distancia al pie."""
+    d, dx, dz = cerca(x, z); n = alt(v0, x, z)
+    if d <= 0: return NIVEL, 0
+    if n <= NIVEL: return max(n, NIVEL - 0.8 * d), d
+    sur = paso_(0.45, 0.9, (dx * 0.252 + dz * 0.968) / d); lado = 0.8 if dx < 0 else 0.5; pend = lado + (1.0 - lado) * sur
+    L = berma(x) - NIVEL; d1 = L / pend; an = 3.2 * sur
+    h = pend * d if d < d1 else L + 0.03 * (d - d1) if d < d1 + an else L + 0.03 * an + 0.9 * (d - d1 - an)
+    return min(n, NIVEL + h), d
+tocadas = set()
+for j in range(c['nz']):
+    for i in range(c['nx']):
+        x, z, k = c['x0'] + i * P, c['z0'] + j * P, j * c['nx'] + i
+        if -385 < x < -180 and 125 < z < 262:
+            h, q = perfil(x, z)
+            # La rejilla de 5 m se hunde y no se ve: lo que se ve y se pisa es la malla fina de campo.json, que cubre todas las celdas tocadas.
+            if q <= 0: v[k] = round(NIVEL * 10)
+            elif abs(h - v0[k] / 10) > 0.04 or q < 2 or (h > NIVEL and q < 19): v[k] = round(h * 10) - 30; tocadas.add((i, j))
+FN = 1.25; X0, Z0, NX, NZ = -385, 125, 165, 111; H = {}; nubes = lambda x, z: (math.sin(x * .9 + 1.3 * math.sin(z * .37)) + math.sin(z * 1.1 + 1.7 * math.sin(x * .29)) + .6 * math.sin(x * 2.1 - z * 1.7)) / 2.6
+ci0, cj0 = round((X0 - c['x0']) / P), round((Z0 - c['z0']) / P)
+for cj in range((NZ - 1) // 4):
+    for ci in range((NX - 1) // 4):
+        if not any((ci0 + ci + a, cj0 + cj + e) in tocadas for a in (0, 1) for e in (0, 1)): continue
+        for b_ in range(5):
+            for a_ in range(5):
+                f = (ci * 4 + a_, cj * 4 + b_)
+                if f in H: continue
+                x, z = X0 + f[0] * FN, Z0 + f[1] * FN; h, q = perfil(x, z); n = alt(v0, x, z)
+                H[f] = h + (0.16 * nubes(x, z) * paso_(0, 2, q) * paso_(0, 1.2, abs(n - h)) if q > 0 else 0)
+json.dump({'x0': X0, 'z0': Z0, 'paso': FN, 'nx': NX, 'nz': NZ, 'v': [round(H[(i, j)] * 100) if (i, j) in H else None for j in range(NZ) for i in range(NX)]}, open(R + '/src/mundo/campo.json', 'w'), separators=(',', ':'))
+print('taludes del campo:', len(H), 'puntos; berma', [round(berma(x), 1) for x in (-300, -270, -240, -210)])
 struct.pack_into('<%dh' % len(v), b, c['offset'], *v); open(B, 'wb').write(b)
 # Relieve original de la zona del río: lo usan el tablero del puente y el nivel del agua.
 i0, i1, j0, j1 = [round((q - o) / P) for q, o in ((-130, c['x0']), (65, c['x0']), (55, c['z0']), (210, c['z0']))]
@@ -39,7 +85,7 @@ for q in d['cauces']:
         p = [q['p'][k:k + 3] for k in range(0, len(q['p']), 3)]
         i = next(k for k, a in enumerate(p) if abs(a[0] - 53.5) < .1); f = next(k for k, a in enumerate(p) if abs(a[0] + 120.7) < .1)
         q['p'] = [w for a in p[:i] + [[x, 0, z] for x, z in reversed(RIO)] + p[f + 1:] for w in a]
-n = len(d['arboles']); TALUD = [(-340, 150), (-225, 132), (-205, 215), (-318, 246)]; CEM = [(-159, 264), (-126, 262), (-126, 285), (-160, 285)]; ERMITA = [(-126, -296), (-96, -304), (-84, -300), (-90, -286), (-118, -286)]
+n = len(d['arboles']); TALUD = [(-340, 150), (-225, 132), (-205, 215), (-330, 250), (-352, 200)]; CEM = [(-159, 264), (-126, 262), (-126, 285), (-160, 285)]; ERMITA = [(-126, -296), (-96, -304), (-84, -300), (-90, -286), (-118, -286)]
 d['arboles'] = [a for a in d['arboles'] if math.dist(a[:2], (-29, 96)) > 7.5 and not dentro(a[0], a[1], TALUD) and not dentro(a[0], a[1], CEM) and not dentro(a[0], a[1], ERMITA) and min(seg(a[0], a[1], RIO[k], RIO[k + 1]) for k in range(len(RIO) - 1)) > 3]
 for i, (nom, x, z) in enumerate([('Campo de fútbol', -266, 180), ('Cementerio', -140, 272), ('Camino de la ermita', -102, -255)]):
     if not any(q['nombre'] == nom for q in d['pois']): d['pois'].append({**d['pois'][3], 'nombre': nom, 'x': x, 'z': z, 'osm': 'propio/%d' % i})

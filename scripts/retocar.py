@@ -168,6 +168,35 @@ for q in d['pois']: q['nombre'] = PC.get('nombres', {}).get(q['osm'], q['nombre'
 print(f'tapias: {antes} antes, {len(M)} ahora')
 # La calle de hormigón que baja a Calle Real termina en su borde: antes seguía hasta el eje y asomaba como un parche claro.
 for c in d['calles']:
+    # Asfaltadas según Street View de marzo de 2025.
+    if c['id'] in (162096225, 361467908, 162096242, 671609076): c['firme'] = 'asphalt'
     if c['id'] == 162096250 and c['p'][-1] > -40: c['p'][-3], c['p'][-1] = -35.1, -41.2
+# Las calles secundarias acaban en el borde de la carretera: si llegan al eje, el hormigón asoma entre el asfalto como una raya clara.
+_car = [c for c in d['calles'] if c['tipo'] in ('primary', 'tertiary')]
+_n = 0
+for c in d['calles']:
+    if c in _car or c.get('firme') == 'asphalt': continue
+    for i, j in ((0, 3), (len(c['p']) - 3, len(c['p']) - 6)):
+        x, z, x1, z1 = c['p'][i], c['p'][i + 2], c['p'][j], c['p'][j + 2]
+        L = math.hypot(x1 - x, z1 - z)
+        def dentro(px, pz):
+            m = -9
+            for o in _car:
+                q = o['p']
+                for k in range(0, len(q) - 3, 3):
+                    ex, ez = q[k + 3] - q[k], q[k + 5] - q[k + 2]
+                    t = max(0, min(1, ((px - q[k]) * ex + (pz - q[k + 2]) * ez) / (ex * ex + ez * ez or 1)))
+                    m = max(m, o['ancho'] / 2 - math.hypot(px - q[k] - ex * t, pz - q[k + 2] - ez * t))
+            return m
+        r = 0
+        while r < L - 1 and dentro(x + (x1 - x) * r / L, z + (z1 - z) * r / L) > 0.45: r += 0.1
+        if r > 0.1: c['p'][i], c['p'][i + 2] = round(x + (x1 - x) * r / L, 2), round(z + (z1 - z) * r / L, 2); _n += 1
+print(f'{_n} extremos de calle recortados al borde de la carretera')
+# Casa de Sebastianas partida por el Catastro en tres piezas encajadas: es un solo volumen y sus aleros interiores salían en mitad de la pared.
+casa = {e['id']: e for e in d['edificios'] if e['id'].startswith('3130501VM9633S')}
+if len(casa) == 3:
+    a, b, c3 = (casa['3130501VM9633S_part%d' % k] for k in (1, 2, 3))
+    b.update(plantas=c3['plantas'], at=c3.get('at'), color=c3['color'], h0=min(a['h0'], b['h0'], c3['h0']), h1=max(b['h1'], c3['h1'], a['h1']), p=[-153.8, -156, -148.4, -155.4, -145.9, -155.2, -145.6, -157.8, -144.7, -167.1, -152.7, -167.8]); b.pop('huecos', None)
+    d['edificios'] = [e for e in d['edificios'] if e is not a and e is not c3]
 json.dump(d, open(P, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(f'{n} volúmenes retocados, {mov} fachadas recolocadas, {num} números de portal, {ejes} tejados orientados, {med} alturas corregidas con láser')

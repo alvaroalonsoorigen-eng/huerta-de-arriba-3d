@@ -80,7 +80,7 @@ export function alturaTerreno(d: Datos, x: number, z: number): number {
   return alturaRejilla(d.casco, x, z) ?? alturaRejilla(d.entorno, x, z, SALTO_ENTORNO) ?? 0;
 }
 
-export type SueloExtra = { x0: number; z0: number; x1: number; z1: number; dentro: (x: number, z: number) => boolean; y: (x: number, z: number) => number };
+export type SueloExtra = { x0: number; z0: number; x1: number; z1: number; dentro: (x: number, z: number) => boolean; y: (x: number, z: number) => number; paso?: number };
 const EXTRA = new WeakMap<Datos, SueloExtra[]>();
 export function registrarSuelo(d: Datos, s: SueloExtra, primero = false) {
   const l = EXTRA.get(d) ?? [];

@@ -8,6 +8,7 @@ globalThis.fetch = async (u) => { const b = readFileSync(R + '/public/data/' + S
 const s = await createServer({ server: { middlewareMode: true, watch: null }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } });
 const M = (f) => s.ssrLoadModule('/src/mundo/' + f + '.ts'), D = await s.ssrLoadModule('/src/datos.ts'), d = await D.cargarDatos();
 if (existsSync(R + '/src/mundo/rio.ts')) (await M('rio')).suelosPropios?.(d);
+if (existsSync(R + '/src/mundo/campo.ts')) (await M('campo')).sueloCampo?.(d);
 const suelo = (x, z) => D.alturaSuelo(d, x, z), HOJA = -15, AGUA = -20;
 // Posiciones sin hojas ni agua: la vegetación no cuenta como pieza.
 const pos = (m, limpia) => { const g = m.geometria(), p = g.attributes.position.array; if (!limpia) return p; const a = g.attributes.aspecto.array, o = []; for (let v = 0; v < p.length / 3; v += 3) { const t = Math.round(a[v * 4 + 2]); if (t !== HOJA && t !== AGUA) for (let q = 0; q < 9; q++) o.push(p[v * 3 + q]); } return new Float32Array(o); };
