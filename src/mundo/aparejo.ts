@@ -246,6 +246,8 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     vec3 o1 = textureGrad(tOrto, uo, dFdx(uo), dFdy(uo)).rgb;
     vec2 ul = (w.xz - uLejos.xy) / uLejos.zw;
     vec3 o = mix(texture(tLejos, ul).rgb, o1, enO);
+    // Azules y violetas de la foto aérea (sombras, coches, toldos): a gris tierra.
+    o = mix(o, dot(o, vec3(0.3, 0.6, 0.1)) * vec3(1.08, 1., 0.86), smoothstep(-0.01, 0.03, o.b - min(o.r, o.g) * 0.97));
     s.c = mix(o, mix(o * 1.12, c, 0.14), cerca) * 0.95;
     float verde = smoothstep(0.0, 0.09, s.c.g - max(s.c.r, s.c.b) * 0.97);
     s.uv = w.xz / 2.;
@@ -296,9 +298,8 @@ export const comunes = { uT: { value: 0 }, u2k: { value: 0 }, tGrano2: { value: 
 /** Un único material para todo lo que sale de Malla. `capa` separa superficies casi coplanares. */
 export function materialMuros(mats: Materiales, capa = 0) {
   const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, side: DoubleSide });
-  if (capa) { m.polygonOffset = true; m.polygonOffsetFactor = -capa; m.polygonOffsetUnits = -capa; }
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, comunes);
+    Object.assign(s.uniforms, comunes); s.uniforms.uCapa = { value: capa * 0.0012 };
     s.uniforms.tGrano = { value: mats.grano };
     s.uniforms.tRelieve = { value: mats.relieve };
     s.uniforms.tOrto = { value: mats.orto };
@@ -306,7 +307,9 @@ export function materialMuros(mats: Materiales, capa = 0) {
     s.uniforms.tLejos = { value: mats.lejos };
     s.uniforms.uLejos = { value: new Vector4(...(ORTO.lejos as [number, number, number, number])) };
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\n' + GLSL_V)
+      .replace('#include <common>', '#include <common>\nuniform float uCapa;\n' + GLSL_V)
+      // Adelanta la profundidad en proporción a la distancia. Con polygonOffset, el canto de los postes asomaba por delante de las señales.
+      .replace('#include <project_vertex>', '#include <project_vertex>\nif (uCapa > 0.) { vec4 ade = projectionMatrix * vec4(mvPosition.xyz * (1. - uCapa), 1.); gl_Position.z = ade.z / ade.w * gl_Position.w; }')
       .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= vColor.rgb;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAsp = tipo > 0.5 ? vec4(muro.xy / 400., tipo, muro.z < -32700. ? -999. : muro.z / 400.) : vec4(0., giro, tipo, 0.); vMun = (modelMatrix * vec4(position, 1.)).xyz; vNor = normal;');
     s.fragmentShader = s.fragmentShader
@@ -317,7 +320,7 @@ export function materialMuros(mats: Materiales, capa = 0) {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (sup.fuerza > 0.) normal = relieve(normal, -vViewPosition, sup.uv, sup.rel, sup.fuerza);');
   };
   if (TACTIL) m.defines = { ...m.defines, LIGERO: '' };
-  m.customProgramCacheKey = () => 'muros3';
+  m.customProgramCacheKey = () => 'muros5';
   return m;
 }
 

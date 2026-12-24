@@ -171,5 +171,59 @@
   "alto": 1.35,
   "color": "#8f8573",
   "teja": false
+ },
+ {
+  "p": [
+   43.4,
+   88.6,
+   46,
+   92,
+   48.5,
+   95.5,
+   50.6,
+   98.2,
+   52.6,
+   101.8
+  ],
+  "tipo": "piedra",
+  "alto": 1.1,
+  "color": "#7d756a",
+  "remate": "nada",
+  "porton": "no",
+  "n": "Muro bajo de piedra con musgo, lado oeste de calle Mayor: visto en Street View, trazado de la foto aérea"
+ },
+ {
+  "p": [
+   38,
+   -88.4,
+   30,
+   -88.9,
+   25.4,
+   -88.6
+  ],
+  "tipo": "malla",
+  "remate": "losa",
+  "porton": "no",
+  "murete": 0.9,
+  "reja_h": 1.0,
+  "color": "#8f8573",
+  "n": "Muro con malla al sur de la rampa de la nave 3330802: trazado de la foto aérea"
+ },
+ {
+  "p": [
+   38,
+   -88.4,
+   37.7,
+   -84.5,
+   36,
+   -80.6
+  ],
+  "tipo": "malla",
+  "remate": "losa",
+  "porton": "no",
+  "murete": 0.9,
+  "reja_h": 1.0,
+  "color": "#8f8573",
+  "n": "Muro del huerto hacia la carretera a Canales: trazado de la foto aérea"
  }
 ]

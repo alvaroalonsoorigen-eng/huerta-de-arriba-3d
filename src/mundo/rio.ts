@@ -13,10 +13,13 @@ export function cotaOriginal(x: number, z: number) {
 export const CRUCE: [number, number][] = [[-49.8, 68.6], [-46.9, 76], [-45.4, 81], [-45.2, 84.6], [-51, 89.9], [-53.4, 90.6], [-60, 91.3], [-72, 93.6], [-72, 98.8], [-66.5, 98.9], [-57.5, 98], [-50, 97], [-44.5, 95.7], [-38.2, 91.9], [-36, 89.6], [-31, 89.6], [-19, 96.8], [-15.6, 91.8], [-24, 85.6], [-29.6, 81], [-32.6, 78.2], [-30.9, 73.4], [-29.8, 64.6], [-31.4, 62.4], [-36.9, 65], [-40.6, 67.1], [-45.1, 70.1], [-46.2, 68.9]];
 /** Explanada de la casa de la escalera, sostenida por el muro de hormigón del río. */
 export const RELLANO: [number, number][] = [[-47.4, 74], [-45.2, 81], [-45, 84.9], [-46.6, 84.5], [-51.2, 83.6], [-55.4, 81.7], [-60, 79.7], [-61, 76], [-56, 71]];
+/** Losa de la marquesina y pie de las señales, a la cota de la carretera. */
+export const PARADA: [number, number][] = [[-38.6, 91.6], [-36, 89.3], [-31, 89.3], [-29.6, 91.6], [-32.4, 95.6], [-35.4, 94.2], [-38.2, 94.6]];
 /** Se registra antes que nada, para que carretera, aceras y jugador pasen por encima del cauce. */
 export function suelosPropios(d: Datos) {
   const p = CRUCE.flat(), xs = CRUCE.map((q) => q[0]), zs = CRUCE.map((q) => q[1]);
   registrarSuelo(d, { x0: Math.min(...xs) - 1, x1: Math.max(...xs) + 1, z0: Math.min(...zs) - 1, z1: Math.max(...zs) + 1, dentro: (x, z) => dentro(x, z, p) || CRUCE.some((a, k) => { const b = CRUCE[(k + 1) % CRUCE.length], ux = b[0] - a[0], uz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz))); return Math.hypot(a[0] + ux * t - x, a[1] + uz * t - z) < 0.75; }), y: cotaOriginal }, true);
+  registrarSuelo(d, { x0: -39, x1: -29, z0: 89, z1: 96, dentro: (x, z) => dentro(x, z, PARADA.flat()), y: cotaOriginal });
   registrarSuelo(d, { x0: -62, x1: -44, z0: 70, z1: 86, dentro: (x, z) => dentro(x, z, RELLANO.flat()), y: cotaOriginal });
 }
 /** Nivel del agua: baja con el terreno, sin escalones. */
@@ -50,4 +53,20 @@ export function mallaRio(d: Datos): Malla {
     m.mat = MAT.agua; tira(1.4, 0.09, '#2c3029', false); m.mat = MAT.liso;
   }
   return m;
+}
+
+/** Zarzas y sauces de la ribera, [x, z, talla]: masa continua en la orilla este, como en la foto; al oeste, solo aguas arriba. */
+export function arbustosRio(): number[][] {
+  const out: number[][] = []; let k = 0;
+  for (let e = 0; e + 3 < R0.eje.length; e += 2) {
+    const ax = R0.eje[e], az = R0.eje[e + 1], bx = R0.eje[e + 2], bz = R0.eje[e + 3], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
+    for (let s = 0; s < L; s += 0.7, k++) {
+      const x = ax + ux * s, z = az + uz * s, a = (q: number) => azar(k * 11 + q), este = x > -40;
+      if (x < -100 || x > 20 || (x > -53 && x < -36 && z > 83.5 && z < 97) || (este && z < 97.5)) continue;
+      const l = este ? (-uz > 0 ? 1 : -1) : k % 2 ? 1 : -1, d = l * (este ? 5.2 + 2.8 * a(40) : 4.6 + 3 * a(40)), px = x - uz * d, pz = z + ux * d;
+      if ((px > -62 && px < -44 && pz < 85.5) || (px > -62 && px < -44 && pz > 83) || dentro(px, pz, PARADA.flat())) continue;
+      out.push([px, pz, 1.55 + 0.75 * a(41)]);
+    }
+  }
+  return out;
 }

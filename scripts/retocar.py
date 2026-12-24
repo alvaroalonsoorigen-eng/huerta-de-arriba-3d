@@ -149,9 +149,11 @@ for e in eds:
     fijo = (sv.get(e['id']) or {}).get('at') or (sv.get(e['id'][:7]) or {}).get('at') or (t.get(e['id'][:7]) or {}).get('at')
     if fijo: continue
     r = pts(e['p']); fondo = min(max(x for x, _ in r) - min(x for x, _ in r), max(z for _, z in r) - min(z for _, z in r))
-    k = e['plantas']; base = 3 + (k - 1) * 2.65
-    a = v[0] - min(fondo * .5 * .32, 3.2) * .5
-    a = max(2.3 + (k - 1) * 2.2, min(base + 1.8, a))
+    # Manda el láser. Las filas de huecos vistas en foto valen más que las plantas del Catastro, que a veces cuentan el sótano.
+    h = (f or {}).get('h'); k = max(1, h.count('/') + 1) if h and h != '_' else e['plantas']; base = 3 + (e['plantas'] - 1) * 2.65
+    a = v[0] - min(fondo * .5 * .32, 3.2) * .5; tope, piso = 3 + (k - 1) * 2.65 + 1.8, 2.3 + (k - 1) * 1.75
+    if a < piso - 1.6: a = min(base, max(piso, a))
+    a = max(piso, min(max(tope, base + 1.8), a))
     if abs(a - base) > .45: e['at'] = round(a, 2); med += 1
     else: e.pop('at', None)
 d['solares'] = d.get('solares') or solares
@@ -164,5 +166,8 @@ d['soloVistos'] = 1
 d['mobiliario'] = PC.get('mobiliario', [])
 for q in d['pois']: q['nombre'] = PC.get('nombres', {}).get(q['osm'], q['nombre'])
 print(f'tapias: {antes} antes, {len(M)} ahora')
+# La calle de hormigón que baja a Calle Real termina en su borde: antes seguía hasta el eje y asomaba como un parche claro.
+for c in d['calles']:
+    if c['id'] == 162096250 and c['p'][-1] > -40: c['p'][-3], c['p'][-1] = -35.1, -41.2
 json.dump(d, open(P, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(f'{n} volúmenes retocados, {mov} fachadas recolocadas, {num} números de portal, {ejes} tejados orientados, {med} alturas corregidas con láser')

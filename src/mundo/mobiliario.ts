@@ -92,19 +92,24 @@ export function mallaMobiliario(d: Datos, suelo: Suelo) {
         break;
       }
       case 'marquesina_bus': {
-        const P = marco(p.x, p.z, r, 0.8), W = 3.0, F = 1.5, VERDE = '#1f5a46', CRISTAL = '#cfe0e2';
-        for (const [s, dd] of [[-W / 2, 0], [W / 2 - 0.08, 0], [-W / 2, F - 0.08], [W / 2 - 0.08, F - 0.08]]) P.caja(m, s, s + 0.08, g, g + 2.4, dd, dd + 0.08, VERDE);
-        P.caja(m, -W / 2, W / 2, g + 0.15, g + 2.3, 0.02, 0.05, CRISTAL);
-        for (const s of [-W / 2 + 0.02, W / 2 - 0.05]) P.caja(m, s, s + 0.03, g + 0.15, g + 2.3, 0.08, F - 0.1, CRISTAL);
-        for (const h of [1.1, 1.6]) P.caja(m, -W / 2, W / 2, g + h, g + h + 0.06, 0.05, 0.06, '#f4f4f0');
-        const n = 6;
+        // Como la de Street View: armazón y banco verdes, cristales y cubierta curva clara; abierta hacia la carretera.
+        const P = marco(p.x, p.z, r, 0.8), W = 3.0, F = 1.5, VERDE = '#1f4f3c', CRISTAL = '#c3cfcd', y0 = g + 0.1;
+        for (const s of [-W / 2, W / 2 - 0.07]) for (const e of [0, F - 0.07]) P.caja(m, s, s + 0.07, g - 0.2, y0 + 2.2, e, e + 0.07, VERDE);
+        P.caja(m, -0.035, 0.035, g - 0.2, y0 + 2.2, 0, 0.07, VERDE);
+        for (const h of [0.14, 2.0]) { P.caja(m, -W / 2, W / 2, y0 + h, y0 + h + 0.05, 0.01, 0.06, VERDE); for (const s of [-W / 2, W / 2 - 0.05]) P.caja(m, s, s + 0.05, y0 + h, y0 + h + 0.05, 0, F, VERDE); }
+        for (const e of [0, F - 0.07]) P.caja(m, -W / 2, W / 2, y0 + 2.14, y0 + 2.24, e, e + 0.07, VERDE);
+        m.con(MAT.plastico, () => { P.caja(m, -W / 2 + 0.07, W / 2 - 0.07, y0 + 0.19, y0 + 2, 0.03, 0.042, CRISTAL); for (const s of [-W / 2 + 0.03, W / 2 - 0.042]) P.caja(m, s, s + 0.012, y0 + 0.19, y0 + 2, 0.07, F - 0.07, CRISTAL); });
+        const n = 10, R0 = F + 0.4, arco = (s: number, k: number, b = 0) => P.en(s, y0 + 2.24 - b + Math.sin((k / n) * Math.PI) * 0.3, -0.2 + (k / n) * R0);
         for (let k = 0; k < n; k++) {
-          const a0 = (k / n) * Math.PI * 0.5, a1 = ((k + 1) / n) * Math.PI * 0.5, R = F + 0.2;
-          const q = (s: number, a: number) => P.en(s, g + 2.4 + Math.cos(a) * 0.25 - 0.25 * (1 - Math.cos(a)), -0.1 + Math.sin(a) * R);
-          m.quad(q(-W / 2 - 0.1, a0), q(W / 2 + 0.1, a0), q(W / 2 + 0.1, a1), q(-W / 2 - 0.1, a1), '#6a4a3c', [P.nx * Math.sin(a1), Math.cos(a1), P.nz * Math.sin(a1)]);
+          const a = ((k + 0.5) / n) * Math.PI, c = -Math.cos(a) * 0.5;
+          m.con(MAT.plastico, () => { m.quad(arco(-W / 2 - 0.15, k), arco(W / 2 + 0.15, k), arco(W / 2 + 0.15, k + 1), arco(-W / 2 - 0.15, k + 1), '#cfcabb', [P.nx * c, 1, P.nz * c]); m.quad(arco(-W / 2 - 0.15, k, 0.04), arco(W / 2 + 0.15, k, 0.04), arco(W / 2 + 0.15, k + 1, 0.04), arco(-W / 2 - 0.15, k + 1, 0.04), '#b3ae9f', [-P.nx * c, -1, -P.nz * c]); });
+          for (const l of [-1, 1]) { const s = l * (W / 2 + 0.15), u: [number, number, number] = [-P.nz * l, 0, P.nx * l], q = arco(s, k), w = arco(s, k + 1); for (const e of [1, -1]) m.quad([q[0], y0 + 2.2, q[2]], [w[0], y0 + 2.2, w[2]], w, q, VERDE, [u[0] * e, 0, u[2] * e]); }
         }
-        P.caja(m, -0.9, 0.9, g + 0.45, g + 0.5, 0.15, 0.5, '#2e6b4f');
-        P.caja(m, -0.05, 0.05, g, g + 0.45, 0.2, 0.45, VERDE);
+        for (const e of [-0.2, F + 0.16]) P.caja(m, -W / 2 - 0.15, W / 2 + 0.15, y0 + 2.18, y0 + 2.25, e, e + 0.04, VERDE);
+        // Banco de listones con respaldo.
+        for (let k = 0; k < 4; k++) P.caja(m, -1.05, 1.05, y0 + 0.42, y0 + 0.45, 0.24 + k * 0.1, 0.32 + k * 0.1, '#2a6349');
+        for (let k = 0; k < 3; k++) P.caja(m, -1.05, 1.05, y0 + 0.55 + k * 0.12, y0 + 0.64 + k * 0.12, 0.18, 0.21, '#2a6349');
+        for (const s of [-0.95, 0.9]) { P.caja(m, s, s + 0.05, g, y0 + 0.88, 0.14, 0.18, VERDE); P.caja(m, s, s + 0.05, g, y0 + 0.42, 0.55, 0.6, VERDE); P.caja(m, s, s + 0.05, y0 + 0.37, y0 + 0.42, 0.16, 0.62, VERDE); }
         segmentos.push([...(P.en(-W / 2, 0, 0).filter((_, j) => j !== 1) as [number, number]), ...(P.en(W / 2, 0, 0).filter((_, j) => j !== 1) as [number, number])]);
         for (const s of [-W / 2, W / 2]) segmentos.push([...(P.en(s, 0, 0).filter((_, j) => j !== 1) as [number, number]), ...(P.en(s, 0, F).filter((_, j) => j !== 1) as [number, number])]);
         break;

@@ -49,7 +49,7 @@ for (const p of I) {
   if (p.y1 - p.y0 < 0.6 && enRio(...p.m)) continue; // espuma y cantos del agua
   const [x, z] = p.m, dondeV = `x ${f(x)}, z ${f(z)}, tamaño ${f(p.x1 - p.x0)} x ${f(p.y1 - p.y0)} x ${f(p.z1 - p.z0)}`;
   const hueco = Math.min(...p.pie.slice(0, 40).map((q) => q[1] - piso(q[0], q[2], q[1] + 0.06)));
-  if (hueco > 0.05) {
+  if (hueco > 0.04) {
     let cerca = Infinity; for (const t of p.g.slice(0, 400)) { for (let q = 0; q < 9 && cerca > 0.12; q += 3) cerca = Math.min(cerca, aFijo([t[q], t[q + 1], t[q + 2]])); if (cerca <= 0.12) break; }
     if (cerca > 0.12) { if (toca(p)) continue; mal.push([hueco > 2 ? 'FAROLA O PIEZA SIN PARED' : 'FLOTA', `${f(hueco)} m sobre el suelo, ${cerca > 9 ? 'sin nada cerca' : 'a ' + cerca.toFixed(2) + ' m de lo más próximo'}; ${dondeV}`]); }
   } else if (p.x1 - p.x0 < 4 && p.z1 - p.z0 < 4) { const [dentro, n] = enCalzada(x, z); if (dentro > 0.35) mal.push(['EN CALZADA', `${f(dentro)} m dentro de ${n}; ${dondeV}`]); if (p.y1 - piso(x, z, p.y1) < 0.05 && p.y1 - suelo(x, z) < 0.4) mal.push(['HUNDIDA', dondeV]); }

@@ -4,6 +4,7 @@ import { type BufferGeometry, Color, type Group, InstancedMesh, Matrix4, type Me
 import { azar, caja, dentro, type Datos } from '../datos';
 import { TACTIL } from '../entrada';
 import { mata, materialFollaje } from './follaje';
+import { arbustosRio } from './rio';
 
 const FUERA = new Set(['cultivo', 'plaza', 'deporte', 'piscina', 'cementerio', 'aparcamiento', 'agua']);
 
@@ -31,7 +32,7 @@ export function puestos(d: Datos): number[][] {
   const zonas = d.zonas.filter((z) => FUERA.has(z.tipo)).map((z) => ({ z, b: caja(z.p) }));
   const enZona = (x: number, z: number) => zonas.some(({ z: q, b }) => x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && dentro(x, z, q.p));
   const out: number[][] = [];
-  const paso = 2.5, limpio: number[][] = [[-338, 140, -212, 226], [-161, 253, -126, 286]];
+  const paso = 2.5, limpio: number[][] = [[-338, 140, -212, 226], [-161, 253, -126, 286], [-64, 66, -26, 99]];
   for (let z = r.z0 + 1; z < r.z0 + (r.nz - 2) * r.paso; z += paso) for (let x = r.x0 + 1; x < r.x0 + (r.nx - 2) * r.paso; x += paso) {
     if (limpio.some(([a, b, c, e]) => x > a && x < c && z > b && z < e)) continue;
     const jx = x + (azar(x * 7.1 + z) - 0.5) * paso, jz = z + (azar(x + z * 3.3) - 0.5) * paso;
@@ -43,6 +44,7 @@ export function puestos(d: Datos): number[][] {
     if (ocupa.has(Math.floor(jx / C) * 100003 + Math.floor(jz / C)) || enZona(jx, jz)) continue;
     out.push([jx, jz, verde > 6 ? 1 : 0]);
   }
+  out.push(...arbustosRio());
   return out;
 }
 
@@ -55,7 +57,7 @@ export function Matas({ lista }: { lista: Float32Array }) {
   const trozos = useMemo(() => {
     const r = new Map<string, number[]>();
     for (let k = 0; k < lista.length; k += 4) {
-      const x = lista[k], z = lista[k + 2], c = Math.floor(x / TROZO_M) + ',' + Math.floor(z / TROZO_M) + ',' + (lista[k + 3] && azar(x * 5 + z) < 0.45 ? 1 : 0), l = r.get(c);
+      const x = lista[k], z = lista[k + 2], c = Math.floor(x / TROZO_M) + ',' + Math.floor(z / TROZO_M) + ',' + (lista[k + 3] > 1 || (lista[k + 3] && azar(x * 5 + z) < 0.45) ? 1 : 0), l = r.get(c);
       if (l) l.push(k); else r.set(c, [k]);
     }
     return [...r].map(([c, l]) => { const [i, j, g] = c.split(',').map(Number); return { l, g, x: (i + 0.5) * TROZO_M, z: (j + 0.5) * TROZO_M, im: null as InstancedMesh | null }; });
@@ -77,7 +79,7 @@ const TONOS = ['#7d8a4a', '#6f7d44', '#8e8f5a', '#9a9468', '#6a7a3e'].map((h) =>
 function levanta(v: Float32Array, l: number[], geo: BufferGeometry, mat: MeshStandardMaterial) {
   const im = new InstancedMesh(geo, mat, l.length), mt = new Matrix4(), q = new Quaternion(), eje = new Vector3(0, 1, 0), c = new Color();
   l.forEach((k, i) => {
-    const x = v[k], z = v[k + 2], t = azar(x * 17 + z * 3), r = (v[k + 3] ? 0.45 : 0.3) + t * 0.45;
+    const x = v[k], z = v[k + 2], t = azar(x * 17 + z * 3), r = v[k + 3] > 1 ? v[k + 3] - 0.6 : (v[k + 3] ? 0.45 : 0.3) + t * 0.45;
     q.setFromAxisAngle(eje, t * 6.28);
     im.setMatrixAt(i, mt.compose(new Vector3(x, v[k + 1] - 0.04, z), q, new Vector3(r, r * (0.55 + t * 0.3), r * (0.8 + t * 0.4))));
     im.setColorAt(i, c.copy(TONOS[Math.floor(azar(x + z * 11) * TONOS.length)]).multiplyScalar(0.9 + t * 0.2));
