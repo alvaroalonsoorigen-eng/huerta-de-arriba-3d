@@ -58,6 +58,28 @@ a(0, (127.5, 129, 1.7, 3), (117, 111, 2.2, 3.8), (133, 100.5, 1.9, 3.4), (151, 9
 a(1, (-133, 144, 3.6, 6.4), (-79, 151, 2.6, 5)); a(0, (-82.5, 157.5, 2.2, 4.4), (-81, 164.5, 2.3, 4.4))
 # Prado al sur del frontón: cuatro copas grandes y oscuras (aéreas de 2020 y 2023; sitio y altura, láser del IGN mdsn_v025)
 a(4, (-53, 192, 3.4, 10.5), (-66, 179, 3.6, 11), (-38, 203, 3.4, 11), (-16, 213, 3.2, 8))
+# Revisión del 25-12-2026: posiciones corregidas al cruzar tres aéreas (2017, 2020 y vigente). «de» es dónde estaba el árbol en el modelo anterior.
+RIBERA = json.load(open(R + '/scripts/ribera_laser.json')); ZONA = list(zip(RIBERA['zona'][::2], RIBERA['zona'][1::2]))
+REVISION = json.load(open(R + '/scripts/revision_arboles.json')); NUEVAS, FIJOS, sueltos = [], [], []
+usados = set()
+for e in REVISION:
+    p = e['de'] or (e['x'], e['z']); r = (e['copa_m'] or 0) / 2; k = None
+    if e['accion'] != 'poner':
+        k = min((n for n in range(len(A)) if n not in usados), key=lambda n: math.dist(A[n][:2], p))
+        if math.dist(A[k][:2], p) > 4.6: k = None
+        if k is None: FIJOS.append(e); continue   # es un árbol del detector: se trata más abajo
+        usados.add(k)
+    if e['accion'] == 'quitar': A[k] = [1e6, 1e6, 1, 3, 0]; continue
+    if e['tipo'] == 'mata':
+        NUEVAS.append((e['x'], e['z'], min(2, max(1.5, r * 1.35))))
+        if k is not None: A[k] = [1e6, 1e6, 1, 3, 0]
+        continue
+    t = 6 if e['tipo'] == 'podado' else A[k][4] if k is not None else (1 if r > 2.4 else 0)
+    alto = e['alto_m'] or (A[k][3] * max(.8, min(1.25, r / A[k][2])) if k is not None else 1.9 * r + .3)   # sin láser, altura estimada con la proporción del porte
+    n = [e['x'], e['z'], r, alto, t]
+    if k is None: sueltos.append(n)
+    else: A[k] = n
+A = [q for q in A if q[0] < 1e5] + sueltos
 MANO = len(A)
 # Espesuras continuas: contorno, separación, radio, altura
 def en(x, z, r):
@@ -78,15 +100,28 @@ def masa(r, paso, rad, alto, t):
 masa([(105, 33), (111, 36), (126, 42), (124, 50), (110, 48), (104, 46)], 3.2, 1.7, 2.8, 0)
 masa([(152, 110), (160, 116), (172, 122), (183, 130), (185, 146), (170, 148), (158, 133)], 4.6, 2.5, 4.4, 0)
 masa([(-182, 110), (-165, 107), (-156, 114), (-150, 120), (-158, 128), (-168, 134), (-176, 128)], 4.8, 2.9, 6.2, 1)
+masa([(-147, -222.6), (-120, -222.3), (-119.5, -218.5), (-147, -219)], 3, 1.9, 3.6, 0)   # segunda fila del seto del camino de Santa María
+A.extend([x, z, r, h, (0 if h < 4.5 else 1)] for x, z, r, h in RIBERA['arboles'])
 CASCO = (-216, -303, 104, 166)
 def sobra(x, z):
+    if en(x, z, ZONA): return True   # setos y ribera al oeste del puente: van con el láser
     if any(a < x < b and c < z < e for a, b, c, e in ((-60, -49, 170, 190), (-66, -56, 178, 189), (-47, -33, 183, 204), (-25, -7, 193, 212))): return True   # el detector ponía árboles dentro de la sombra de esas cuatro copas
     if not (CASCO[0] < x < CASCO[2] and CASCO[1] < z < CASCO[3]):
         return 104 <= x < 186 and z < -185 and z > -236 or math.dist((x, z), (158, -175)) < 4 or math.dist((x, z), (166, -142)) < 4 or 104 <= x < 118 and 80 < z < 125 or -143.5 < x < -112 and 258 < z < 278 or math.dist((x, z), (110, 84)) < 4
     if x < -138 and z > -76 or 58 < x < 104 and z > 150: return False
     if x < -104 and z > 3: return -136 < x and 62 < z < 80 or math.dist((x, z), (-118, 23)) < 4
     return True
-auto = [q for q in d['arboles'] if not sobra(q[0], q[1]) and not any(math.dist(q[:2], p[:2]) < (q[2] * .8 + p[2]) * .55 for p in A)]
+# DESPLAZAMIENTO ÚNICO del detector: marcaba la sombra, no la copa. 1 m al este y 3,5 m al sur, una sola vez: la cadena parte siempre de pueblo-base.json y la marca impide repetirlo.
+if d.get('detectorMovido'): raise SystemExit('verde.py: los árboles del detector ya están desplazados; regenera desde pueblo-base.json')
+quitaD, mueveD, auto = [e for e in FIJOS if e['accion'] == 'quitar'], [e for e in FIJOS if e['accion'] == 'mover'], []
+for q in d['arboles']:
+    if sobra(q[0], q[1]) or any(math.dist(q[:2], (e['x'], e['z'])) < 1.5 for e in quitaD): continue
+    e = next((e for e in mueveD if math.dist(q[:2], e['de']) < 1.5), None)
+    q = [e['x'], e['z'], *q[2:]] if e else [round(q[0] + 1, 2), round(q[1] + 3.5, 2), *q[2:]]
+    if e: e['hecho'] = 1
+    if not sobra(q[0], q[1]) and not any(math.dist(q[:2], p[:2]) < (q[2] * .8 + p[2]) * .55 for p in A): auto.append(q)
+d['detectorMovido'] = [1, 3.5]
+print('revisión:', len(REVISION), 'fichas;', len(FIJOS), 'del detector, sin localizar', [e['de'] for e in mueveD if not e.get('hecho')])
 # Obstáculos
 def seg(x, z, ax, az, bx, bz):
     l = (bx - ax) ** 2 + (bz - az) ** 2; t = max(0, min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / (l or 1))); return math.hypot(ax + (bx - ax) * t - x, az + (bz - az) * t - z), ax + (bx - ax) * t, az + (bz - az) * t
@@ -161,6 +196,7 @@ corro([(-128, 63), (-116, 66), (-104, 71), (-104, 74), (-118, 70), (-128, 67)], 
 corro([(-131, 268), (-116, 264), (-112, 266), (-113, 277), (-126, 279)], 4.2, 1.5)
 corro([(119, 140), (127, 133), (146, 156), (141, 161)], 2.7, 1.8)
 for x, z, t in ((-113.8, 25.5, 1.8), (77, -20, 1.5), (84, -21, 1.5), (-104, -107, 1.8), (-100, -108.5, 1.7), (-141, 257.6, 1.6), (-28.3, 77.3, 1.9)): M.append([x, z, t])
+M.extend([x, z, t] for x, z, t in NUEVAS + RIBERA['matas'])
 libre = []
 for x, z, t in M:
     g = .8 * (t - .6) * .75; v, m, c = vias.cerca(x, z), muros.cerca(x, z), casas.cerca(x, z)

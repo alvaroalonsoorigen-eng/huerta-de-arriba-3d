@@ -4,7 +4,7 @@ import { alturaSuelo, azar, suelosExtra, type Datos } from '../datos';
 import { mallaCalles } from './calles';
 import { HUECOS, mallaEdificios } from './edificios';
 import { mallaMobiliario } from './mobiliario';
-import { mallaRio, suelosPropios } from './rio';
+import { mallaOrilla, mallaRio, suelosPropios } from './rio';
 import { mallaCampo, sueloCampo } from './campo';
 import { mallaTapias } from './tapias';
 import { mallaParcelas } from './parcelas';
@@ -101,7 +101,7 @@ export function cocer(d: Datos, aviso: (t: string) => void) {
     }
   };
   const g = (m: Malla, suave = false) => m.geometria(suave);
-  echa(g(mallaCasco(d), true), 'suelo', 'todo', 160); echa(g(mallaEntorno(d), true), 'lejos', 'todo', 1600); echa(g(mallaRio(d)), 'rio', 'todo', 400); echa(g(mallaCampo(), true), 'suelo', 'todo', 160);
+  echa(g(mallaCasco(d), true), 'suelo', 'todo', 160); echa(g(mallaEntorno(d), true), 'lejos', 'todo', 1600); echa(g(mallaRio(d)), 'rio', 'todo', 400); echa(g(mallaOrilla(d), true), 'urbano', 'todo', 160); echa(g(mallaCampo(), true), 'suelo', 'todo', 160);
   // Celdas de 25 cm con suelo duro (asfalto, hormigón, losa...): ahí no nace ninguna mata.
   const DURO = new Set<number>([MAT.asfalto, MAT.hormigon, MAT.adoquin, MAT.baldosa, MAT.losa]), duras = new Set<number>(), Q = 0.25, celda = (x: number, z: number) => Math.floor(x / Q) * 100003 + Math.floor(z / Q);
   const anota = (q: BufferGeometry) => {

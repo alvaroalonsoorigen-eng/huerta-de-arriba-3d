@@ -90,4 +90,4 @@ export function plaza(d: Datos, m: Malla, segs: Segmento[]) {
   for (const [x, zz] of PLATANOS) { const [s, t] = ST(x, zz); piso([[s - 0.55, t - 0.55], [s + 0.55, t - 0.55], [s + 0.55, t + 0.55], [s - 0.55, t + 0.55]], [-INF, INF, -INF, INF], base, MAT.tierra, matiz('#3f382f', 0.5).getStyle(), 1.5, 0.012); segs.push([x - 0.15, zz, x + 0.15, zz], [x, zz - 0.15, x, zz + 0.15]); }
 }
 /** Plátanos podados del andén oeste: la separación sale de la foto; la línea, de las copas en las aéreas de 2020 y 2023, que coinciden (antes caía 1,5 a 2,5 m al oeste, sobre el paso de cebra). */
-export const PLATANOS: P2[] = [[3.1, -5.6], [3.38, -8.9], [3.7, -12.2], [4.2, -15.5], [4.55, -18.8], [4.68, -22.1]].map(([s, t]) => { const [x, z] = F(s, t); return [Math.round(x * 100) / 100, Math.round(z * 100) / 100]; });
+export const PLATANOS: P2[] = [[3.1, -5.6], [3.38, -8.9], [3.7, -12.2], [4.2, -15.5], [4.55, -18.8], [4.68, -22.1], [4.95, -25.4]].map(([s, t]) => { const [x, z] = F(s, t); return [Math.round(x * 100) / 100, Math.round(z * 100) / 100]; });

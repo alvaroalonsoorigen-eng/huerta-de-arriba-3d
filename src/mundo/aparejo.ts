@@ -264,13 +264,12 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     s.fuerza = 0.75 * smoothstep(40., 8., dis); s.rug = 0.88; return s;
   }
   if (m == 20) {
-    // Agua: fondo claro de gresite, reflejos que se mueven y superficie rizada.
-    vec2 p = w.xz * 1.7 + 0.35 * vec2(sin(uT * 0.7 + w.z * 1.3), cos(uT * 0.6 + w.x * 1.1));
-    float k1 = abs(ruido(p + uT * 0.12) - 0.5), k2 = abs(ruido(p * 1.9 - uT * 0.17 + 5.) - 0.5);
-    float ca = pow(1. - min(1., (k1 + k2) * 1.7), 3.);
-    vec4 z = pieza(w.xz + 0.012 * vec2(k1, k2) * 10., vec2(0.05), 0.004);
-    s.c = c * mix(1., 0.9 + 0.1 * z.z, smoothstep(12., 3., dis)) * (0.82 + 0.1 * z.w) + ca * vec3(0.2, 0.27, 0.25);
-    s.uv = w.xz; s.rel = vec3(0.5 + 0.13 * vec2(ruido(p * 2.3 + uT * 0.5) - 0.5, ruido(p * 2.1 - uT * 0.45 + 9.) - 0.5), 0.05); s.fuerza = 1.; s.rug = 0.07; return s;
+    // Agua de arroyo y de pilón: fondo oscuro con manchas suaves y un rizado menudo que avanza despacio, sin girar.
+    float f1 = nubes(w.xz * 0.9), f2 = ruido(w.xz * 3.1 + vec2(uT * 0.05, 0.));
+    s.c = c * (0.78 + 0.34 * f1 + 0.08 * f2);
+    vec2 a1 = w.xz * 5.5 + vec2(uT * 0.32, uT * 0.12), a2 = w.xz * 9. + vec2(uT * 0.18, -uT * 0.3);
+    vec2 riz = vec2(ruido(a1) + 0.5 * ruido(a2) - 0.75, ruido(a1 + 31.) + 0.5 * ruido(a2 + 17.) - 0.75);
+    s.uv = w.xz; s.rel = vec3(0.5 + 0.05 * riz * smoothstep(45., 6., dis), 0.05); s.fuerza = 1.; s.rug = 0.1; return s;
   }
   if (m == 21) {
     vec2 q = fract(plano / vec2(0.166)); float li = step(0.05, min(q.x, q.y));

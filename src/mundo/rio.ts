@@ -34,6 +34,43 @@ export function suelosPropios(d: Datos) {
 /** Nivel del agua: baja con el terreno, sin escalones. */
 export function agua(x: number, z: number) { let s = 0, n = 0; for (let i = -6; i <= 6; i += 3) for (let j = -6; j <= 6; j += 3) if (enZonaRio(x + i, z + j)) { s += cotaOriginal(x + i, z + j); n++; } return n ? s / n - 1.72 : -999; }
 
+/** Tramo con el cauce excavado, cada 60 cm: nivel del agua y a qué distancia del eje toca la orilla por cada lado. */
+type Paso = { x: number; z: number; nx: number; nz: number; n: number; e: [number, number] };
+function cauce(d: Datos): Paso[][] {
+  return d.cauces.filter((r) => r.tipo === 'river').map((r) => {
+    const f: Paso[] = [];
+    for (let k = 0; k + 3 < r.p.length; k += 3) {
+      const [ax, az, bx, bz] = [r.p[k], r.p[k + 2], r.p[k + 3], r.p[k + 5]], L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 0.6);
+      for (let i = 0; i < n; i++) { const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n; if (x > -107 && x < 39 && enZonaRio(x, z)) f.push({ x, z, nx: -(bz - az) / L, nz: (bx - ax) / L, n: agua(x, z), e: [0, 0] }); }
+    }
+    const media = (v: number[], w: number) => v.map((_, k) => { let s = 0, c = 0; for (let i = Math.max(0, k - w); i <= Math.min(v.length - 1, k + w); i++) { s += v[i]; c++; } return s / c; });
+    // Normal suave en los quiebros del eje.
+    const nx = media(f.map((q) => q.nx), 5), nz = media(f.map((q) => q.nz), 5); f.forEach((q, k) => { const l = Math.hypot(nx[k], nz[k]) || 1; q.nx = nx[k] / l; q.nz = nz[k] / l; });
+    const alto = (q: Paso, o: number) => alturaTerreno(d, q.x + q.nx * o, q.z + q.nz * o), fondo = f.map((q) => { let m = 0, h = 1e9; for (let o = -3; o <= 3; o += 0.25) { const t = alto(q, o); if (t < h) { h = t; m = o; } } return [m, h]; });
+    // Donde el relieve hace un alto en el cauce, el agua se remansa: nunca queda más baja que aguas abajo (corre hacia el oeste).
+    const n = f.map((q, k) => Math.max(q.n, Math.min(q.n + 0.6, fondo[k][1] + 0.2))), sube = f.length > 1 && f[0].x < f[f.length - 1].x ? 1 : -1;
+    for (let k = sube > 0 ? 1 : n.length - 2; k >= 0 && k < n.length; k += sube) n[k] = Math.max(n[k], n[k - sube]);
+    const N = media(n, 4); f.forEach((q, k) => { q.n = N[k]; });
+    for (const l of [0, 1]) { const e = media(f.map((q, k) => { let o = fondo[k][0]; while (Math.abs(o) < 4.2 && alto(q, o) < q.n) o += l ? 0.1 : -0.1; return Math.abs(o - 0) * (Math.sign(o) === (l ? 1 : -1) ? 1 : -1); }), 4); f.forEach((q, k) => { q.e[l] = e[k]; }); }
+    return f;
+  });
+}
+/** Playa de cantos y limo a los dos lados: tapa el corte dentado del agua con los triángulos del terreno. */
+export function mallaOrilla(d: Datos): Malla {
+  const m = new Malla(), no = [CRUCE.flat(), RELLANO.flat(), PARADA.flat(), MARGEN.flat()];
+  for (const f of cauce(d)) for (const l of [0, 1]) {
+    const g = l ? 1 : -1, filas = f.map((q, k) => {
+      const w = q.e[l] - 0.45 + 0.14 * (azar(k * 31 + l) - 0.5), a = 0.95 + 0.5 * azar(k * 17 + l);
+      return [0, 0.15, 0.45, 0.75, 1].map((t): V3 => { const o = g * (w + a * t), x = q.x + q.nx * o, z = q.z + q.nz * o, h = alturaTerreno(d, x, z); return [x, t === 0 ? q.n - 0.03 : t === 1 ? h - 0.05 : Math.max(h + 0.05, q.n + 0.015 + 0.05 * t), z]; });
+    });
+    m.con(MAT.tierra, () => { for (let k = 0; k + 1 < filas.length; k++) {
+      if (Math.hypot(f[k].x - f[k + 1].x, f[k].z - f[k + 1].z) > 2 || [...filas[k], ...filas[k + 1]].some((v) => no.some((r) => dentro(v[0], v[2], r)))) continue;
+      for (let i = 0; i < 4; i++) { const v: [V3, V3, V3, V3] = [filas[k][i], filas[k][i + 1], filas[k + 1][i + 1], filas[k + 1][i]]; m.quad(...(l ? v : ([v[3], v[2], v[1], v[0]] as typeof v)), matiz(['#57523f', '#7c7562', '#817a64', '#6d6a49'][i], azar(k * 5 + i), 0.12), [0, 1, 0]); }
+    } });
+  }
+  return m;
+}
+
 export function mallaRio(d: Datos): Malla {
   const m = new Malla(), c = d.casco;
   const x1 = c.x0 + (c.nx - 1) * c.paso, z1 = c.z0 + (c.nz - 1) * c.paso;
@@ -47,22 +84,28 @@ export function mallaRio(d: Datos): Malla {
     }
     // Cuánto manda el cauce excavado (1) frente a la lámina sobre el terreno (0).
     const peso = (x: number, z: number) => (enZonaRio(x, z) ? Math.max(0, Math.min(1, (x + 122) / 25, (54 - x) / 25)) : 0);
+    /** Anchura que cambia poco a poco: a saltos, la orilla salía dentada. */
+    const vaiven = (t: number, q = 0) => { const i = Math.floor(t), f = t - i, e = f * f * (3 - 2 * f); return 0.85 + 0.3 * (azar(i + q) * (1 - e) + azar(i + 1 + q) * e); };
     const tira = (w: number, sobre: number, color: string, orilla: boolean) => {
       const filas = pts.map(([x, z], k): V3[] => {
         const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, q = peso(x, z);
-        const nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, s = (w + q * 1.5) * (0.85 + 0.3 * azar(Math.round(k / 4))), nivel = q > 0 ? agua(x, z) : 0;
+        const nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, s = (w + q * 1.5) * vaiven(k / 4), nivel = q > 0 ? agua(x, z) : 0;
         return [-1, -0.5, 0, 0.5, 1].map((f): V3 => { const px = x + nx * s * f, pz = z + nz * s * f, t = alturaTerreno(d, px, pz) + sobre; return [px, orilla ? t : t + (Math.max(nivel, t - 1.5) - t) * (q > 0.6 ? 1 : 0), pz]; });
       });
       for (let k = 0; k + 1 < filas.length; k++) {
         if (!dentroCasco(...pts[k]) || !dentroCasco(...pts[k + 1])) continue;
         // Donde el cauce está excavado, la orilla es el propio terreno: la tira parda salía en picos entre la hierba.
+        if (!orilla && Math.min(peso(...pts[k]), peso(...pts[k + 1])) > 0.6 && Math.min(pts[k][0], pts[k + 1][0]) > -107 && Math.max(pts[k][0], pts[k + 1][0]) < 39) continue;   // ahí va la lámina ancha
         if (orilla && Math.max(peso(...pts[k]), peso(...pts[k + 1])) > 0.6) continue;
         for (let f = 0; f < 4; f++) m.quad(filas[k][f], filas[k][f + 1], filas[k + 1][f + 1], filas[k + 1][f], matiz(color, azar(k * 5 + f), 0.07), [0, 1, 0]);
       }
     };
     tira(2.5, 0.05, '#6f6a52', true);
-    m.mat = MAT.agua; tira(1.4, 0.09, '#2c3029', false); m.mat = MAT.liso;
+    m.mat = MAT.agua; tira(1.4, 0.09, '#2c3029', false); 
+    m.mat = MAT.liso;
   }
+  // Tramo excavado: la lámina llega de orilla a orilla y la remata la playa.
+  m.con(MAT.agua, () => { for (const f of cauce(d)) for (let k = 0; k + 1 < f.length; k++) { const a = f[k], b = f[k + 1]; if (Math.hypot(a.x - b.x, a.z - b.z) > 2) continue; const v = (q: Paso, o: number): V3 => [q.x + q.nx * o, q.n, q.z + q.nz * o]; m.quad(v(a, -a.e[0] - 0.1), v(a, a.e[1] + 0.1), v(b, b.e[1] + 0.1), v(b, -b.e[0] - 0.1), matiz('#2c3029', 0.5, 0.05), [0, 1, 0]); } });
   return m;
 }
 

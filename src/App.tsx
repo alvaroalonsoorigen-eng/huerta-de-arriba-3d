@@ -14,6 +14,7 @@ const ESCUDO = escudo;
 if (URL_.has('foto')) document.documentElement.classList.add('foto');
 
 export default function App() {
+  const tactil = useUi((u) => u.tactil);
   const [datos, setDatos] = useState<Datos | null>(null);
   const [mats, setMats] = useState<Materiales | null>(null), [pueblo, setPueblo] = useState<Pueblo | null>(null);
   const dentro = useUi((u) => u.dentro), error = useUi((u) => u.error), [intento, setIntento] = useState(0);
@@ -30,7 +31,7 @@ export default function App() {
           <Mundo datos={datos} mats={mats} pueblo={pueblo} />
         </Canvas>
       )}
-      {TACTIL ? <MandosTactiles /> : <RatonEscritorio />}
+      {tactil ? <MandosTactiles /> : <RatonEscritorio />}
       <Rotulo />
       {datos && <Mapa datos={datos} />}
       {datos && <Creditos texto={datos.attribution.texto} />}
@@ -53,13 +54,14 @@ function Fallo({ reintentar }: { reintentar: () => void }) {
 }
 
 function Entrada({ reintentar }: { reintentar: () => void }) {
+  const tactil = useUi((u) => u.tactil);
   const dentro = useUi((u) => u.dentro), cargado = useUi((u) => u.cargado), error = useUi((u) => u.error);
   const [yaEntro, setYaEntro] = useState(false);
   if (dentro) return null;
   const entrar = (l?: Lugar) => {
     if (!cargado) return;
     if (l) irA(l);
-    if (!TACTIL) capturarRaton();
+    if (!getUi().tactil) capturarRaton();
     else document.documentElement.requestFullscreen?.().catch(() => {});
     setYaEntro(true);
     setUi({ dentro: true });
@@ -81,7 +83,7 @@ function Entrada({ reintentar }: { reintentar: () => void }) {
         </>}
         <button className="como" onClick={() => abrirAyuda(true)}>Cómo jugar</button>
         {PUEBLO.guia && <a className="como" href={PUEBLO.guia}>Qué ver en {PUEBLO.nombre}</a>}
-        <p className="nota">{TACTIL
+        <p className="nota">{tactil
           ? 'Mando de la derecha para andar. Arrastra el resto de la pantalla para mirar.'
           : <><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas para andar, ratón para mirar, <kbd>Mayús</kbd> para correr y <kbd>Esc</kbd> para salir.</>}</p>
       </div>
@@ -96,7 +98,7 @@ function Menu() {
   const compartir = async () => {
     const url = location.origin + location.pathname;
     try {
-      if (navigator.share && TACTIL) await navigator.share({ title: `${PUEBLO.nombre} 3D`, text: `Pasea por ${PUEBLO.nombre} en 3D`, url });
+      if (navigator.share && getUi().tactil) await navigator.share({ title: `${PUEBLO.nombre} 3D`, text: `Pasea por ${PUEBLO.nombre} en 3D`, url });
       else { await navigator.clipboard.writeText(url); setCopiado(true); setTimeout(() => setCopiado(false), 2000); }
     } catch { /* la persona ha cerrado el panel de compartir */ }
   };
@@ -116,9 +118,10 @@ function Menu() {
 }
 
 function ComoJugar() {
+  const tactil = useUi((u) => u.tactil);
   const ayuda = useUi((u) => u.ayuda), invertido = useUi((u) => u.invertido);
   if (!ayuda) return null;
-  const pasos: [string, string][] = TACTIL ? [
+  const pasos: [string, string][] = tactil ? [
     ['Andar', 'Usa el mando redondo de abajo a la derecha. Cuanto más lo empujes, más rápido.'],
     ['Mirar', 'Arrastra el dedo por cualquier otra parte de la pantalla para girar la vista.'],
     ['Lugares', `Salta directamente a ${PUEBLO.saltos}.`],
@@ -138,7 +141,7 @@ function ComoJugar() {
       <div className="panel" role="dialog" aria-modal="true" aria-label="Cómo jugar" onClick={(e) => e.stopPropagation()}>
         <header><h2>Cómo jugar</h2><button className="cierra" aria-label="Cerrar" autoFocus onClick={() => abrirAyuda(false)}>×</button></header>
         <dl className="pasos">{pasos.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
-        {TACTIL && <button className="alterna" aria-pressed={invertido} onClick={invertirGiro}>Invertir el giro: {invertido ? 'sí' : 'no'}</button>}
+        {tactil && <button className="alterna" aria-pressed={invertido} onClick={invertirGiro}>Invertir el giro: {invertido ? 'sí' : 'no'}</button>}
         <button className="principal" onClick={() => abrirAyuda(false)}>Entendido</button>
       </div>
     </div>
@@ -152,7 +155,7 @@ function RatonEscritorio() {
     const cambio = () => {
       const capturado = !!document.pointerLockElement;
       setUi({ raton: capturado });
-      if (!capturado && !ventanaAbierta()) setUi({ dentro: false });
+      if (!capturado && !ventanaAbierta() && !getUi().tactil) setUi({ dentro: false });
     };
     const clic = (e: MouseEvent) => {
       if ((e.target as Element | null)?.tagName === 'CANVAS' && getUi().dentro && !ventanaAbierta()) capturarRaton();
@@ -182,7 +185,7 @@ function MandosTactiles() {
   }, [dentro]);
   if (!dentro) return null;
   const abajo = (e: React.PointerEvent) => {
-    (e.target as Element).setPointerCapture(e.pointerId);
+    try { (e.target as Element).setPointerCapture(e.pointerId); } catch { /* navegador sin captura: el mando funciona igual */ }
     // El mando de andar no se mueve de su sitio: solo responde si se toca encima. El resto de la pantalla gira la vista.
     const b = base.current?.getBoundingClientRect(), x = b ? b.left + b.width / 2 : 0, y = b ? b.top + b.height / 2 : 0;
     if (b && !joy.current && Math.hypot(e.clientX - x, e.clientY - y) < R * 1.3) { joy.current = { id: e.pointerId, x, y }; mueve(e); }

@@ -5,12 +5,14 @@ import { BackSide, BufferGeometry, Color, Float32BufferAttribute, type Direction
 import { alturaSuelo, caja, dentro, type Datos } from '../datos';
 import { TACTIL, URL_, entrada, getUi } from '../entrada';
 import { Paredes } from './colision';
-import { Arboles } from './Arboles';
+import { Arboles } from './verde/Arboles';
+import { deHuerta } from './verde/traduce';
+import { PLATANOS } from './mon/plaza';
 import { cargarFina, comunes, materialMuros, type Materiales } from './aparejo';
 import type { Segmento } from './edificios';
 import { cargarCelda, malla, type Pieza, type Pueblo } from './cocido';
 import { Jugador } from './Jugador';
-import { Matas } from './Matas';
+import { Matas, deHuerta as matasHuerta } from './verde/Matas';
 
 const Efectos = lazy(() => import('./Efectos').then((m) => ({ default: m.Efectos }), () => ({ default: () => null }))); // Sin efectos se pasea igual.
 const FINO = 32;
@@ -158,6 +160,8 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
     return { fijas, cables, fino: M.urbano, paredes, libre, suelo, montaje: performance.now() - t0 };
   }, [datos, mats, pueblo]);
 
+  const arboles = useMemo(() => deHuerta(datos.arboles ?? [], PLATANOS), [datos]);
+
   return (
     <>
       <fog attach="fog" args={[HORIZONTE, 180, 3600]} />
@@ -170,8 +174,8 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
       <primitive object={fijas} />
       <Detalles pueblo={pueblo} mat={fino} />
       <lineSegments geometry={cables}><lineBasicMaterial color="#2a2623" /></lineSegments>
-      <Arboles datos={datos} suelo={suelo} />
-      <Matas lista={pueblo.matas} />
+      <Arboles lista={arboles} suelo={suelo} />
+      <Matas lista={pueblo.matas} traduce={matasHuerta} />
       <AltaDefinicion datos={datos} />
       <Calidad />
       <Recupera />

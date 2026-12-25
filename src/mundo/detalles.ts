@@ -293,6 +293,13 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
       bajante(m, C, C.L - 0.1, suelo(-39, 3.8) + 0.1, 4.05, '#ddd3b4'); bajante(m, S, S.L - 0.14, suelo(-29.7, 25.1) + 0.1, 3.2, '#e6e6e2'); }
     brazo(frente([-43.3, 35.7], [-54.8, 41.8]), 7.6, suelo(-50.5, 38.6) + 6); farol(frente([-6.4, 16.4], [0.7, 28.1]), 0.45, suelo(-7, 16.9) + 5);
     farola(-132.6, -92, [-128.6, -89.3], 7, false); { const x = -73.2, z = 31.7, y = suelo(x, z); palo(x, z, 3.3, 0.09, GRIS); palo(x, z, 0.4, 0.2, GRIS); fernandina(x, y + 3.3, z, 1.15); }
+    // Las dos bocas de calle que cortan esa acera: el firme llega hasta ella.
+    firme([[-130.49, -36.42], [-128.46, -34.14], [-125.86, -36.16], [-126.06, -39.85]], FIRME - 0.012, MAT.hormigon, '#a8a194', 1, false);
+    firme([[-72.48, 40.39], [-68.64, 46.33], [-64.21, 42.9], [-68.73, 37.48]], FIRME - 0.012, MAT.asfalto, '#726f6a', 1, false);
+    // Carretera junto a la residencia y las escuelas: rigola clara al borde del asfalto y acera de cemento hasta las verjas (fotos del Catastro de 3229201 a 3229203 y aéreas del IGN de 2020 y 2023).
+    for (const r of [[[-128.4, -34.25], [-108.92, -9.11], [-89.93, 15.39], [-71.25, 39.5], [-70.84, 39.18], [-89.52, 15.07], [-108.51, -9.43], [-127.99, -34.57]], [[-153.73, -68.3], [-145.39, -57.06], [-131.57, -38.42], [-131.16, -38.73], [-144.97, -57.37], [-153.31, -68.61]]] as P2[][]) firme(r, FIRME + 0.012, MAT.hormigon, '#c3bfb4', 1, false);
+    acera([[-128.02, -34.54], [-108.54, -9.41], [-89.55, 15.1], [-70.87, 39.2]], [[-127.07, -35.28], [-122.42, -29.52], [-120.4, -28.55], [-115.26, -22.16], [-112.53, -18.72], [-110.74, -16.81], [-105.53, -10.09], [-99.17, 0.16], [-92.42, 8.46], [-87.69, 14.16], [-76.81, 27.62], [-68.66, 37.49]]);
+    acera([[-141.55, -52.68], [-131.19, -38.7]], [[-139.95, -53.87], [-133.95, -45.87], [-129.42, -40.02]]);
     // Haz de cables grapado bajo el alero de 3130704.
     cables(m, frente([-124.4, -67.2], [-129.8, -83.6]), suelo(-126.4, -75.8) + 4.2, suelo(-126.4, -75.8) + 4.2, 3);
   }

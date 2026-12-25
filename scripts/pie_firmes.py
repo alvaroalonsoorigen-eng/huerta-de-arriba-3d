@@ -12,6 +12,7 @@ d = json.load(open(R + '/public/data/pueblo.json')); V = json.load(open(sys.argv
 par = lambda p: [(p[i], p[i + 1]) for i in range(0, len(p), 2)]
 trozos = lambda g: [q for q in getattr(g, 'geoms', [g]) if q.geom_type == 'Polygon' and not q.is_empty]
 tri = [(k, c, h, Polygon(par(p)).buffer(0)) for k, c, h, p, _ in V]; tri = [t for t in tri if t[3].area > 1e-4]
+ROTO = box(-29.5, -120.6, -28.7, -117.8); tri = [t for t in tri if not (t[2] < .08 and t[3].centroid.within(ROTO))]   # faldón suelto y más claro junto a la tapia de la cuesta: lo tapa el relleno
 arbol = STRtree([t[3] for t in tri])
 firme = unary_union([t[3].buffer(.004, join_style=2) for t in tri])
 casas = unary_union([Polygon(par(e['p'])).buffer(0) for e in d['edificios']]); cerca = casas.buffer(30)
