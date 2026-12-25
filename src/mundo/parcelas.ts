@@ -10,7 +10,7 @@ export type Parcelas = {
   /** prado: hierba; seco: hierba agostada; huerto: hierba con caballones plantados; labrado: tierra con caballones; solar: tierra y grava. */
   suelos: { t: 'prado' | 'seco' | 'huerto' | 'labrado' | 'solar'; p: number[]; eje?: P2 }[];
   invernaderos: { p: number[]; alero: number; cumbrera: number }[];
-  cancelas: { a: P2; b: P2; alto: number; hojas?: number; color?: string; pilares?: number; malla?: number }[];
+  cancelas: { a: P2; b: P2; alto: number; hojas?: number; color?: string; pilares?: number; malla?: number; tela?: string }[];
 };
 const MANTO = { prado: ['#4d5638', MAT.hierba], seco: ['#706c4c', MAT.hierba], huerto: ['#5d513c', MAT.barro], labrado: ['#5b4e3a', MAT.tierra], solar: ['#a89f8c', MAT.barro] } as const;
 const ARRIBA: V3 = [0, 1, 0], SOBRE = 0.035, NEGRO = '#262626';
@@ -75,7 +75,7 @@ export function mallaParcelas(d: Datos, suelo: Suelo) {
     } });
   }
   // Cancelas de barrotes, de una o dos hojas, por encima del punto más alto del paso.
-  for (const { a, b, alto, hojas = 2, color = NEGRO, pilares, malla } of q.cancelas) piezas.con(MAT.metal, () => {
+  for (const { a, b, alto, hojas = 2, color = NEGRO, pilares, malla, tela } of q.cancelas) piezas.con(MAT.metal, () => {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, en = (t: number): P2 => [a[0] + ux * t, a[1] + uz * t];
     const y = Math.max(...[0, 0.25, 0.5, 0.75, 1].map((t) => suelo(...en(t * L)))) + 0.06;
     for (const t of [0.05, L - 0.05]) { const p = en(t); prisma(piezas, ...p, ux, uz, 0.1, 0.1, suelo(...p) - 0.2, y + alto + 0.05, color); }
@@ -83,6 +83,7 @@ export function mallaParcelas(d: Datos, suelo: Suelo) {
     for (const [t0, t1] of hojas === 1 ? [[0.12, L - 0.12]] : [[0.12, L / 2 - 0.015], [L / 2 + 0.015, L - 0.12]]) {
       const m = en((t0 + t1) / 2), l = t1 - t0, n = Math.max(2, Math.round(l / 0.13));
       for (const [h, g] of [[0, 0.05], ...(malla ? Array.from({ length: 6 }, (_, i) => [(alto * (i + 1)) / 7, 0.012]) : [[0.35, 0.03]]), [alto - 0.05, 0.05]]) prisma(piezas, ...m, ux, uz, l, 0.04, y + h, y + h + g, color);
+      if (tela) { prisma(piezas, ...m, ux, uz, l, 0.012, y + 0.05, y + alto * 0.45, color); piezas.con(MAT.tela, () => prisma(piezas, ...m, ux, uz, l - 0.04, 0.025, y + alto * 0.45, y + alto - 0.03, tela)); }
       for (let k = 0; k <= n; k++) prisma(piezas, ...en(t0 + (l * k) / n), ux, uz, k % n ? 0.018 : 0.04, k % n ? 0.018 : 0.04, y, y + alto, color);
     }
     segmentos.push([...a, ...b]);
