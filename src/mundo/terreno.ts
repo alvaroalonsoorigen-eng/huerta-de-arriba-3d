@@ -59,7 +59,7 @@ export function mallaCasco(d: Datos): Malla {
   m.mat = MAT.tierra;
   const v = (i: number, j: number): V3 => [r.x0 + i * r.paso, cota(r, i, j), r.z0 + j * r.paso];
   const oc = d.colorCasco, foto = new Color(), hsl = { h: 0, s: 0, l: 0 };
-  const color = (a: V3, b: V3, c: V3, ks: number[]) => {
+  const color = (a: V3, b: V3, c: V3, ks: number[], caida?: number) => {
     const cx = (a[0] + b[0] + c[0]) / 3, cz = (a[2] + b[2] + c[2]) / 3;
     const q = zonaEn(idx, cx, cz);
     const t = q ? (q.t === 'cultivo' ? azar(q.z.p[0] + q.z.p[1]) : azar(Math.round(cx) * 7 + Math.round(cz))) : azar(Math.round(cx) * 13 + Math.round(cz));
@@ -77,16 +77,26 @@ export function mallaCasco(d: Datos): Malla {
         out.set(tono).multiplyScalar(Math.min(1.25, Math.max(0.8, hsl.l / 0.55))).lerp(foto, 0.25);
       } else out.lerp(foto, q?.t === 'piscina' || q?.t === 'deporte' ? 0.3 : 0.8);
     }
-    const s = pendiente(a, b, c);
+    const s = caida ?? pendiente(a, b, c);
     if (s > 0.08 && q?.t !== 'piscina') out.lerp(ROCA, Math.min(oc ? 0.3 : 0.55, (s - 0.08) * 2.2));
     return out;
+  };
+  // Entre suelos naturales el color va por vértice y se funde: por triángulo entero, el paso de hierba a tierra salía en dientes de sierra.
+  const NATURAL = new Set(['tierra', 'cultivo', 'matorral', 'bosque', 'verde', 'corral']), vistos = new Map<number, Color | null>();
+  const deVertice = (i: number, j: number): Color | null => {
+    const n = j * r.nx + i, ya = vistos.get(n); if (ya !== undefined) return ya;
+    const p = v(i, j), en = (a: number, b: number) => [Math.max(0, Math.min(r.nx - 1, a)), Math.max(0, Math.min(r.nz - 1, b))] as const, lados = [en(i, j), en(i + 1, j), en(i - 1, j), en(i, j + 1), en(i, j - 1)];
+    let o: Color | null = null;
+    if (NATURAL.has(zonaEn(idx, p[0], p[2])?.t ?? 'tierra')) { const [, d1, d2, d3, d4] = lados.map(([a, b]) => v(a, b)[1]), gx = (d1 - d2) / (2 * r.paso), gz = (d3 - d4) / (2 * r.paso); o = color(p, p, p, lados.map(([a, b]) => b * r.nx + a), 1 - 1 / Math.hypot(gx, 1, gz)).clone(); }
+    vistos.set(n, o); return o;
   };
   for (let j = 0; j < r.nz - 1; j++) {
     for (let i = 0; i < r.nx - 1; i++) {
       const a = v(i, j), b = v(i + 1, j), c = v(i, j + 1), e = v(i + 1, j + 1);
       const k = (ii: number, jj: number) => jj * r.nx + ii;
-      m.tri(a, b, c, color(a, b, c, [k(i, j), k(i + 1, j), k(i, j + 1)]), ARRIBA);
-      m.tri(b, e, c, color(b, e, c, [k(i + 1, j), k(i + 1, j + 1), k(i, j + 1)]), ARRIBA);
+      const A = deVertice(i, j), B = deVertice(i + 1, j), C = deVertice(i, j + 1), E = deVertice(i + 1, j + 1);
+      if (A && B && C) m.triC(a, b, c, [A, B, C], ARRIBA); else m.tri(a, b, c, color(a, b, c, [k(i, j), k(i + 1, j), k(i, j + 1)]), ARRIBA);
+      if (B && E && C) m.triC(b, e, c, [B, E, C], ARRIBA); else m.tri(b, e, c, color(b, e, c, [k(i + 1, j), k(i + 1, j + 1), k(i, j + 1)]), ARRIBA);
     }
   }
   const borde: V3[] = [];

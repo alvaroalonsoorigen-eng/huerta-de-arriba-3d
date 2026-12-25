@@ -1,3 +1,4 @@
+import { Color } from 'three';
 // Lámina de agua del río sobre el trazado de OpenStreetMap, corregido junto al puente con la foto aérea. Fuera de ahí la anchura es orientativa.
 import { alturaTerreno, azar, dentro, registrarSuelo, type Datos } from '../datos';
 import { Malla, MAT, matiz, type V3 } from './malla';
@@ -18,8 +19,8 @@ export const CRUCE: [number, number][] = [[-49.8, 68.6], [-46.9, 76], [-45.4, 81
 export const RELLANO: [number, number][] = [[-47.4, 74], [-45.2, 81], [-45, 84.9], [-46.6, 84.5], [-51.2, 83.6], [-55.4, 81.7], [-60, 79.7], [-61, 76], [-56, 71]];
 /** Losa de la marquesina y pie de las señales, a la cota de la carretera. */
 export const PARADA: [number, number][] = [[-38.6, 91.6], [-36, 89.3], [-31, 89.3], [-29.6, 91.6], [-32.4, 95.6], [-35.4, 94.2], [-38.2, 94.6]];
-/** Margen sur de la carretera junto al puente: la calzada y su arcén van a su cota, no a la del cauce excavado. */
-export const MARGEN: [number, number][] = [[-55, 96], [-44.5, 95.2], [-44.2, 96], [-47.6, 97.95], [-51.3, 99.3], [-55, 100]];
+/** Margen sur de la carretera junto al puente, hasta la valla del parque: a su cota, no a la del cauce excavado (quedaba una zanja en V). */
+export const MARGEN: [number, number][] = [[-55, 96], [-44.5, 95.2], [-44.2, 96], [-45.4, 98.2], [-46, 100.4], [-50, 100.7], [-55, 100]];
 /** A menos de `m` metros del contorno: así el canto de una losa no cae a trozos al cauce. */
 const junto = (r: [number, number][], x: number, z: number, m: number) => r.some((a, k) => { const b = r[(k + 1) % r.length], ux = b[0] - a[0], uz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz))); return Math.hypot(a[0] + ux * t - x, a[1] + uz * t - z) < m; });
 /** Se registra antes que nada, para que carretera, aceras y jugador pasen por encima del cauce. */
@@ -27,7 +28,7 @@ export function suelosPropios(d: Datos) {
   cauce(d); sueloTerraza(d); sueloPlaza(d); sueloAyuntamiento(d);
   const p = CRUCE.flat(), xs = CRUCE.map((q) => q[0]), zs = CRUCE.map((q) => q[1]);
   registrarSuelo(d, { x0: Math.min(...xs) - 1, x1: Math.max(...xs) + 1, z0: Math.min(...zs) - 1, z1: Math.max(...zs) + 1, dentro: (x, z) => dentro(x, z, p) || junto(CRUCE, x, z, 0.75), y: cotaOriginal }, true);
-  registrarSuelo(d, { x0: -55, x1: -44, z0: 95, z1: 100, dentro: (x, z) => dentro(x, z, MARGEN.flat()) || junto(MARGEN, x, z, 0.1), y: cotaOriginal });
+  registrarSuelo(d, { x0: -55, x1: -44, z0: 95, z1: 101, dentro: (x, z) => dentro(x, z, MARGEN.flat()) || junto(MARGEN, x, z, 0.1), y: cotaOriginal });
   registrarSuelo(d, { x0: -39, x1: -29, z0: 89, z1: 96, dentro: (x, z) => dentro(x, z, PARADA.flat()) || junto(PARADA, x, z, 0.1), y: cotaOriginal });
   registrarSuelo(d, { x0: -62, x1: -44, z0: 70, z1: 86, dentro: (x, z) => dentro(x, z, RELLANO.flat()), y: cotaOriginal });
 }
@@ -60,10 +61,33 @@ function cauce(d: Datos): Paso[][] {
     return f;
   });
 }
+/** Cantos del Tejero: [x, z, radio, tono, en el agua (1) u orilla (0)]. Muchos pequeños y pocos grandes. Sitio y tamaño, orientativos. */
+export function piedrasRio(): number[][] {
+  const o: number[][] = [], E: [number, number][] = []; for (let k = 0; k < R0.eje.length; k += 2) E.push([R0.eje[k], R0.eje[k + 1]]);
+  let n = 0;
+  for (let k = 0; k + 1 < E.length; k++) { const [ax, az] = E[k], [bx, bz] = E[k + 1], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
+    for (let s = 0; s < L; s += 0.5, n++) {
+      const x = ax + ux * s, z = az + uz * s, a = (q: number) => azar(n * 11 + q); if (x < -100 || x > 20 || (x > -53 && x < -36 && z > 83.5 && z < 97)) continue;
+      const talla = (q: number) => 0.09 + 0.12 * a(q) + 0.27 * a(q) ** 5, pon = (d: number, r: number, w: number) => o.push([x - uz * d, z + ux * d, r, n % 4, w]);
+      // Van en grupos: hay trechos de cantos y trechos de agua limpia.
+      if (a(1) < 0.2 + 0.55 * onda(n / 7)) pon((a(2) - 0.5) * 3.6, talla(3), 1);
+      for (const l of [-1, 1]) if (a(6 + l) < 0.42) pon(l * (2.3 + 1.1 * a(4 + l)), talla(8 + l) * 1.15, 0);
+    } }
+  return o;
+}
 const onda = (t: number) => { const i = Math.floor(t), f = t - i, e = f * f * (3 - 2 * f); return azar(i) * (1 - e) + azar(i + 1) * e; };
 /** Playa de cantos y limo a los dos lados: tapa el corte dentado del agua con los triángulos del terreno. */
 export function mallaOrilla(d: Datos): Malla {
   const m = new Malla(), no = [CRUCE.flat(), RELLANO.flat(), PARADA.flat(), MARGEN.flat()];
+  // Lámina de orilla a orilla. El color se aclara junto a las piedras: el sombreador lo lee como rizo y espuma fina.
+  const rocas = piedrasRio().filter((q) => q[4]), base = new Color('#2c3029'), espuma = new Color('#87938d');
+  const claro = (x: number, z: number, ux: number, uz: number) => { let v = 0; for (const [px, pz, r] of rocas) { const dx = x - px, dz = z - pz; if (Math.abs(dx) > 2 || Math.abs(dz) > 2) continue; const a = dx * ux + dz * uz, b = dz * ux - dx * uz, e = Math.hypot(a > 0 ? a / 2.6 : a, b); v = Math.max(v, (1 - e / (r + 0.42)) * Math.min(1, r * 4)); } return Math.max(0, v); };
+  m.con(MAT.agua, () => { for (const f of cauce(d)) {
+    const N = 10, filas: V3[][] = [], cs: number[][] = [], bajo = f.length > 1 && f[0].x > f[f.length - 1].x ? 1 : -1;
+    f.forEach((q) => { const h = (l: 0 | 1) => Math.min(q.e[l] + 0.1, q.x > -64 && q.x < -34 ? 9 : 2.7), a = -h(0), b = h(1); const fila = Array.from({ length: N + 1 }, (_, i): V3 => { const o = a + ((b - a) * i) / N; return [q.x + q.nx * o, q.n, q.z + q.nz * o]; }); filas.push(fila); cs.push(fila.map((v) => claro(v[0], v[2], q.nz * bajo, -q.nx * bajo))); });
+    for (let k = 0; k + 1 < f.length; k++) { if (Math.hypot(f[k].x - f[k + 1].x, f[k].z - f[k + 1].z) > 2) continue;
+      for (let i = 0; i < N; i++) { const p = [filas[k][i], filas[k][i + 1], filas[k + 1][i + 1], filas[k + 1][i]], c = [cs[k][i], cs[k][i + 1], cs[k + 1][i + 1], cs[k + 1][i]].map((v) => base.clone().lerp(espuma, v)); m.triC(p[0], p[1], p[2], [c[0], c[1], c[2]], [0, 1, 0]); m.triC(p[0], p[2], p[3], [c[0], c[2], c[3]], [0, 1, 0]); } }
+  } });
   for (const f of cauce(d)) for (const l of [0, 1]) {
     const g = l ? 1 : -1, filas = f.map((q, k) => {
       const w = Math.min(q.e[l] - 0.35, 1.25 + 0.9 * onda(k / 9 + 50 * l)) + 0.12 * (azar(k * 31 + l) - 0.5), a = q.e[l] - w + 0.45 + 0.45 * azar(k * 17 + l);
@@ -110,8 +134,6 @@ export function mallaRio(d: Datos): Malla {
     m.mat = MAT.agua; tira(1.4, 0.09, '#2c3029', false); 
     m.mat = MAT.liso;
   }
-  // Tramo excavado: la lámina llega de orilla a orilla y la remata la playa.
-  m.con(MAT.agua, () => { for (const f of cauce(d)) for (let k = 0; k + 1 < f.length; k++) { const a = f[k], b = f[k + 1]; if (Math.hypot(a.x - b.x, a.z - b.z) > 2) continue; const v = (q: Paso, o: number): V3 => [q.x + q.nx * o, q.n, q.z + q.nz * o]; const h = (q: Paso, l: 0 | 1) => Math.min(q.e[l] + 0.1, q.x > -64 && q.x < -34 ? 9 : 2.7); m.quad(v(a, -h(a, 0)), v(a, h(a, 1)), v(b, h(b, 1)), v(b, -h(b, 0)), matiz('#2c3029', 0.5, 0.05), [0, 1, 0]); } });
   return m;
 }
 

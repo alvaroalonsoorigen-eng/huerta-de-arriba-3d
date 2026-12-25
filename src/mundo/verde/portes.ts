@@ -51,9 +51,10 @@ function follaje(O: Obra, c: Copa, r: () => number) {
       const y = 1 - (1.72 * (i + 0.5)) / n, a = g + i * 2.39996 + r() * 0.6, h = Math.sqrt(Math.max(0, 1 - y * y)), d = V(Math.cos(a) * h, y, Math.sin(a) * h), f = 0.66 + 0.36 * Math.sqrt(r()), o = q.c.clone().add(d.clone().multiply(q.r).multiplyScalar(f));
       if (c.racimos.some((w) => w !== q && o.clone().sub(w.c).divide(w.r).lengthSq() < 0.46)) continue;
       const fuera = o.clone().sub(c.centro).normalize(), luz = d.clone().multiplyScalar(0.65).addScaledVector(fuera, 0.5).add(V(0, 0.18, 0)).normalize();
-      const cara = d.clone().add(V((r() - 0.5) * 1.5, (r() - 0.5) * 1.1, (r() - 0.5) * 1.5)).normalize(), sube = d.clone().multiplyScalar(0.7).add(V((r() - 0.5) * 0.9, 0.55 + (r() - 0.5) * 0.7, (r() - 0.5) * 0.9));
+      // Un ramillete de cada tres va de través: en el contorno de la copa se ve de cara y no de canto.
+      const cara = (i % 3 === 1 ? d.clone().cross(V(r() - 0.5, r() - 0.5, r() - 0.5)).normalize() : d.clone()).add(V((r() - 0.5) * 1.1, (r() - 0.5) * 0.9, (r() - 0.5) * 1.1)).normalize(), sube = d.clone().multiplyScalar(0.7).add(V((r() - 0.5) * 0.9, 0.55 + (r() - 0.5) * 0.7, (r() - 0.5) * 0.9));
       const alto = (o.y - y0) / (y1 - y0), som = (0.6 + 0.4 * Math.min(1, (y + 0.95) / 1.3)) * (0.74 + 0.26 * alto) * (0.7 + 0.3 * ((f - 0.66) / 0.36)), t = c.tam * (0.8 + r() * 0.45);
-      const col = verde.clone().multiplyScalar(som * claro * (0.9 + r() * 0.2)); col.r *= 0.94 + r() * 0.14;
+      const col = verde.clone().multiplyScalar(som * claro * (0.82 + r() * 0.36)); col.r *= 0.94 + r() * 0.14;
       O.hoja(o, cara, sube, t, t, c.celda, col, luz, k++ % 3 ? -1 : (c.crece ?? 1.62));
     }
   }
@@ -80,7 +81,7 @@ function ramaje(O: Obra, desde: (q: Racimo) => Vector3, R: Racimo[], g: number, 
 }
 
 /** Masas de un arbusto de 1 m de radio: [ángulo, distancia al pie, radio, altura]. Desiguales a propósito: girado, cada uno enseña otro perfil y en hilera se funden. */
-const MASAS: [number, number, number, number][] = [[0.3, 0.16, 0.44, 1], [1.7, 0.5, 0.42, 0.62], [2.9, 0.42, 0.38, 0.82], [4.1, 0.6, 0.4, 0.42], [5.3, 0.56, 0.36, 0.55]];
+const MASAS: [number, number, number, number][] = [[0.3, 0.26, 0.5, 0.96], [1.7, 0.5, 0.42, 0.66], [2.9, 0.4, 0.44, 0.84], [4.1, 0.6, 0.4, 0.42], [5.3, 0.56, 0.36, 0.55]];
 
 export type Porte = 'chopo' | 'platano' | 'podado' | 'cipres' | 'pino' | 'encina' | 'frutal' | 'generico' | 'olivo' | 'abeto' | 'arbusto';
 export const PORTES: Porte[] = ['chopo', 'platano', 'podado', 'cipres', 'pino', 'encina', 'frutal', 'generico', 'olivo', 'abeto', 'arbusto'];
@@ -113,10 +114,11 @@ const HACER: Record<Porte, (O: Obra, r: () => number) => void> = {
     }
   },
   pino(O, r) {
-    const c = new Color('#b3a698'), eje = tronco(O, 4.6, 0.2, 0.14, c, false, r, 0.3), cruz = eje.at(-1)!, R: Racimo[] = [{ c: V(0, 5.9, 0), r: V(1.9, 1.5, 1.9) }];
-    for (let k = 0; k < 15; k++) { const a = k * 2.39996 + r() * 0.5, y = 0.92 - (1.45 * k) / 14, f = Math.sqrt(1 - y * y), q = 0.9 + r() * 0.35; R.push({ c: V(Math.cos(a) * (3.05 - q) * f, 5.5 + y * 1.55, Math.sin(a) * (3.05 - q) * f), r: V(q, q * 0.78, q) }); }
-    ramaje(O, (q) => eje[5].clone().lerp(cruz, Math.min(1, Math.max(0, (q.c.y - 4) / 2))), R, 0.1, c, false, r, 0.12, 4);
-    follaje(O, { racimos: R, centro: V(0, 4.9, 0), celda: AGUJA, verde: '#7f9166', ramos: 480, tam: 0.6 }, r);
+    const c = new Color('#a39687'), eje = tronco(O, 4.9, 0.19, 0.1, c, false, r, 0.2), cruz = eje.at(-1)!, R: Racimo[] = [{ c: V(0, 6.6, 0), r: V(1.1, 1.0, 1.1) }];
+    // Copa redonda de penachos sueltos que apuntan hacia fuera y hacia arriba.
+    for (let k = 0; k < 17; k++) { const a = k * 2.39996 + r() * 0.5, y = 0.86 - (1.6 * k) / 16, f = Math.sqrt(1 - y * y), q = 0.78 + r() * 0.34; R.push({ c: V(Math.cos(a) * (3.05 - q) * f, 5.15 + y * 2.0, Math.sin(a) * (3.05 - q) * f), r: V(q, q * 0.8, q) }); }
+    ramaje(O, (q) => eje[4].clone().lerp(cruz, Math.min(1, Math.max(0, (q.c.y - 3) / 2.6))), R, 0.085, c, false, r, 0.12, 4);
+    follaje(O, { racimos: R, centro: V(0, 4.6, 0), celda: AGUJA, verde: '#8b9c6e', ramos: 520, tam: 0.47 }, r);
   },
   encina(O, r) {
     const c = new Color('#b9b3aa'), cruz = tronco(O, 1.7, 0.27, 0.22, c, false, r, 0.1).at(-1)!, R = copa(16, V(0, 3.4, 0), V(3.05, 2.6, 3.05), 0.38, r, -0.8);
@@ -134,7 +136,7 @@ const HACER: Record<Porte, (O: Obra, r: () => number) => void> = {
     const c = new Color('#aaa297'), eje = tronco(O, 5.6, 0.19, 0.06, c, false, r, 0.14), R: Racimo[] = [{ c: V(0.15, 7.0, -0.1), r: V(0.85, 0.78, 0.85) }];
     for (let k = 0; k < 17; k++) { const t = (k + 0.5) / 17, y = 2.75 + t * 3.75, w = 3.05 * Math.pow(Math.sin(Math.PI * (0.2 + t * 0.66)), 0.8), a = k * 2.39996 + r() * 0.7, q = 0.7 + r() * 0.42, f = k % 4 === 3 ? 0.35 : 0.82 + r() * 0.18; R.push({ c: V(Math.cos(a) * (w - q) * f, y + (r() - 0.5) * 0.5, Math.sin(a) * (w - q) * f), r: V(q, q * 0.74, q) }); }
     ramaje(O, (q) => { const y = Math.min(5.5, Math.max(1.9, q.c.y - 1.3)), i = eje.findIndex((p) => p.y >= y); return eje[i - 1].clone().lerp(eje[i], (y - eje[i - 1].y) / (eje[i].y - eje[i - 1].y)); }, R, 0.085, c, false, r, 0.18, 5);
-    follaje(O, { racimos: R, centro: V(0, 4, 0), celda: CHOPERA, verde: '#74875b', ramos: 520, tam: 0.46 }, r);
+    follaje(O, { racimos: R, centro: V(0, 4, 0), celda: MENUDA, verde: '#7b8d63', ramos: 520, tam: 0.41 }, r);
   },
   olivo(O, r) {
     const c = new Color('#c4beb4'), R = copa(9, V(0, 2.1, 0), V(1.7, 1.1, 1.7), 0.42, r, -0.6);

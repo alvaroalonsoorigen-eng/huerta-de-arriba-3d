@@ -10,11 +10,14 @@ const GRUESO = 0.5;
 export function mallaTapias(d: Datos, suelo: (x: number, z: number) => number) {
   const m = new Malla();
   const segmentos: [number, number, number, number][] = [];
+  // Esquina entre dos tapias distintas: la más alta se alarga medio grueso y cierra el rincón.
+  const todas = d.tapias ?? [], talla = (n: number) => { const t = d.tapiaTipos?.[n] ?? {}; return (t.murete ?? t.alto ?? 0) + n * 1e-5; };
+  const cierra = (n: number, x: number, z: number) => { const o = todas.flatMap((t, k) => (k !== n && [[t[0], t[1]], [t[t.length - 2], t[t.length - 1]]].some(([a, b]) => Math.hypot(a - x, b - z) < 0.25) ? [k] : [])); return o.length > 0 && o.every((k) => talla(k) < talla(n)); };
   (d.tapias ?? []).forEach((t, n) => {
     const pts: [number, number][] = [];
     for (let k = 0; k < t.length; k += 2) pts.push([t[k], t[k + 1]]);
     const tt = d.tapiaTipos?.[n] ?? {};
-    tapia(m, suelo, tt.porton_en ? simplificar(pts, 0.3) : pts, tt, 'tapia' + n, segmentos);
+    tapia(m, suelo, tt.porton_en ? simplificar(pts, 0.3) : pts, tt, 'tapia' + n, segmentos, [cierra(n, t[0], t[1]), cierra(n, t[t.length - 2], t[t.length - 1])]);
   });
   if (!d.soloVistos) contencion(d, suelo, m, segmentos);
   return { malla: m, segmentos };
@@ -36,7 +39,7 @@ function simplificar(pts: [number, number][], tol: number): [number, number][] {
 const SILLAR = '#c2aa7c', HIERRO = '#2b2b2b', VERDE_TUBO = '#3f6b45', GRIS = '#8a8d8f';
 const PORTONES = { madera: MADERA, verde: '#3f6e3e', gris: '#8f9497', arco: '#5a3a26' } as const;
 
-function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, number][], tt: TipoTapia, id: string, segs: Seg[]) {
+function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, number][], tt: TipoTapia, id: string, segs: Seg[], cierra: boolean[] = []) {
   const tipo = tt.tipo ?? (azar(id) < 0.25 ? 'encalada' : 'piedra');
   const largos = pts.slice(1).map((p, k) => Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1]));
   const total = largos.reduce((a, b) => a + b, 0);
@@ -88,9 +91,9 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
     const [ax, az] = pts[k], [bx, bz] = pts[k + 1], L = largos[k];
     if (L < 1e-3) continue;
     const ux = (bx - ax) / L, uz = (bz - az) / L, nx = uz, nz = -ux, h = grueso / 2;
-    const e0 = k === 0 ? 0 : h, e1 = k === pts.length - 2 ? 0 : h;
+    const e0 = k === 0 && !cierra[0] ? 0 : h, e1 = k === pts.length - 2 && !cierra[1] ? 0 : h;
     const p0: [number, number] = [ax - ux * e0, az - uz * e0], p1: [number, number] = [bx + ux * e1, bz + uz * e1];
-    const g0 = suelo(...p0), g1 = suelo(...p1);
+    const g0 = suelo(ax, az), g1 = suelo(bx, bz); // cota del vértice: los dos tramos casan sin escalón
     const ya = g0 + alto, yb = g1 + alto;
     const P = (p: [number, number], s: number, y: number): V3 => [p[0] + nx * s, y, p[1] + nz * s];
     if (alto > 0.05) {
@@ -108,6 +111,8 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
         const v = h + 0.05;
         m.quad(P(p0, v, ya + 0.08), P(p0, -v, ya + 0.08), P(p1, -v, yb + 0.08), P(p1, v, yb + 0.08), cRem, [0, 1, 0]);
         for (const s of [v, -v]) m.quad(P(p0, s, ya - 0.02), P(p1, s, yb - 0.02), P(p1, s, yb + 0.08), P(p0, s, ya + 0.08), cRem, [nx * Math.sign(s), 0, nz * Math.sign(s)]);
+        if (k === 0) m.quad(P(p0, v, ya - 0.02), P(p0, -v, ya - 0.02), P(p0, -v, ya + 0.08), P(p0, v, ya + 0.08), cRem, [-ux, 0, -uz]);
+        if (k === pts.length - 2) m.quad(P(p1, -v, yb - 0.02), P(p1, v, yb - 0.02), P(p1, v, yb + 0.08), P(p1, -v, yb + 0.08), cRem, [ux, 0, uz]);
       } else if (remate === 'piedras') {
         const nP = Math.max(1, Math.round(L / 0.45));
         for (let i = 0; i < nP; i++) {
@@ -116,6 +121,8 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
           const y0 = ya + (yb - ya) * f0, y1 = ya + (yb - ya) * f1;
           for (const s of [h, -h]) m.quad(P(q0, s * 0.9, y0), P(q1, s * 0.9, y1), P(q1, s * 0.7, y1 + hh), P(q0, s * 0.7, y0 + hh), cRem, [nx * Math.sign(s), 0.6, nz * Math.sign(s)]);
           m.quad(P(q0, h * 0.7, y0 + hh), P(q0, -h * 0.7, y0 + hh), P(q1, -h * 0.7, y1 + hh), P(q1, h * 0.7, y1 + hh), cRem, [0, 1, 0]);
+          // Las piedras no son igual de altas: sin sus testas se veía el cielo por debajo.
+          for (const [q, y, g] of [[q0, y0, -1], [q1, y1, 1]] as [[number, number], number, number][]) m.quad(P(q, h * 0.9, y), P(q, -h * 0.9, y), P(q, -h * 0.7, y + hh), P(q, h * 0.7, y + hh), cRem, [ux * g, 0, uz * g]);
         }
       }
     }

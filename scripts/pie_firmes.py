@@ -35,6 +35,11 @@ for q in trozos(nuevo):
     q = q.buffer(-.03).buffer(.03, join_style=2)
     for t in trozos(q):
         if t.area < .015 or t.distance(solido) > .15 or toca(t) < .15: continue
+        # Fuera las lenguas de menos de 25 cm con un costado al aire: parecían zócalos sueltos sobre la tierra.
+        for f in trozos(t.difference(t.buffer(-.12).buffer(.13))):
+            if f.exterior.difference(todo).length > .4 * f.length / 2: t = t.difference(f.buffer(.01))
+        t = max(trozos(t), key=lambda x: x.area, default=None)
+        if t is None or t.area < .015: continue
         for w in parte(t):
             w = w.buffer(.02, join_style=2).simplify(.03)
             if w.geom_type != 'Polygon' or w.area < .015: continue

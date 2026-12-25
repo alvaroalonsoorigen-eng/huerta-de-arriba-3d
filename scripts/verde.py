@@ -121,6 +121,12 @@ for q in d['arboles']:
     if e: e['hecho'] = 1
     if not sobra(q[0], q[1]) and not any(math.dist(q[:2], p[:2]) < (q[2] * .8 + p[2]) * .55 for p in A): auto.append(q)
 d['detectorMovido'] = [1, 3.5]
+# Árboles altos del detector (10 m o más, fuera del casco): solo los que caían en sombra y tienen al lado copa en las aéreas de 2020 y vigente y 8 m o más en el láser. [x, z, x nueva, z nueva].
+ALTOS = json.load(open(R + '/scripts/altos_detector.json')); n = 0
+for q in auto:
+    e = next((e for e in ALTOS if math.dist(q[:2], e[:2]) < .3), None)
+    if e: q[0], q[1] = e[2], e[3]; n += 1
+print('altos afinados', n, 'de', len(ALTOS))
 print('revisión:', len(REVISION), 'fichas;', len(FIJOS), 'del detector, sin localizar', [e['de'] for e in mueveD if not e.get('hecho')])
 # Obstáculos
 def seg(x, z, ax, az, bx, bz):

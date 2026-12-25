@@ -20,7 +20,15 @@ const borde = (x: number, z: number, p: number[]) => { let m = Infinity; for (le
 function deshilacha(r: P2[], vecino: (x: number, z: number) => number): P2[] {
   let area = 0; r.forEach((a, k) => { const b = r[(k + 1) % r.length]; area += a[0] * b[1] - b[0] * a[1]; });
   const g = area > 0 ? 1 : -1;
-  return r.flatMap((a, k) => { const b = r[(k + 1) % r.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 0.8)), nx = (-(b[1] - a[1]) / (L || 1)) * g, nz = ((b[0] - a[0]) / (L || 1)) * g; return Array.from({ length: n }, (_, i): P2 => { const t = i / n, o = i ? 0.35 * azar(a[0] * 7 + i * 3 + a[1]) * vecino(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) : 0; return [a[0] + (b[0] - a[0]) * t + nx * o, a[1] + (b[1] - a[1]) * t + nz * o]; }); });
+  const ola = (x: number, z: number) => 0.17 + 0.09 * Math.sin(x * 1.9 + z * 1.3) + 0.06 * Math.sin(x * 4.1 - z * 3.3 + 1);
+  return r.flatMap((a, k) => {
+    const b = r[(k + 1) % r.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 0.6)), nx = (-(b[1] - a[1]) / (L || 1)) * g, nz = ((b[0] - a[0]) / (L || 1)) * g;
+    return Array.from({ length: n }, (_, i): P2[] => {
+      const t = i / n, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, v = vecino(x, z);
+      if (!i && n > 1 && v === 1) return []; // la esquina se redondea: entera, quedaba en púa
+      const o = i ? ola(x, z) * v : 0; return [[x + nx * o, z + nz * o]];
+    }).flat();
+  });
 }
 const MANTO = { prado: ['#4d5638', MAT.hierba], seco: ['#706c4c', MAT.hierba], huerto: ['#5a4835', MAT.terron], labrado: ['#5b4e3a', MAT.tierra], solar: ['#a89f8c', MAT.barro], tierra: ['#84705a', MAT.tierra], patio: ['#a29e95', MAT.hormigon] } as const;
 /** Suelos que la hierba invade por el linde. */
@@ -63,7 +71,7 @@ export function mallaParcelas(d: Datos, suelo: Suelo) {
     const verde = s.t === 'huerto', semi = 0.33, PASO = 0.25;
     for (let v = -R; v <= R; v += 1) {
       const e = (a: number, o: number): P2 => [cx + ux * a + vx * (v + o), cz + uz * a + vz * (v + o)], cabe = (a: number) => [-0.4, 0.4].every((o) => dentro(...e(a, o), s.p));
-      const f = Math.round(v * 9), alto = (verde ? 0.13 : 0.12) * (0.8 + 0.4 * azar(n + f));
+      const f = Math.round(v * 9), alto = (verde ? 0.2 : 0.12) * (0.8 + 0.4 * azar(n + f));
       for (let u = -R; u < R; u += PASO) {
         if (!cabe(u)) continue;
         let fin = u; while (fin < R && cabe(fin + PASO)) fin += PASO;

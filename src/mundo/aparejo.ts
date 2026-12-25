@@ -266,10 +266,14 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
   if (m == 20) {
     // Agua de arroyo y de pilón: fondo oscuro con manchas suaves y un rizado menudo que avanza despacio, sin girar.
     float f1 = nubes(w.xz * 0.9), f2 = ruido(w.xz * 3.1 + vec2(uT * 0.05, 0.));
-    s.c = c * (0.78 + 0.34 * f1 + 0.08 * f2);
+    // El tono claro de los vértices marca el agua que rompe en las piedras: vetas finas que se deshacen, nunca un parche liso.
+    float es = smoothstep(0.055, 0.24, c.r) * step(c.b, 0.6);
+    float ve = smoothstep(0.5, 0.78, ruido(w.xz * 9. + vec2(uT * 0.45, -uT * 0.2)) * 0.55 + ruido(w.xz * 23. - vec2(uT * 0.3, uT * 0.5)) * 0.45);
+    vec3 hondo = c.b > 0.6 ? c : min(c, vec3(0.03, 0.036, 0.029));
+    s.c = hondo * (0.78 + 0.34 * f1 + 0.08 * f2) + vec3(0.3, 0.34, 0.32) * es * ve * 0.7;
     vec2 a1 = w.xz * 5.5 + vec2(uT * 0.32, uT * 0.12), a2 = w.xz * 9. + vec2(uT * 0.18, -uT * 0.3);
     vec2 riz = vec2(ruido(a1) + 0.5 * ruido(a2) - 0.75, ruido(a1 + 31.) + 0.5 * ruido(a2 + 17.) - 0.75);
-    s.uv = w.xz; s.rel = vec3(0.5 + 0.05 * riz * smoothstep(45., 6., dis), 0.05); s.fuerza = 1.; s.rug = 0.1; return s;
+    s.uv = w.xz; s.rel = vec3(0.5 + (0.05 + 0.11 * es) * riz * smoothstep(45., 6., dis), 0.05); s.fuerza = 1.; s.rug = 0.1; return s;
   }
   if (m == 21) {
     vec2 q = fract(plano / vec2(0.166)); float li = step(0.05, min(q.x, q.y));
