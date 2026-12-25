@@ -451,7 +451,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         const fuera: V3 = [uz, 0, -ux];
         const qe = anillo === ext && esquinas && !(lado?.f && f.q === 0) ? (esq(anillo, a) ? 10 : 0) + (esq(anillo, (a + 1) % anillo.length) ? 20 : 0) : 0;
         // Esquinas de otro color («qc» con «q»): van como piezas, porque el dibujo del muro solo conoce el color arena.
-        const qq = f.qc && f.q === 1 && !aMedida ? 0 : qe;
+        const qq = f.qc && (f.q === 1 || f.q === 2) && !aMedida ? 0 : qe;
         if (qe && !qq && !medianera) {
           m.marco = null;
           for (const fin of [false, true]) if (qe >= 30 || (qe === 20) === fin) {
