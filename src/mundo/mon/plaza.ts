@@ -14,6 +14,8 @@ const G = 0.19, ROJO = -0.42, MEDIA = -0.78, NEGRO = '#1d1e20';
 const ST = (x: number, z: number): P2 => [(x + 32.8) * 0.935 - (z - 7.1) * 0.355, -(x + 32.8) * 0.355 - (z - 7.1) * 0.935];
 /** Contorno de la terraza roja, de la esquina de la iglesia a las casas del este y a la calle Real. */
 const ROJA: P2[] = [[15.2, 2.45], [14.95, -0.95], [25.3, -0.75], [34.2, 0.2], [34.4, 5.2], [34.2, 10.7], [32.7, 12.15], [22.5, 12.05], [20.9, 11.7], [15.6, 11.5], [15.6, 9.7], [14.6, 9.7]];
+/** Cuña entre las losas azules y el borde de la terraza roja. */
+const CUÑA: P2[] = [[25.45, -0.7], [34.2, -0.7], [34.2, 0.2], [25.45, -0.733]];
 const S1 = [16.85, 17.95], S2 = [24.55, 25.45];
 const tope = (t: number) => ROJO - 0.02 * Math.max(0, t) - 0.07 * Math.max(0, -1.5 - t), medio = (t: number) => MEDIA - 0.135 * Math.max(0, -4 - t);
 /** Escalón que toca en un tramo de tres peldaños. */
@@ -32,7 +34,7 @@ const enRoja = (s: number, t: number) => dentro(s, t, ROJA.flat());
 export function sueloPlaza(d: Datos) {
   const z = d.zonas.find((q) => q.nombre === 'Plaza San Vitores'); if (!z) return;
   const y = (x: number, zz: number) => { const [s, t] = ST(x, zz), tr = alturaTerreno(d, x, zz); return nivel(s, t, tr, enRoja(s, t)) - G; };
-  registrarSuelo(d, { x0: -24, x1: 1.5, z0: -17, z1: 14, dentro: (x, zz) => { const [s, t] = ST(x, zz), r = enRoja(s, t); return (r || (s > S1[0] && t < -0.7 && t > -14 && dentro(x, zz, z.p))) && y(x, zz) > alturaTerreno(d, x, zz) + 0.004; }, y });
+  registrarSuelo(d, { x0: -24, x1: 1.5, z0: -17, z1: 14, dentro: (x, zz) => { const [s, t] = ST(x, zz), r = enRoja(s, t) || dentro(s, t, CUÑA.flat()); return (r || (s > S1[0] && t < -0.7 && t > -14 && dentro(x, zz, z.p))) && y(x, zz) > alturaTerreno(d, x, zz) + 0.004; }, y });
 }
 
 const corta = (q: P2[], eje: 0 | 1, v: number, mayor: boolean): P2[] => { const o: P2[] = [], f = (p: P2) => (mayor ? p[eje] - v : v - p[eje]); q.forEach((p, k) => { const n = q[(k + 1) % q.length], a = f(p), b = f(n); if (a >= 0) o.push(p); if (a * b < 0) { const u = a / (a - b); o.push([p[0] + (n[0] - p[0]) * u, p[1] + (n[1] - p[1]) * u]); } }); return o; };
@@ -64,8 +66,9 @@ export function plaza(d: Datos, m: Malla, segs: Segmento[]) {
   for (const [s0, s1, t0, t1] of [[1, 14.9, -2.15, -1.9], [1.1, 1.35, -6.3, -0.4], [4.5, 4.75, -6.3, -1], [11.2, 11.45, -6.3, -1], [14.65, 14.9, -6.3, -1.2]]) piso(W, [s0, s1, t0, t1], base, MAT.enfoscado, RAYA, 1.5, 0.005);
   piso(W, [S1[1], S2[0], -9.2, -0.75], desc, MAT.losa, ARIDO); piso(W, [S1[0], S1[1], -9.2, -6.35], base, MAT.losa, ARIDO); piso(W, [S2[0], S2[1], -9.2, -6.2], alta, MAT.losa, AZUL); piso(W, [S2[1], INF, -9.2, -0.7], alta, MAT.losa, AZUL);
   // Terraza roja, con las juntas donde se ven en la foto y una cinta de adoquín en su borde.
-  piso(ROJA, [-INF, INF, -INF, INF], alta, MAT.hormigon, '#8c6962', 2); for (const s of [19.3, 24.1, 28.8]) piso(ROJA, [s - 0.012, s + 0.012, -INF, INF], alta, MAT.liso, '#4b3b36', 2, 0.004); for (const t of [2.4, 6.6]) piso(ROJA, [-INF, INF, t - 0.012, t + 0.012], alta, MAT.liso, '#4b3b36', 2, 0.004);
-  piso(ROJA, [25.4, 34, -0.9, 0.25], alta, MAT.adoquin, '#8d8c86', 1, 0.006);
+  for (const q of [[-INF, INF, 0.25, INF], [-INF, 25.4, -INF, 0.25], [34, INF, -INF, 0.25]]) piso(ROJA, q, alta, MAT.hormigon, '#8c6962', 2); for (const s of [19.3, 24.1, 28.8]) piso(ROJA, [s - 0.012, s + 0.012, s > 25.4 ? 0.25 : -INF, INF], alta, MAT.liso, '#4b3b36', 2, 0.004); for (const t of [2.4, 6.6]) piso(ROJA, [-INF, INF, t - 0.012, t + 0.012], alta, MAT.liso, '#4b3b36', 2, 0.004);
+  // La cinta ocupa su sitio, sin rojo debajo, y llega hasta las losas azules.
+  piso(ROJA, [25.4, 34, -INF, 0.25], alta, MAT.adoquin, '#8d8c86', 2); piso(CUÑA, [-INF, INF, -INF, INF], alta, MAT.adoquin, '#8d8c86', 2);
   m.giro = giro;
   // Canto de la terraza hacia la calle Real.
   m.con(MAT.hormigon, () => { for (let k = 5; k < 9; k++) { const a = ROJA[k], b = ROJA[k + 1], n = 8; for (let i = 0; i < n; i++) { const p = (f: number): P2 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], u = p(i / n), v = p((i + 1) / n), A = F(...u), B = F(...v), Q = new Plano(A, B, 0), yu = alta(...u), yv = alta(...v); m.quad([A[0], yu, A[1]], [B[0], yv, B[1]], [B[0], yv - 0.6, B[1]], [A[0], yu - 0.6, A[1]], '#83655e', [-Q.n[0], 0, -Q.n[2]]); } } });

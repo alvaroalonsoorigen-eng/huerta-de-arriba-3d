@@ -139,5 +139,62 @@ function trasera68(m: Malla, d: Malla, P: Pared, o: Obra) {
 /** Número 68, frente: bajante blanca en la esquina derecha (Catastro). */
 function frente68(_m: Malla, d: Malla, P: Pared, o: Obra) { if (es(P, [-3, 76.4], [-5.8, 73])) bajante(d, P, 0.12, o.g(0.2) + 0.1, o.ale - 0.15, '#dcdcd8'); }
 
+/** San Pedro 22: subida pegada a la fachada hasta la puerta alta, con muro de piedra y barandilla de forja (Catastro, 2015). Fondo y huellas, estimados. */
+function subida22(m: Malla, d: Malla, P: Pared, o: Obra) {
+  if (!es(P, [4.4, -45], [9.9, -56.2])) return;
+  const S = (u: number) => P.L - u, u0 = 0.15, u1 = 8.3, u3 = 10.4, F = 1.15, y0 = o.g(S(u0)) + 0.1, y1 = o.g(S(9)) + 2.38, N = 12, PIEDRA = '#8d7a62', LOSA = '#8f887c';
+  const q0 = P.en(0, 0, 0), aparejo = m.marco, muro = { ox: q0[0], oz: q0[2], ux: P.ux, uz: P.uz, tipo: 2, L: P.L };
+  // Rampa recta de mampostería (Street View, 2025): cara vista a trozos para que siga el suelo, y piso liso.
+  for (let k = 0; k < N; k++) {
+    const a = u0 + ((u1 - u0) * k) / N, b = u0 + ((u1 - u0) * (k + 1)) / N, ya = y0 + ((y1 - y0) * k) / N, yb = y0 + ((y1 - y0) * (k + 1)) / N;
+    m.marco = muro;
+    m.quad(P.en(S(b), o.g(S(b)) - 0.35, F), P.en(S(a), o.g(S(a)) - 0.35, F), P.en(S(a), ya, F), P.en(S(b), yb, F), PIEDRA, [P.nx, 0, P.nz]); m.marco = null;
+    m.con(MAT.hormigon, () => m.quad(P.en(S(b), yb, 0), P.en(S(a), ya, 0), P.en(S(a), ya, F + 0.02), P.en(S(b), yb, F + 0.02), LOSA, [0, 1, 0]));
+  }
+  m.marco = muro; m.quad(P.en(S(u3), o.g(S(u3)) - 0.4, F), P.en(S(u1), o.g(S(u1)) - 0.4, F), P.en(S(u1), y1 - 0.14, F), P.en(S(u3), y1 - 0.14, F), PIEDRA, [P.nx, 0, P.nz]); m.marco = null;
+  m.con(MAT.piedra, () => m.quad(P.en(S(u3), o.g(S(u3)) - 0.4, 0), P.en(S(u3), o.g(S(u3)) - 0.4, F), P.en(S(u3), y1 - 0.14, F), P.en(S(u3), y1 - 0.14, 0), PIEDRA, [-P.ux, 0, -P.uz]));
+  m.con(MAT.hormigon, () => P.caja(m, S(u3), S(u1), y1 - 0.14, y1, 0, F + 0.04, LOSA));
+  const v = F - 0.05, H = 0.92, y = (u: number) => (u >= u1 ? y1 : y0 + ((y1 - y0) * (u - u0)) / (u1 - u0));
+  d.con(MAT.metal, () => {
+    for (const h of [0.1, H]) { barra(d, P, [S(u0), v, y(u0) + h], [S(u1), v, y1 + h], h > 0.5 ? 0.02 : 0.012, FORJA); barra(d, P, [S(u1), v, y1 + h], [S(u3 - 0.04), v, y1 + h], h > 0.5 ? 0.02 : 0.012, FORJA); barra(d, P, [S(u3 - 0.04), v, y1 + h], [S(u3 - 0.04), 0, y1 + h], h > 0.5 ? 0.02 : 0.012, FORJA); }
+    for (let u = u0; u < u3; u += 0.14) barra(d, P, [S(u), v, y(u) + 0.02], [S(u), v, y(u) + H], 0.008, FORJA);
+    for (let f = 0.12; f < v; f += 0.14) barra(d, P, [S(u3 - 0.04), f, y1], [S(u3 - 0.04), f, y1 + H], 0.008, FORJA);
+    for (const u of [u0, 3.1, 5.6, u1, u3 - 0.04]) barra(d, P, [S(u), v, y(u) - 0.05], [S(u), v, y(u) + H + 0.05], 0.02, FORJA);
+  });
+  m.marco = aparejo;
+  const p = (u: number, f: number): [number, number] => { const e = P.en(S(u), 0, f); return [e[0], e[2]]; }, c = [p(u0, 0), p(u0, F), p(u3, F), p(u3, 0)];
+  for (let k = 0; k + 1 < c.length; k++) o.segs.push([...c[k], ...c[k + 1]]);
+}
+
+/** Diseminado 13: faja rosada entre las dos plantas (Catastro, 2015). */
+function faja13(_m: Malla, d: Malla, P: Pared, o: Obra) {
+  if (!es(P, [-93.1, -197.2], [-91.8, -189.3])) return;
+  const y = Math.max(o.g(0.3), o.g(P.L - 0.3)) + 2.95; d.con(MAT.enfoscado, () => P.caja(d, 0.01, P.L - 0.01, y, y + 0.17, 0, 0.02, '#c08f8a'));
+}
+
+/** San Juan 31: tres buhardillas de madera sobre el alero (Catastro, 2019; repartidas según la foto aérea). Medidas estimadas. */
+function buhardillas31(m: Malla, d: Malla, P: Pared, o: Obra) {
+  if (!es(P, [-7.6, -147.2], [-2.2, -157.9])) return;
+  const PINO = '#7a4a2c', yb = o.ale + 0.1, W = 0.62, H = 1.3, F = -0.75, A = -4.2;
+  for (const u of [3, 6.6, 10.2]) {
+    const s = P.L - u;
+    m.con(MAT.madera, () => { P.caja(m, s - W, s + W, yb, yb + H, A, F, PINO); m.tri(P.en(s - W, yb + H, F), P.en(s + W, yb + H, F), P.en(s, yb + H + 0.42, F), PINO, [P.nx, 0, P.nz]); });
+    m.con(MAT.teja, () => { for (const g of [-1, 1]) m.quad(P.en(s, yb + H + 0.52, F + 0.35), P.en(s + g * (W + 0.28), yb + H - 0.12, F + 0.35), P.en(s + g * (W + 0.28), yb + H - 0.12, A), P.en(s, yb + H + 0.52, A), '#a05a40', [P.ux * g * 0.5, 1, P.uz * g * 0.5]); });
+    d.con(MAT.madera, () => { for (const g of [-1, 1]) { barra(d, P, [s, F + 0.33, yb + H + 0.47], [s + g * (W + 0.28), F + 0.33, yb + H - 0.17], 0.045, '#5a3420'); P.caja(d, s + g * 0.4 - 0.05, s + g * 0.4 + 0.05, yb + 0.35, yb + H - 0.08, F, F + 0.05, '#5a3420'); } P.caja(d, s - 0.03, s + 0.03, yb + 0.35, yb + H - 0.08, F, F + 0.05, '#5a3420'); });
+    d.con(MAT.vidrio, () => P.plano(d, s - 0.4, s + 0.4, yb + 0.4, yb + H - 0.12, F + 0.02, '#2a3035'));
+  }
+}
+
+/** Mayor 7: galería acristalada que dobla la esquina en la planta alta (Catastro, 2015). Largo de la cara oeste, estimado. */
+function galeria7(_m: Malla, d: Malla, P: Pared, o: Obra) {
+  const sur = es(P, [14.6, 42.5], [19.3, 38.1]), oeste = es(P, [7.4, 34.3], [14.6, 42.5]); if (!sur && !oeste) return;
+  const f = P.en(P.L, 0, 0), alFinal = Math.hypot(f[0] - 14.6, f[2] - 42.5) < 0.3, W = sur ? 3.3 : 7.2, a = alFinal ? P.L - W : 0, b = alFinal ? P.L : W, y1 = o.ale - 0.22, y0 = y1 - 2.05, B = '#e4e6e6', n = Math.round(W / 0.82);
+  d.con(MAT.vidrio, () => P.plano(d, a, b, y0, y1, 0.03, '#5d6a72'));
+  d.con(MAT.plastico, () => {
+    for (const [h, g] of [[y0, 0.05], [y0 + 0.62, 0.03], [y1 - 0.5, 0.03], [y1 - 0.05, 0.05]]) P.caja(d, a, b, h - g, h + g, 0, 0.075, B);
+    for (let k = 0; k <= n; k++) { const s = a + ((b - a) * k) / n, g = k % 2 ? 0.028 : 0.045; P.caja(d, Math.max(a, s - g), Math.min(b, s + g), y0, y1, 0, 0.08, B); }
+  });
+}
+
 /** Piezas sueltas sobre casas que sigue dibujando el motor común. */
-export const SUELTAS: typeof PIEZAS = { '3427406VM9632N_part3': balcon45, '3427401VM9632N_part2': terraza41, '3328922VM9632N_part1': trasera68, '3328922VM9632N_part2': frente68 };
+export const SUELTAS: typeof PIEZAS = { '3427406VM9632N_part3': balcon45, '3427401VM9632N_part2': terraza41, '3328922VM9632N_part1': trasera68, '3328922VM9632N_part2': frente68, '3329304VM9632N_part1': subida22, '001900600VM96C_part2': faja13, '3331809VM9633S_part1': buhardillas31, '3329808VM9632N_part1': galeria7 };

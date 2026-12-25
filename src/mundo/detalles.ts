@@ -5,7 +5,7 @@ import { ShapeUtils, Vector2 } from 'three';
 import { alturaTerreno, azar, type Datos } from '../datos';
 import { MAT, matiz, type Malla, type V3 } from './malla';
 import { arbusto, hojas, poste } from './piezas';
-import { agua, cotaOriginal, CRUCE, PARADA, RELLANO } from './rio';
+import { agua, cotaOriginal, CRUCE, MARGEN, PARADA, RELLANO } from './rio';
 import R0 from './rio.json';
 import LETRAS from './letras.json';
 import { Pared } from './pared';
@@ -182,7 +182,25 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
   // ================= 1. Cruce de la carretera, calle Sebastianas y Puente Jarrín =================
   {
     const cam: P2 = [-40.5, 85.4], ASF = '#726f6a';
-    firme(CRUCE, FIRME, MAT.asfalto, ASF, 1.5);
+    // En el lado de la carretera y en el del cauce el remate va aparte: ahí el faldón corriente dejaba una ranura y cuñas sueltas.
+    const JUNTA: [P2, P2] = [[-31, 89.6], [-19, 96.8]], VERA: P2[] = [[-59.5, 98.25], [-57.5, 98], [-50, 97], [-44.5, 95.7]];
+    const cercaDe = (l: P2[], x: number, z: number) => l.some((a, k) => { const b = l[k + 1]; if (!b) return false; const ux = b[0] - a[0], uz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz))); return Math.hypot(a[0] + ux * t - x, a[1] + uz * t - z) < 0.75; });
+    firme(CRUCE, FIRME, MAT.asfalto, ASF, 1.5, false); faldonCerrado(m, CRUCE, suelo, FIRME, ASF, MAT.asfalto, false, (x, z) => cercaDe(JUNTA, x, z) || cercaDe(VERA, x, z));
+    // El asfalto del cruce muere en rampa sobre el de la carretera, sin escalón ni hierba en medio.
+    { const [a, b] = JUNTA, L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, n = Math.ceil(L / 0.8), v = (i: number, o: number, e: number): V3 => { const x = a[0] + ((b[0] - a[0]) * i) / n + nx * o, z = a[1] + ((b[1] - a[1]) * i) / n + nz * o; return [x, suelo(x, z) + e, z]; };
+      m.con(MAT.asfalto, () => { for (let i = 0; i < n; i++) m.quad(v(i, -0.02, FIRME), v(i + 1, -0.02, FIRME), v(i + 1, 0.5, 0.13), v(i, 0.5, 0.13), ASF, ARRIBA); }); }
+    /** Terraplén de tierra: arcén llano de `arcen` metros al borde del firme y talud que baja hasta enterrarse en el terreno, sin huecos debajo. `an` es el vuelo del talud en cada vértice. */
+    const terraplen = (l: P2[], an: number[], arcen: number, sobre: number, lado: 1 | -1) => {
+      const f: V3[][] = [], n = l.map((_, k): P2 => { const a = l[Math.max(0, k - 1)], b = l[k], c = l[Math.min(l.length - 1, k + 1)], u = (p: P2, q: P2): P2 => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]); return L ? [(-(q[1] - p[1]) / L) * lado, ((q[0] - p[0]) / L) * lado] : [0, 0]; }, s = u(a, b), t = u(b, c), x = s[0] + t[0], z = s[1] + t[1], L = Math.hypot(x, z) || 1; return [x / L, z / L]; });
+      for (let k = 0; k + 1 < l.length; k++) { const c = Math.ceil(Math.hypot(l[k + 1][0] - l[k][0], l[k + 1][1] - l[k][1]) / 0.7); for (let i = k ? 1 : 0; i <= c; i++) {
+        const t = i / c, x = l[k][0] + (l[k + 1][0] - l[k][0]) * t, z = l[k][1] + (l[k + 1][1] - l[k][1]) * t, nx = n[k][0] * (1 - t) + n[k + 1][0] * t, nz = n[k][1] * (1 - t) + n[k + 1][1] * t, w = an[k] * (1 - t) + an[k + 1] * t, y = cotaOriginal(x, z) + sobre, g = azar(k * 31 + i * 7), en = (o: number, h: number): V3 => [x + nx * o, h, z + nz * o];
+        const pie = alturaTerreno(d, x + nx * (arcen + w), z + nz * (arcen + w)) - 0.15, h1 = Math.min(y - 0.04, y), fin = Math.min(h1 - 0.05, pie);
+        f.push([en(-0.03, y), en(arcen, h1), en(arcen + w * (0.4 + 0.08 * g), h1 + (fin - h1) * (0.42 + 0.1 * g)), en(arcen + w, fin)]);
+      } }
+      m.con(MAT.tierra, () => { for (let k = 0; k + 1 < f.length; k++) for (let q = 0; q < 3; q++) m.quad(f[k][q], f[k + 1][q], f[k + 1][q + 1], f[k][q + 1], '#80766a', ARRIBA); });
+    };
+    // Margen de la carretera junto al cartel del Tejero: tierra a la altura del firme y talud hasta el cauce.
+    firme(MARGEN, 0.03, MAT.tierra, '#80766a', 1, false); terraplen(MARGEN.slice(2).reverse(), [0.5, 0.8, 1.4, 0.5], 0.05, 0.03, 1);
     cebra([-50.6, 71.7], [-47.1, 69], 4); raya([-51.3, 68.6], [-49.5, 67.4], 0.35); raya([-45.7, 72], [-44.2, 70.9], 0.35); cebra([-53.6, 92.2], [-52, 97.2], 4.2); raya([-51.2, 90.9], [-49.8, 96], 0.35); raya([-56, 96], [-55.4, 97.6], 0.3);
     trazos([[-45.6, 77], [-44.8, 80.4], [-44.5, 83.4], [-44.9, 85.6]], 0.1, 1.2, 1.5);
     tapa(-35.2, 79.8); tapa(-40.9, 77.4, 0.3);
@@ -208,9 +226,13 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     // Canto de la losa de la marquesina, hasta enterrarse en el talud. Es su único borde: la losa y la hierba van sin faldón propio, que salía en cuñas por las esquinas.
     PARADA.forEach((a, k) => { const b = PARADA[(k + 1) % PARADA.length], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.4), v = (i: number, h: number): V3 => { const x = a[0] + ((b[0] - a[0]) * i) / n, z = a[1] + ((b[1] - a[1]) * i) / n; return [x, cotaOriginal(x, z) + h, z]; }; m.con(MAT.enfoscado, () => { for (let i = 0; i < n; i++) for (const q of [1, -1]) m.quad(v(i, 0.1), v(i + 1, 0.1), v(i + 1, -2.2), v(i, -2.2), '#98917f', [q * (b[1] - a[1]), 0, -q * (b[0] - a[0])]); }); });
     // Faldón alrededor del cruce: tapa el escalón donde el terreno baja hacia el cauce.
-    CRUCE.forEach((a, k) => { const b = CRUCE[(k + 1) % CRUCE.length], y0 = cotaOriginal(...a), y1 = cotaOriginal(...b); m.con(MAT.tierra, () => { for (const q of [1, -1]) m.quad([a[0], y0 + FIRME, a[1]], [b[0], y1 + FIRME, b[1]], [b[0], y1 - 2.2, b[1]], [a[0], y0 - 2.2, a[1]], '#6f6a4c', [q * (b[1] - a[1]), 0, -q * (b[0] - a[0])]); }); });
+    // Va a tramos cortos: con una sola pieza por lado, el canto recto asomaba entre los firmes, que siguen la curva del terreno.
+    CRUCE.forEach((a, k) => { const b = CRUCE[(k + 1) % CRUCE.length], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5), v = (i: number, h: number): V3 => { const x = a[0] + ((b[0] - a[0]) * i) / n, z = a[1] + ((b[1] - a[1]) * i) / n; return [x, cotaOriginal(x, z) + h, z]; };
+      m.con(MAT.tierra, () => { for (let i = 0; i < n; i++) for (const q of [1, -1]) m.quad(v(i, FIRME - 0.015), v(i + 1, FIRME - 0.015), v(i + 1, -2.2), v(i, -2.2), '#6f6a4c', [q * (b[1] - a[1]), 0, -q * (b[0] - a[0])]); }); });
     firme([[-36.9, 91], [-36, 89.3], [-31, 89.3], [-29.6, 91.6], [-32.4, 95.6], [-35.4, 94.2]], 0.1, MAT.hormigon, '#a39d8f', 1.2, false); firme([[-38.6, 91.6], [-36.9, 91], [-35.4, 94.2], [-38.2, 94.6]], 0.09, MAT.hierba, '#6d7a45', 1.2, false);
-    firme(RELLANO, 0.09, MAT.hierba, '#6d7a45', 1.2); firme([[-60, 79.7], [-58.8, 78.6], [-51, 82.3], [-49.7, 81.7], [-50.3, 83.1], [-51.2, 83.6], [-55.4, 81.7]], 0.12, MAT.hormigon, '#a29a8a', 1.2);
+    // La explanada se apoya en su talud por el lado del prado: antes quedaba como una lámina en el aire.
+    firme(RELLANO, 0.09, MAT.hierba, '#6d7a45', 1.2, false); terraplen([[-60.45, 80.95], [-60.1, 79.7], [-61, 76], [-56, 71], [-47.4, 74]], [0.4, 0.8, 2, 1.6, 0.4], 0.05, 0.085, -1);
+    firme([[-60, 79.7], [-58.8, 78.6], [-51, 82.3], [-49.7, 81.7], [-50.3, 83.1], [-51.2, 83.6], [-55.4, 81.7]], 0.12, MAT.hormigon, '#a29a8a', 1.2);
     ribera();
     for (const [x, z, cam] of [[-45.7, 84.1, [-36, 85]], [-46.4, 96.5, [-62, 95]]] as [number, number, P2][]) { const P = hacia(x, z, cam), y = suelo(x, z) + 1.25, W = 0.56, H = 0.4; const [px, , pz] = P.en(0, 0, -0.09); palo(px, pz, 1.6, 0.085);
       m.con(MAT.metal, () => P.caja(m, -W, W, y, y + H, 0, 0.025, '#a5a9ab')); m.con(MAT.plastico, () => { P.plano(m, -W, W, y, y + H, 0.03, '#f1eee6'); P.plano(m, -W + 0.022, W - 0.022, y + 0.022, y + H - 0.022, 0.034, '#6e2f24'); P.plano(m, -0.47, -0.21, y + 0.07, y + 0.33, 0.038, '#f1eee6');

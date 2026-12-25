@@ -18,6 +18,8 @@ export const CRUCE: [number, number][] = [[-49.8, 68.6], [-46.9, 76], [-45.4, 81
 export const RELLANO: [number, number][] = [[-47.4, 74], [-45.2, 81], [-45, 84.9], [-46.6, 84.5], [-51.2, 83.6], [-55.4, 81.7], [-60, 79.7], [-61, 76], [-56, 71]];
 /** Losa de la marquesina y pie de las señales, a la cota de la carretera. */
 export const PARADA: [number, number][] = [[-38.6, 91.6], [-36, 89.3], [-31, 89.3], [-29.6, 91.6], [-32.4, 95.6], [-35.4, 94.2], [-38.2, 94.6]];
+/** Margen sur de la carretera junto al puente: la calzada y su arcén van a su cota, no a la del cauce excavado. */
+export const MARGEN: [number, number][] = [[-55, 96], [-44.5, 95.2], [-44.2, 96], [-47.6, 97.95], [-51.3, 99.3], [-55, 100]];
 /** A menos de `m` metros del contorno: así el canto de una losa no cae a trozos al cauce. */
 const junto = (r: [number, number][], x: number, z: number, m: number) => r.some((a, k) => { const b = r[(k + 1) % r.length], ux = b[0] - a[0], uz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz))); return Math.hypot(a[0] + ux * t - x, a[1] + uz * t - z) < m; });
 /** Se registra antes que nada, para que carretera, aceras y jugador pasen por encima del cauce. */
@@ -25,6 +27,7 @@ export function suelosPropios(d: Datos) {
   sueloTerraza(d); sueloPlaza(d); sueloAyuntamiento(d);
   const p = CRUCE.flat(), xs = CRUCE.map((q) => q[0]), zs = CRUCE.map((q) => q[1]);
   registrarSuelo(d, { x0: Math.min(...xs) - 1, x1: Math.max(...xs) + 1, z0: Math.min(...zs) - 1, z1: Math.max(...zs) + 1, dentro: (x, z) => dentro(x, z, p) || junto(CRUCE, x, z, 0.75), y: cotaOriginal }, true);
+  registrarSuelo(d, { x0: -55, x1: -44, z0: 95, z1: 100, dentro: (x, z) => dentro(x, z, MARGEN.flat()) || junto(MARGEN, x, z, 0.1), y: cotaOriginal });
   registrarSuelo(d, { x0: -39, x1: -29, z0: 89, z1: 96, dentro: (x, z) => dentro(x, z, PARADA.flat()) || junto(PARADA, x, z, 0.1), y: cotaOriginal });
   registrarSuelo(d, { x0: -62, x1: -44, z0: 70, z1: 86, dentro: (x, z) => dentro(x, z, RELLANO.flat()), y: cotaOriginal });
 }

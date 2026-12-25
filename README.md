@@ -21,6 +21,12 @@ Hecho a partir de [pueblo-3d, de noentiendox](https://github.com/noentiendox/pue
 - Datos: Dirección General del Catastro; Instituto Geográfico Nacional, CC BY 4.0; OpenStreetMap, ODbL.
 - Texturas y cielo: Poly Haven, CC0.
 - Escudo de Huerta de Arriba: Asqueladd, Wikimedia Commons, CC BY-SA 3.0.
-- Fotos consultadas para modelar los monumentos y la plaza (no se incluyen en el proyecto), de Thomas Holbach, julio de 2025, Wikimedia Commons, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0):
-  - «Iglesia de San Martín Obispo, Huerta de Arriba»: https://commons.wikimedia.org/wiki/File:Iglesia_de_San_Mart%C3%ADn_Obispo,_Huerta_de_Arriba.jpg
-  - «Ermita de Santa María, Huerta de Arriba»: https://commons.wikimedia.org/wiki/File:Ermita_de_Santa_Mar%C3%ADa,_Huerta_de_Arriba.jpg
+- Fotos consultadas para modelar los monumentos y la plaza (no se incluyen en el proyecto), todas en Wikimedia Commons:
+  - De Thomas Holbach, julio de 2025, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0):
+    - «Iglesia de San Martín Obispo, Huerta de Arriba»: https://commons.wikimedia.org/wiki/File:Iglesia_de_San_Mart%C3%ADn_Obispo,_Huerta_de_Arriba.jpg
+    - «Ermita de Santa María, Huerta de Arriba»: https://commons.wikimedia.org/wiki/File:Ermita_de_Santa_Mar%C3%ADa,_Huerta_de_Arriba.jpg
+    - «Huerta de Arriba»: https://commons.wikimedia.org/wiki/File:Huerta_de_Arriba.jpg
+    - «Amanecer, Huerta de Arriba»: https://commons.wikimedia.org/wiki/File:Amanecer,_Huerta_de_Arriba.jpg
+    - «BU-V-8211»: https://commons.wikimedia.org/wiki/File:BU-V-8211.jpg
+  - De wikiburgos.es (en Commons el autor figura como «Maintenance script»), abril de 2010, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0):
+    - «Huerta de arriba01»: https://commons.wikimedia.org/wiki/File:Huerta_de_arriba01.jpg

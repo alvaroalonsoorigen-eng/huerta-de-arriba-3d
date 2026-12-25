@@ -108,6 +108,13 @@ export function puertaR(mm: Malla, m: Malla, P: Pared, h: Hueco, tipo: number, c
           P.caja(m, s0, s1, v0, v1, d + 0.03, d + 0.036, osc); P.caja(m, s0 + 0.035, s1 - 0.035, v0 + 0.035, v1 - 0.035, d + 0.036, d + 0.05, c);
         }
       }
+    } else if (tipo === 4) { // Dos hojas de madera con cristal y visillo, y tableros abajo.
+      const c0 = (a + b) / 2, v = y0 + H * 0.3;
+      for (const [q, r] of [[a + 0.06, c0], [c0, b - 0.06]]) {
+        P.caja(m, q + 0.006, r - 0.006, y0 + 0.02, v, d + 0.004, d + 0.03, c); P.caja(m, q + 0.09, r - 0.09, y0 + 0.12, v - 0.08, d + 0.03, d + 0.045, osc);
+        for (const [s0, s1, h0, h1] of [[q + 0.006, q + 0.08, v, y1 - 0.06], [r - 0.08, r - 0.006, v, y1 - 0.06], [q + 0.08, r - 0.08, y1 - 0.14, y1 - 0.06], [q + 0.08, r - 0.08, v, v + 0.06]]) P.caja(m, s0, s1, h0, h1, d + 0.004, d + 0.04, c);
+      }
+      m.con(MAT.vidrio, () => P.plano(m, a + 0.06, b - 0.06, v, y1 - 0.06, d + 0.006, '#8d97a3'));
     } else if (tipo === 1) {
       const n = Math.max(4, Math.round(w / 0.14)), k = (w - 0.12) / n;
       for (let i = 0; i < n; i++) P.caja(m, a + 0.06 + i * k + 0.004, a + 0.06 + (i + 1) * k - 0.004, y0 + 0.02 + azar(sem + i) * 0.03, y1 - 0.06, d + 0.004, d + 0.028 + azar(sem * 3 + i) * 0.006, matiz('#' + (typeof c === 'string' ? new Color(c) : c).getHexString(), azar(sem * 7 + i), 0.12));
@@ -242,7 +249,7 @@ export function antena(m: Malla, x: number, y: number, z: number, t: number) {
 // Siete segmentos por cifra: arriba, medio, abajo, izq. alta, der. alta, izq. baja, der. baja (vistos desde la calle).
 const CIFRAS = ['1011111', '0000101', '1110110', '1110101', '0101101', '1111001', '1111011', '1000101', '1111111', '1111101'];
 /** Placa esmaltada con el número de portal, junto a la puerta. */
-export function placa(m: Malla, P: Pared, cortes: Hueco[], n: number, g: number, yCable?: number) {
+export function placa(m: Malla, P: Pared, cortes: Hueco[], n: number, g: number, yCable?: number, sale = 0) {
   const pu = cortes.filter((h) => h.y0 < g + 0.5).sort((x, y) => (y.y1 - y.y0) - (x.y1 - x.y0))[0];
   if (!pu) return;
   // El tope de 2,72 m no puede meter la placa debajo del recercado de la puerta.
@@ -251,10 +258,10 @@ export function placa(m: Malla, P: Pared, cortes: Hueco[], n: number, g: number,
   const y = yCable !== undefined && Math.abs(y0 - yCable) < 0.19 ? yCable + 0.19 : y0;
   if (cortes.some((h) => h.a < s + w && h.b > s - w && h.y0 < y + 0.09 && h.y1 > y - 0.09)) return;
   m.con(MAT.plastico, () => {
-    P.caja(m, s - w / 2, s + w / 2, y - 0.075, y + 0.075, 0, 0.012, '#23324f');
+    P.caja(m, s - w / 2, s + w / 2, y - 0.075, y + 0.075, 0, sale + 0.012, '#23324f');
     [...t].forEach((c, i) => {
       const x = s + ((t.length - 1) / 2 - i) * 0.065, q = CIFRAS[+c], a = 0.02, h = 0.045, r = 0.005, bl = '#f2f0ea';
-      const f = (s0: number, s1: number, y0: number, y1: number) => P.plano(m, s0, s1, y0, y1, 0.016, bl);
+      const f = (s0: number, s1: number, y0: number, y1: number) => P.plano(m, s0, s1, y0, y1, sale + 0.016, bl);
       [y + h, y, y - h].forEach((yy, k) => { if (q[k] === '1') f(x - a - r, x + a + r, yy - r, yy + r); });
       if (q[3] === '1') f(x + a - r, x + a + r, y, y + h); if (q[4] === '1') f(x - a - r, x - a + r, y, y + h);
       if (q[5] === '1') f(x + a - r, x + a + r, y - h, y); if (q[6] === '1') f(x - a - r, x - a + r, y - h, y);

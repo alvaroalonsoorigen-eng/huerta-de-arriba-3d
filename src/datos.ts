@@ -23,9 +23,10 @@ export type Fachada = {
   pl?: number; un?: number; ya?: number;
   /** c2, m2: color y aparejo de la planta alta. pt: tipo de puerta (0 a 3). pv: 1 si la carpintería es metálica. */
   /** up: metros que suben los umbrales; ar: recercados en arco; km: color del cerco de la puerta. */ up?: number; ar?: number; km?: string;
-  c2?: string; m2?: string; pt?: number; pv?: number; zh?: number; /** 1: el zócalo solo va en las paredes leídas en foto. */ zf?: number; kp?: string;
+  c2?: string; m2?: string; pt?: number; pv?: number; zh?: number; /** 1: el zócalo solo va en las paredes leídas en foto. */ zf?: number; /** zn: cota absoluta del borde alto del zócalo, cuando va a nivel. */ zn?: number; kp?: string;
   /** at: altura del alero sobre la rasante; vu: vuelo; pd: pendiente del tejado. */
   cb?: number; no?: number; gi?: number; at?: number; vu?: number; pd?: number;
+ /** tj: color exacto de la teja. cf: cuánto más caen los testeros de un tejado a cuatro aguas. lu: lucernarios [x, z, ancho, largo]. cm: chimeneas vistas en foto [x, z, tipo]. pa2: paño de otra teja (color y contorno). */ tj?: string; cf?: number; lu?: number[][]; cm?: number[][]; /** ap: 1 si la puerta va en arco rebajado con dovelas y jambas de sillar trabadas. */ ap?: number; pa2?: { c: string; p: number[] };
  ac?: number; fj?: string; sol?: number[][]; kc?: string; /** f: ficha propia de ese lado (color, zócalo, carpintería, número) cuando la casa tiene otra fachada distinta. */ otras?: { frente: number[]; h: string; c?: string; m?: string; f?: Partial<Fachada> }[];
 };
 export type Calle = { id: number; tipo: string; nombre?: string; ancho: number; firme?: string; p: number[] };
