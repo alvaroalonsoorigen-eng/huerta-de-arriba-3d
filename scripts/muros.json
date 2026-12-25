@@ -54,10 +54,11 @@
   "color": "#8d8475",
   "remate": "nada",
   "murete": 1.4,
+  "floja": true,
   "porton": "no",
   "n": "Murete de mampostería con malla verde, patio de 3428914 (Mayor 65): trazado de la foto aérea y Street View",
   "reja_h": 1.0,
-  "reja_color": "#2f7d63",
+  "reja_color": "#437f6f",
   "opaca": true
  },
  {
@@ -187,17 +188,15 @@
    95.5,
    50.6,
    98.2,
-   52.5,
-   101.7,
-   52.6,
-   102.5
+   51.95,
+   100.75
   ],
   "tipo": "piedra",
   "alto": 1.1,
   "color": "#7d756a",
   "remate": "nada",
   "porton": "no",
-  "n": "Muro bajo de piedra con musgo, lado oeste de calle Mayor: visto en Street View, trazado de la foto aérea"
+  "n": "Muro bajo de piedra con musgo, lado oeste de calle Mayor: visto en Street View, trazado de la foto aérea. Acaba en la jamba de la cancela verde del 20"
  },
  {
   "p": [
@@ -226,15 +225,14 @@
    -84.5,
    36,
    -80.6,
-   34.0,
-   -77.2
+   35.3,
+   -79.3
   ],
-  "tipo": "malla",
+  "tipo": "piedra",
   "remate": "losa",
   "porton": "no",
-  "murete": 0.9,
-  "reja_h": 1.0,
-  "color": "#8f8573",
-  "n": "Muro del huerto hacia la carretera a Canales: trazado de la foto aérea"
+  "color": "#9a8f7c",
+  "n": "Muro del huerto hacia la carretera a Canales: trazado de la foto aérea. Sin barandilla en Street View (marzo de 2025)",
+  "alto": 0.95
  }
 ]

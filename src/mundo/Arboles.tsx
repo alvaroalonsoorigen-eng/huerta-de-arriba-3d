@@ -20,7 +20,7 @@ const ROJIZO: Especie = { ...E[0], verde: '#b0705a', corteza: '#55443a' };
 // Plátanos podados de la plaza San Vitores.
 const PLAZA = PLATANOS;
 /** Los abetos vistos en las fotos: dentro del cementerio y junto a la calle Real. [x, z, talla]. El de la ribera se fue con la chopera: no está en las fotos aéreas de 2020 y 2023. */
-const ABETOS: number[][] = [[-143.9, 275.3, 2.5], [35.6, -86.3, 1.75]];
+const ABETOS: number[][] = [[-143.9, 275.3, 2.5]];
 const MAX = 260;
 
 export function Arboles({ datos, suelo }: { datos: Datos; suelo: (x: number, z: number) => number }) {

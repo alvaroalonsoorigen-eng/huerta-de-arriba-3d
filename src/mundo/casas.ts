@@ -7,6 +7,7 @@ import { Pared } from './pared';
 import type { Segmento } from './edificios';
 import type { Hueco } from './carpinteria';
 import { SEBASTIANAS } from './sebastianas';
+import { TANDA2 } from './tanda2';
 
 type Obra = { g: (s: number) => number; ale: number; vuelo: number; segs: Segmento[]; cortes?: Hueco[] };
 const FORJA = '#1f1d1b', ZINC = '#8b9092', PARDO = '#4a382e', MUSGO = '#7f7c6c', HUELLA = '#8f8a78', SOLADO = '#7a5644';
@@ -201,7 +202,7 @@ function galeria7(_m: Malla, d: Malla, P: Pared, o: Obra) {
 /** Carretera 7: tres escalones pegados a la pared hasta la puerta del costado, con murete blanco hacia la calleja (Catastro, 2015). Medidas estimadas. */
 function escalones7(m: Malla, _d: Malla, P: Pared, o: Obra) {
   // Frente: paño blanco debajo de cada ventana y dintel gris hasta el alero.
-  if (es(P, [-126.2, -36.4], [-120.5, -29.4])) m.con(MAT.enfoscado, () => { for (const [u, w] of [[2.3, 1.5], [5, 1.5], [7.4, 1]]) { const s = P.L - u, y = o.g(s); P.caja(m, s - w / 2, s + w / 2, y + 0.9, y + 2.24, -0.02, 0.012, '#e8e9ea'); P.caja(m, s - w / 2, s + w / 2, y + 3.9, o.ale - 0.02, -0.02, 0.012, '#b9bdc2'); } });
+  if (es(P, [-126.2, -36.4], [-120.5, -29.4])) m.con(MAT.enfoscado, () => { for (const [u, w] of [[2.3, 1.5], [5, 1.5], [7.4, 1]]) { const s = P.L - u, y = o.g(s); P.caja(m, s - w / 2, s + w / 2, y + 0.8, y + 1.74, -0.02, 0.012, '#e8e9ea'); P.caja(m, s - w / 2, s + w / 2, y + 3.45, o.ale - 0.02, -0.02, 0.012, '#b9bdc2'); } });
   if (!es(P, [-118.7, -42.4], [-126.2, -36.4])) return;
   const S = (u: number) => P.L - u, g = o.g(S(3)), F = 0.4, GRIS = '#a39e94', CAL = '#e6e4dc', bajo = Math.min(o.g(S(2)), o.g(S(4.6))) - 0.3;
   m.con(MAT.hormigon, () => {
@@ -369,7 +370,9 @@ function imposta20(m: Malla, d: Malla, P: Pared, o: Obra) {
   if (!es(P, [55.7, 107], [52.7, 102.1])) return;
   const y = o.g(P.L / 2) + 3.3, n = 5, VERDE = '#3f8f78', g = o.g(0.2);
   m.con(MAT.piedra, () => { for (let i = 0; i < n; i++) P.caja(m, (P.L * i) / n + 0.006, (P.L * (i + 1)) / n - 0.006, y, y + 0.27, -0.02, 0.06, matiz('#a8967a', azar(i * 5 + P.x), 0.08).getStyle()); });
-  const a = -1.27, b = -0.12, f = 0.32;
+  // Cierra el paso entre la esquina de la casa y el muro, que empieza en la jamba revocada (muros.json).
+  const a = -1.16, b = -0.06, f = -0.04;
+  m.con(MAT.enfoscado, () => { const s = a - 0.17, h = o.g(s); P.caja(m, s - 0.15, a - 0.01, h - 0.4, g + 1.86, -0.3, 0.12, '#8d8570'); });
   d.con(MAT.metal, () => {
     P.caja(d, a, b, g + 0.06, g + 0.85, f - 0.015, f + 0.015, VERDE);
     for (let k = 0; k <= 9; k++) { const s = a + ((b - a) * k) / 9; barra(d, P, [s, f, g + 0.85], [s, f, g + 1.95], k % 9 ? 0.009 : 0.022, VERDE); }
@@ -401,6 +404,9 @@ function bancos24(_m: Malla, d: Malla, P: Pared, o: Obra) {
       for (const [u, y, k] of [[a, ya, 1], [b, yb, -1]]) d.quad(e(u, y - 0.07, F0), e(u, y - 0.07, F1), e(u, y, F1), e(u, y, F0), c, [P.ux * k, 0, P.uz * k]);
       for (const u of [a + 0.25, b - 0.25]) { const g = o.g(S(u)), y = ya + ((yb - ya) * (u - a)) / (b - a) - 0.06; barra(d, P, [S(u), 0.33, g - 0.1], [S(u), 0.33, y], 0.13, '#5b4d40'); }
     }
+    // Puerta con media hoja de listones y tablero claro clavado encima.
+    { const s = S(7.05), g = o.g(s); for (let k = 0; k < 6; k++) P.caja(d, s - 0.44 + k * 0.155, s - 0.44 + k * 0.155 + 0.085, g + 0.1, g + 1.3, 0.02, 0.05, '#8a7a66'); for (const h of [0.12, 0.68, 1.22]) P.caja(d, s - 0.46, s + 0.46, g + h, g + h + 0.09, 0.03, 0.062, '#94846e');
+      for (let k = 0; k < 8; k++) P.caja(d, s - 0.6, s + 0.56, g + 1.62 + k * 0.074, g + 1.62 + k * 0.074 + 0.069, 0.03, 0.055, matiz('#c9a878', azar(k + 3), 0.05).getStyle()); }
     const s = S(2.35), y = o.g(s) + 0.75; P.caja(d, s - 0.3, s + 0.3, y, y + 0.7, 0, 0.03, '#8b7f70'); P.caja(d, s - 0.36, s + 0.36, y + 0.7, y + 0.82, 0, 0.06, '#5a4d40');
   });
 }
@@ -427,13 +433,18 @@ function frente30(_m: Malla, d: Malla, P: Pared, o: Obra) {
   }
 }
 
-/** Real 20: dos huecos cegados con piedra y marco de sillar en el costado de la calle (Street View, marzo de 2025). */
+/** Real 20: dos huecos cegados con paños de sillares lisos y más claros, a ras de la mampostería en el costado de la calle (Street View, marzo de 2025). */
 function cegados20(m: Malla, _d: Malla, P: Pared, o: Obra) {
   if (!es(P, [42.4, 23.5], [37.9, 16.8])) return;
   m.con(MAT.piedra, () => {
-    for (const [u, y0, y1] of [[3.3, 2.85, 3.6], [3.25, 0.45, 1.15]]) {
-      const s = P.L - u, g = o.g(s), W = 0.3, T = 0.3, t = (k: number) => matiz('#ad9872', azar(k * 7 + y0), 0.08).getStyle();
-      for (const [a, b, c, d, k] of [[-W - T, W + T, y1, y1 + 0.28, 1], [-W - T, W + T, y0 - 0.3, y0, 2], [-W - T, -W, y0, y1, 3], [W, W + T, y0, y1, 4]]) P.caja(m, s + a + 0.005, s + b - 0.005, g + c + 0.005, g + d - 0.005, 0, 0.018, t(k));
+    // [centro, abajo, alturas de hilada, media anchura]
+    for (const [u, y0, W, ...hs] of [[3.3, 2.45, 0.62, 0.36, 0.3, 0.42, 0.34, 0.3], [3.25, 0.5, 0.42, 0.4, 0.34]]) {
+      const s = P.L - u, g = o.g(s); let y = g + y0;
+      hs.forEach((h, k) => {
+        const r = (i: number) => azar(k * 11 + i + y0 * 3), a = s - W + (r(1) - 0.5) * 0.24, b = s + W + (r(2) - 0.5) * 0.24, n = r(3) > 0.55 ? 3 : 2; let x = a;
+        for (let i = 0; i < n; i++) { const x1 = i === n - 1 ? b : a + ((b - a) * (i + 1)) / n + (r(4 + i) - 0.5) * 0.2; P.caja(m, x + 0.006, x1 - 0.006, y + 0.006, y + h - 0.006, -0.03, 0.006 + 0.004 * r(7 + i), matiz('#cbb68e', r(9 + i), 0.05).getStyle()); x = x1; }
+        y += h;
+      });
     }
   });
 }
@@ -444,5 +455,34 @@ function frente28(m: Malla, d: Malla, P: Pared, o: Obra) {
   if (es(P, [71.8, 127.4], [68.6, 130.8])) d.con(MAT.enfoscado, () => { const a = P.L - 4.5, b = P.L - 2.85, g = Math.min(o.g(a), o.g(b)); P.caja(d, a, b, g - 0.1, g + 0.95, -0.02, 0.012, '#e3e4e2'); });
 }
 
+/** Escuela, franja blanca: siete persianas pardas cerradas, paño amarillo sobre la puerta verde y sus tres peldaños (Street View, marzo de 2025). */
+function escuela(m: Malla, d: Malla, P: Pared, o: Obra) {
+  if (!es(P, [-117.1, -32.1], [-101.7, -13.1])) return;
+  const S = (u: number) => P.L - u;
+  d.con(MAT.persiana, () => { for (const [u, w] of [[0.95, 1.05], [2.37, 1.05], [3.79, 1.05], [5.21, 1.05], [6.63, 1.05], [8.05, 1.05], [12.25, 1.2]]) { const g = o.g(S(u)); P.caja(d, S(u) - w / 2 + 0.02, S(u) + w / 2 - 0.02, g + 1.12, g + 3.04, -0.09, -0.02, '#6a4431'); } });
+  const s = S(10.15), g = o.g(s); d.con(MAT.enfoscado, () => P.caja(d, s - 0.63, s + 0.63, g + 2.5, g + 3.02, -0.1, -0.01, '#d9b84c'));
+  m.con(MAT.hormigon, () => { for (let k = 0; k < 3; k++) P.caja(m, s - 0.95, s + 0.95, g - 0.3, g + 0.45 - k * 0.15, 0, 0.32 * (k + 1), '#a19d94'); });
+}
+
+/** Trasera de Real 13 sobre el tejado del 2: chapa nervada clara. */
+function chapa13(_m: Malla, d: Malla, P: Pared, o: Obra) {
+  if (!es(P, [3.4, -14.9], [5.9, -10.7]) && !es(P, [5.9, -10.7], [7.9, -7.1])) return;
+  d.con(MAT.metal, () => { P.plano(d, 0, P.L, o.ale - 4, o.ale - 0.03, 0.02, '#dcd9cf'); for (let s = 0.06; s < P.L; s += 0.24) P.caja(d, s, s + 0.06, o.ale - 4, o.ale - 0.03, 0.02, 0.05, '#e6e3da'); });
+}
+
+/** Canales 58: viga de madera sobre el portón y jamba de ladrillo hueco (Street View, marzo de 2025). */
+function porton58(m: Malla, d: Malla, P: Pared, o: Obra) {
+  if (!es(P, [28.3, -69.8], [35.1, -75.8])) return;
+  const s = P.L - 6.6, g = o.g(s); d.con(MAT.madera, () => P.caja(d, s - 1.25, s + 1.15, g + 2.2, g + 2.42, -0.05, 0.05, '#6b5440'));
+  m.con(MAT.barro, () => { for (let k = 0; k < 8; k++) P.caja(m, s - 1.12, s - 0.86, g + k * 0.27 + 0.01, g + k * 0.27 + 0.26, 0, 0.02, matiz('#8f6250', azar(k + 5), 0.08).getStyle()); });
+}
+
+/** Canales 23: puerta bajo el descansillo de la rampa, con paño de cuadros (Street View, marzo de 2025). */
+function subida23(m: Malla, d: Malla, P: Pared, o: Obra) {
+  subida22(m, d, P, o); if (!es(P, [4.4, -45], [9.9, -56.2])) return;
+  const F = 1.15, s = P.L - 9.75, g = o.g(s), y = Math.min(g + 1.95, o.g(P.L - 9) + 2.2);
+  d.con(MAT.madera, () => { P.caja(d, s - 0.48, s + 0.48, g + 0.02, y, F - 0.02, F + 0.015, '#3b2d24'); const n = 5, h = (y - g - 0.3) / 8; for (let i = 0; i < n; i++) for (let k = 0; k < 8; k++) P.plano(d, s - 0.4 + i * 0.16, s - 0.4 + (i + 1) * 0.16 - 0.01, g + 0.16 + k * h, g + 0.16 + (k + 1) * h - 0.01, F + 0.02, ['#c9b391', '#7a4632', '#d9cdb6', '#4d3a30'][(i * 3 + k * 5 + ((i * k) % 3)) % 4]); });
+}
+
 /** Piezas sueltas sobre casas que sigue dibujando el motor común. */
-export const SUELTAS: typeof PIEZAS = { ...SEBASTIANAS, '3427406VM9632N_part3': balcon45, '3427401VM9632N_part2': terraza41, '3328922VM9632N_part1': trasera68, '3328922VM9632N_part2': frente68, '3329304VM9632N_part1': subida22, '001900600VM96C_part2': faja13, '3331809VM9633S_part1': buhardillas31, '3329808VM9632N_part1': galeria7, '3229201VM9632N_part1': escalones7, '3427403VM9632N_part3': escalera41, '3327502VM9632N_part1': porche10, '002400500VM96C_part1': tiras5, '3231703VM9633S_part1': chapa03, '3329310VM9632N_part1': franjas3, '3329810VM9632N_part1': franja10, '3427401VM9632N_part1': frente28, '3329804VM9632N_part1': cegados20, '3427402VM9632N_part1': frente30, '3328906VM9632N_part1': imposta20, '3328907VM9632N_part1': balaustrada22, '3328908VM9632N_part1': bancos24, '3428303VM9632N_part1': contra45, '001901400VM96C_part1': porche14 };
+export const SUELTAS: typeof PIEZAS = { ...SEBASTIANAS, ...TANDA2, '3427406VM9632N_part3': balcon45, '3427401VM9632N_part2': terraza41, '3328922VM9632N_part1': trasera68, '3328922VM9632N_part2': frente68, '3329304VM9632N_part1': subida23, '3229202VM9632N_part1': escuela, '3329901VM9632N_part1': chapa13, '3330805VM9633S_part1': porton58, '001900600VM96C_part2': faja13, '3331809VM9633S_part1': buhardillas31, '3329808VM9632N_part1': galeria7, '3229201VM9632N_part1': escalones7, '3427403VM9632N_part3': escalera41, '3327502VM9632N_part1': porche10, '002400500VM96C_part1': tiras5, '3231703VM9633S_part1': chapa03, '3329310VM9632N_part1': franjas3, '3329810VM9632N_part1': franja10, '3427401VM9632N_part1': frente28, '3329804VM9632N_part1': cegados20, '3427402VM9632N_part1': frente30, '3328906VM9632N_part1': imposta20, '3328907VM9632N_part1': balaustrada22, '3328908VM9632N_part1': bancos24, '3428303VM9632N_part1': contra45, '001901400VM96C_part1': porche14 };

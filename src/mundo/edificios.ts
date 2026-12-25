@@ -169,7 +169,7 @@ function fichas(eds: Edificio[]): Fachada[] {
   });
 }
 
-const TIPO: Record<string, number> = { s: 1, m: 2, r: 3, l: 8, L: 4, b: 5, x: 3, q: 51, g: 53 };
+const TIPO: Record<string, number> = { s: 1, m: 2, r: 3, l: 8, L: 4, p: 6, b: 5, x: 3, q: 51, g: 53 };
 
 type Ctx = {
   e: Edificio; f: Fachada; ale: number; vuelo: number; rnd: (k: string) => number;
@@ -342,7 +342,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
     const hz = zoc ? (f.zh ? f.zh : f.zc === 'piedra' ? 1.2 : 0.8 + azar(ref + 'z') * 0.35) : 0;
     if (zoc) { if (f.zc === 'piedra') cZoc.copy(cPied); else matiz(f.zc ?? '#b0553c', azar(ref), 0.04, cZoc); }
     const viejo = ruina || f.e === 'mal' || (fija && f.m === 'r' && f.pt === undefined && (e.ano ?? 1990) < 1945 && rnd('vj') < 0.16); // el desconchado solo sale si la foto lo enseña
-    const tipo = viejo && (TIPO[f.m] ?? 3) === 3 ? (ruina || fija ? 7 : 37) : TIPO[f.m] ?? 3, tipo2 = f.m2 ? TIPO[f.m2] ?? 3 : tipo;
+    const tipo = viejo && (TIPO[f.m] ?? 3) === 3 ? (f.rv ? 57 : ruina || fija ? 7 : 37) : TIPO[f.m] ?? 3, tipo2 = f.m2 ? TIPO[f.m2] ?? 3 : tipo;
     const yPiso = e.h1 + (f.ya ?? BAJA - 0.1);
     const tipoPiedra = f.pb === 2 ? 2 : 1;
     const esquinas = !ruina && (f.q === 1 || f.q === 2 || f.m === 'm' || (!e.fachada && f.m === 'r' && rnd('q') < 0.12));
@@ -558,7 +558,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
       for (const poli of faldones) {
         for (let n = 1; n + 1 < poli.length; n++) {
           const [a, b, c] = [poli[0], poli[n], poli[n + 1]].map((v): V3 => [v.x, alto(v.x, v.y), v.y]);
-          m.con(f.pl || pizarra ? MAT.hormigon : liso ? MAT.metal : MAT.teja, () => m.tri(a, b, c, f.pl ? '#a59c8c' : cTeja, [0, 1, 0]));
+          m.con(f.pl || pizarra ? MAT.hormigon : placa_ ? MAT.onda : liso ? MAT.metal : MAT.teja, () => m.tri(a, b, c, f.pl ? '#a59c8c' : cTeja, [0, 1, 0]));
         }
       }
     }

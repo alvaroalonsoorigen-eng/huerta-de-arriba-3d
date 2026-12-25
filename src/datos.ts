@@ -8,6 +8,7 @@ export type Edificio = {
 export type Fachada = {
   /** cu: cubierta de placa ondulada gris o de pizarra en vez de teja. */
   cu?: 'placa' | 'pizarra';
+  /** 1: revoco sucio y entero, con muy poca piedra a la vista. */ rv?: number;
   /** ps: cuánto baja la persiana en todas las ventanas de ese lado (0 a 1), leído en la foto. sc: 1 si el contador va colocado a mano. */
   ps?: number; sc?: number;
   /** ca: tejado a cuatro aguas; 1 sobre la propia planta o el rectángulo común de una casa partida. av: 1 si las ventanas acaban en arco. */
@@ -55,9 +56,9 @@ export type TipoTapia = {
   tipo?: 'piedra' | 'encalada' | 'sillar' | 'tapial' | 'poyete' | 'verja' | 'barandilla' | 'jardin' | 'malla' | 'terraza';
   alto?: number; color?: string; teja?: boolean; opaca?: boolean; murete?: number;
   porton?: 'no' | 'madera' | 'verde' | 'gris' | 'arco'; porton_en?: [number, number]; porton_w?: number; porton_h?: number;
- reja_color?: string; reja_h?: number;
+ reja_color?: string; reja_h?: number; /** Color de la malla o tela puesta por detrás de los barrotes. */ tela?: string; /** 1: en vez de tablas, dos barras finas. */ tubos?: number; /** Malla con brezo sobre el muro: metros del final que quedan sin brezo. */ brezo?: number;
   /** Aparejo (el mismo número que en las fachadas) y remate, cuando se han visto en la calle. */
-  marco?: number; remate?: 'teja' | 'losa' | 'piedras' | 'nada';
+  marco?: number; remate?: 'teja' | 'losa' | 'piedras' | 'musgo' | 'nada'; /** Malla de sombreo floja, atada a los postes. */ floja?: boolean;
 };
 export type Datos = Json & { casco: Rejilla; entorno: Rejilla; colorCasco?: Uint8Array };
 

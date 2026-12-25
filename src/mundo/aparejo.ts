@@ -130,12 +130,13 @@ Sup monumento(vec3 c, vec4 a, vec3 w, vec3 n, float tipo) {
 Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
   Sup s; s.c = c; s.rel = vec3(0.5, 0.5, 0.9); s.fuerza = 0.; s.rug = 0.9; s.met = 0.; s.uv = vec2(0.);
   float tipo = floor(a.z + 0.5);
-  if (tipo > 40.5 && tipo != 51. && tipo != 53.) return monumento(c, a, w, n, tipo);
+  if (tipo > 40.5 && tipo != 51. && tipo != 53. && tipo != 57.) return monumento(c, a, w, n, tipo);
   if (tipo > 0.5) {
     float u = a.x, v = a.y, pie = a.w, L = 1e3;
     float esq = floor(tipo / 10.); tipo -= esq * 10.;
     // 37: revoco deteriorado de una casa en uso, con pocas calvas; el 7 a secas es el de las ruinas.
-    bool leve = esq > 2.5 && tipo > 6.5, arido = esq > 4.5 && tipo == 3., bloque = esq > 4.5 && !arido; if (leve || bloque || arido) esq = 0.; // 53: revoco de árido grueso proyectado
+    bool leve = esq > 2.5 && tipo > 6.5, sucio = leve && esq > 4.5, // 57: revoco sucio y casi entero
+       arido = esq > 4.5 && tipo == 3., bloque = esq > 4.5 && !arido && !leve; if (leve || bloque || arido) esq = 0.; // 53: revoco de árido grueso proyectado
     if (esq > 0.5) { L = a.w; pie = -999.; }
     vec2 q = vec2(u, v);
     float capa = 0., t = 2.4, f = 0.9, rel = 0.8;
@@ -184,15 +185,23 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
         s.rel = vec3(0.5 + 1.1 * nit * vec2(ruido((q + vec2(e, 0.)) * 54.) - g1, ruido((q + vec2(0., e)) * 54.) - g1), 0.96); s.fuerza = 1.5;
       }
       if (tipo == 7.) {
-        // Revoco viejo: asoma la mampostería por donde se ha caído, más cerca del suelo.
+        // Revoco viejo de cal: las piedras asoman una a una, en hiladas, entre la cal gastada; solo abajo y en algún corro se ha caído del todo.
         float alto = pie > -900. ? clamp((v - pie) / 4., 0., 1.) : 0.6;
-        float k = nubes(q * vec2(0.9, 1.1) + 11.) + (leve ? 0.03 - alto * 0.1 : 0.16 - alto * 0.2);
+        float k = nubes(q * vec2(0.9, 1.1) + 11.) + (sucio ? -0.08 - alto * 0.06 : leve ? 0.05 - alto * 0.16 : 0.13 - alto * 0.24);
         float borde = smoothstep(0.57, 0.6, k);
         vec3 piedra = vec3(0.47, 0.36, 0.23) * grano(q / 2.3, 3., 1.);
-        s.c = mix(s.c * mix(1., 0.75, smoothstep(0.5, 0.57, k)), piedra, borde);
-        s.rel = mix(s.rel, relie(q / 2.3, 3.).rgb, borde);
+        vec3 cal = s.c * mix(1., 0.75, smoothstep(0.5, 0.57, k)) * grano(q / 3., 1., 0.8);
+        float vv = v + 0.05 * ruido(vec2(u * 1.3, 3.)), hp = 0.17, fi = floor(vv / hp), ap = 0.24 + 0.14 * h21(vec2(fi, 3.)), uu = u + ap * h21(vec2(fi, 9.));
+        vec2 ip = vec2(floor(uu / ap), fi), pp = vec2(fract(uu / ap) - 0.5, fract(vv / hp) - 0.5), r = vec2(h21(ip + 1.3), h21(ip + 6.1));
+        pp = (pp - 0.14 * (r - 0.5)) / (vec2(0.34, 0.34) + 0.16 * r.yx);
+        float fb = max(fwidth(u), fwidth(v)) * 6., gasto = nubes(q * vec2(0.5, 0.6) + 40.), dp = mix(length(pp), max(abs(pp.x), abs(pp.y)), 0.45) + 0.75 * (ruido(q * 15. + r * 9.) - 0.5);
+        float sale = step(h21(ip + 17.7), (sucio ? 0.03 : 0.08) + (sucio ? 0.12 : 0.72) * smoothstep(0.38, 0.66, gasto) + (sucio ? 0. : 0.12 * (1. - alto)));
+        float pz = sale * smoothstep(1.08 + fb, 0.94 - fb, dp), som = sale * smoothstep(1.36 + fb, 1.04, dp) * (1. - pz);
+        vec3 una = mix(vec3(0.5, 0.38, 0.24), vec3(0.4, 0.35, 0.28), r.x) * (0.62 + 0.45 * r.y) * grano(q / 1.6 + r, 0., 1.);
+        cal *= (0.93 + 0.12 * ruido(q * 17.)) * (1. - 0.22 * som);
+        s.c = mix(mix(cal, una, pz), piedra, borde);
+        s.rel = mix(vec3(s.rel.xy + 0.22 * pp * som, s.rel.z), relie(q / 2.3, 3.).rgb, borde);
         s.fuerza = mix(s.fuerza, 1.3, borde);
-        s.c = mix(s.c, s.c * grano(q / 3., 1., 0.8), 1. - borde);
       }
       // Churretes verticales bajo aleros y alféizares.
       float ch = ruido(vec2(u * 5., v * 0.35)) * ruido(vec2(u * 1.3 + 5., v * 0.2));
@@ -305,6 +314,15 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
   if (m == 21) {
     vec2 q = fract(plano / vec2(0.166)); float li = step(0.05, min(q.x, q.y));
     s.c = mix(vec3(0.16, 0.18, 0.22), c, li); s.rug = 0.12; s.met = 0.2; return s;
+  }
+  if (m == 24) {
+    // Placa ondulada de fibrocemento: onda de 17,7 cm a favor de la pendiente, solapes cada 1,4 m, verdín y musgo.
+    vec2 h = length(n.xz) > 0.02 ? normalize(n.xz) : vec2(0., 1.); float x = dot(w.xz, vec2(-h.y, h.x)), y = dot(w.xz, h) / max(ny, 0.3), fa = x / 0.177 * 6.2832, nit = smoothstep(0.12, 0.03, fwidth(x));
+    float on = 0.5 + 0.5 * cos(fa), mu = smoothstep(0.6, 0.72, nubes(vec2(x * 1.6, y * 0.7) + 9.) + 0.12 * (0.5 - on));
+    vec3 cl = c * grano(vec2(x, y) / 2.4, 8., 0.8) * (0.8 + 0.36 * nubes(vec2(x * 1.1, y * 0.35)));
+    cl = mix(cl, vec3(0.13, 0.13, 0.045) * (0.7 + 0.6 * ruido(vec2(x, y) * 21.)), 0.75 * mu);
+    s.c = cl * mix(1., 0.5 + 0.62 * on, nit) * (1. - 0.35 * nit * smoothstep(0.03, 0.008, abs(fract(y / 1.4) - 0.5) * 1.4));
+    s.uv = vec2(x, y); s.rel = vec3(0.5 + 0.34 * sin(fa) * nit, 0.5, 0.9); s.fuerza = 1.; s.rug = 0.92; return s;
   }
   if (m == 1) { capa = 6.; t = 2.2; f = 0.95; rel = 1.6; s.c *= 0.8 + 0.4 * nubes(w.xz * 0.5); }
   else if (m == 2) { capa = 7.; t = 1.6; f = 0.75; rel = 0.7; }

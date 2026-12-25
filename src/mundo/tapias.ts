@@ -2,6 +2,7 @@ import { Color } from 'three';
 import { azar, caja, dentro, type Datos, type TipoTapia } from '../datos';
 import { prisma } from './piezas';
 import { Malla, MAT, matiz, type V3 } from './malla';
+import { remateMusgo, telaVerde } from './tanda2';
 
 const PIEDRAS = ['#b49a72', '#a89070', '#b8a07a', '#a8957a', '#b09670'];
 const ENCALADO = '#ebe6dc', TEJA = '#9a5c46', MADERA = '#6a4a32';
@@ -46,7 +47,7 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
   const cMuro = new Color(), cRem = new Color();
   const muroAlto = ['piedra', 'encalada', 'sillar', 'tapial', 'terraza'].includes(tipo);
   let alto = tt.alto ?? (muroAlto ? 1.9 + azar(id + 'h') * 0.5 : 0), grueso = GRUESO, marco = 2;
-  let remate: 'teja' | 'losa' | 'piedras' | 'nada' = 'teja';
+  let remate: 'teja' | 'losa' | 'piedras' | 'musgo' | 'nada' = 'teja';
   let reja: null | { h: number; color: string; paso: number; tablas?: boolean; malla?: boolean } = null;
   switch (tipo) {
     case 'encalada': matiz(tt.color ?? ENCALADO, azar(id + 'c'), 0.03, cMuro); marco = 3; break;
@@ -60,8 +61,10 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
     case 'malla': cMuro.set(tt.color ?? '#b9b3a8'); marco = tt.murete ? 2 : 0; remate = 'losa'; alto = tt.murete ?? 0.25; grueso = 0.2; reja = { h: 1.65, color: GRIS, paso: 0, malla: true }; break;
     default: matiz(tt.color ?? PIEDRAS[Math.floor(azar(id + 'c') * PIEDRAS.length)], azar(id + 'm'), 0.05, cMuro);
   }
+  if (reja && tt.tubos) reja.tablas = false;
   if (reja && tt.reja_color) reja.color = tt.reja_color;
   if (reja && tt.reja_h) reja.h = tt.reja_h;
+  if (tt.brezo !== undefined) reja = { h: tt.reja_h ?? 1.1, color: GRIS, paso: 0, malla: true };
   if (tt.teja === false && remate === 'teja') remate = 'losa';
   if (tt.marco) marco = tt.marco;
   if (tt.remate) remate = tt.remate;
@@ -94,6 +97,17 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
     return c < 0.5 ? null : [(az + bz) / c, -(ax + bx) / c];
   };
   let acum = 0;
+  /** Brezo atado por dentro de la malla: haces verticales de tono y alto desiguales, y tornapuntas en el poste del medio. */
+  const brezo = (L: number, hasta: number, b0: number, b1: number, H: number, sem: string, en: (a: number, g: number, y: number) => V3) => {
+    const n = Math.max(1, Math.round(L / 0.05)), y = (a: number) => b0 + ((b1 - b0) * a) / L;
+    m.con(MAT.liso, () => { for (let i = 0; i < n; i++) {
+      const a = (L * i) / n, b = Math.min(L, a + L / n + 0.004), r = azar(sem + 'b' + i), q = azar(sem + 'c' + i), h = H * (r > 0.93 ? 0.88 : 0.96 + 0.05 * r); if (a > hasta) break;
+      const c = ['#877d70', '#7b7165', '#958b7e', '#6f665b', '#a29a8f'][Math.floor(q * 5)], g = -0.05 - 0.015 * (i % 2);
+      for (const s of [1, -1]) m.quad(en(a, g + 0.004 * s, y(a) + 0.03), en(b, g + 0.004 * s, y(b) + 0.03), en(b, g + 0.004 * s, y(b) + h), en(a, g + 0.004 * s, y(a) + h), c, [en(0, s, 0)[0] - en(0, 0, 0)[0], 0, en(0, s, 0)[2] - en(0, 0, 0)[2]]);
+    } });
+    // Tornapuntas a los dos lados del poste central, vistos en la foto.
+    if (L > 5) { const u = L / Math.ceil(L / 2.5), c = u * Math.floor(Math.ceil(L / 2.5) / 2); for (const w of [-1, 1]) { const a = c + w * 1.15, p = (x: number, g: number, h: number) => en(x, g, y(x) + h); m.con(MAT.metal, () => { for (const g of [0.05, 0.09]) m.quad(p(a - 0.03, g, 0), p(a + 0.03, g, 0), p(c + 0.03, g, H - 0.15), p(c - 0.03, g, H - 0.15), GRIS, [en(0, g, 0)[0] - en(0, 0, 0)[0], 0, en(0, g, 0)[2] - en(0, 0, 0)[2]]); }); } }
+  };
   for (let k = 0; k + 1 < pts.length; k++) {
     const [ax, az] = pts[k], [bx, bz] = pts[k + 1], L = largos[k];
     if (L < 1e-3) continue;
@@ -121,7 +135,8 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
         for (const s of [v, -v]) m.quad(P(p0, s, ya - 0.02), P(p1, s, yb - 0.02), P(p1, s, yb + 0.08), P(p0, s, ya + 0.08), cRem, [nx * Math.sign(s), 0, nz * Math.sign(s)]);
         if (k === 0) m.quad(P(p0, v, ya - 0.02), P(p0, -v, ya - 0.02), P(p0, -v, ya + 0.08), P(p0, v, ya + 0.08), cRem, [-ux, 0, -uz]);
         if (k === pts.length - 2) m.quad(P(p1, -v, yb - 0.02), P(p1, v, yb - 0.02), P(p1, v, yb + 0.08), P(p1, -v, yb + 0.08), cRem, [ux, 0, uz]);
-      } else if (remate === 'piedras') {
+      } else if (remate === 'musgo') remateMusgo(m, L, ya, yb, grueso, id + k, (a, g, y) => P([ax + ux * a, az + uz * a], g, y));
+      else if (remate === 'piedras') {
         const nP = Math.max(1, Math.round(L / 0.45));
         for (let i = 0; i < nP; i++) {
           const f0 = i / nP, f1 = (i + 1) / nP, r = azar(id + k + 'r' + i), hh = 0.12 + r * 0.14;
@@ -152,13 +167,18 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
       };
       if (reja.tablas) {
         const q = H / 0.95; for (const hh of [0.12, 0.42, 0.72]) larguero(0.03, hh * q, (hh + 0.2) * q, reja.color); // las tablas caben en el alto de la valla: antes volaban por encima de postes y pilares
+      } else if (tt.tubos) {
+        for (const hh of [0.16, reja.h - 0.06]) larguero(0.05, hh, hh + 0.05, reja.color);
       } else if (reja.malla) {
         larguero(0.05, H + 0.15, H + 0.2, GRIS);
-        if (tt.opaca) m.con(MAT.tela, () => larguero(0.02, 0.05, H + 0.1, reja.color === GRIS ? '#2f5a3c' : reja.color));
+        if (tt.brezo !== undefined) brezo(L, L - Math.max(0, tt.brezo - (total - acum - L)), base0, base1, H, id + k, (a, g, y) => P([ax + ux * a, az + uz * a], g, y));
+        if (tt.floja) telaVerde(m, L, base0, base1, H, reja.color, (a, g, y) => P([ax + ux * a, az + uz * a], g, y));
+        else if (tt.opaca) m.con(MAT.tela, () => larguero(0.02, 0.05, H + 0.1, reja.color === GRIS ? '#2f5a3c' : reja.color));
         else for (const hh of [0.35, 0.75, 1.15]) larguero(0.015, hh, hh + 0.015, '#9ea5a9');
       } else {
         larguero(0.05, H - 0.05, H, reja.color);
         larguero(0.03, 0.08, 0.11, reja.color);
+        if (tt.tela) m.con(MAT.tela, () => larguero(0.012, 0.11, H - 0.06, tt.tela!));
         const nb = Math.max(1, Math.round(L / reja.paso));
         for (let i = 1; i < nb; i++) {
           const f = i / nb;

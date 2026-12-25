@@ -17,6 +17,8 @@ const ROJA: P2[] = [[15.2, 2.45], [14.95, -0.95], [25.3, -0.75], [34.2, 0.2], [3
 /** Cuña entre las losas azules y el borde de la terraza roja. */
 const CUÑA: P2[] = [[25.45, -0.7], [34.2, -0.7], [34.2, 0.2], [25.45, -0.733]];
 const S1 = [16.85, 17.95], S2 = [24.55, 25.45];
+/** Los dos tramos de peldaños en el plano: la lámina común no se pinta debajo, que asomaba entre las huellas en franjas rosas. */
+export const PELDAÑOS: P2[][] = [[S1, -6.35, -0.95], [S2, -6.2, -0.75]].map(([s, a, b]) => { const [u, v] = s as number[], t0 = (a as number) - 0.15, t1 = (b as number) + 0.1; return [F(u - 0.12, t0), F(v + 0.12, t0), F(v + 0.12, t1), F(u - 0.12, t1)]; });
 const tope = (t: number) => ROJO - 0.02 * Math.max(0, t) - 0.07 * Math.max(0, -1.5 - t), medio = (t: number) => MEDIA - 0.135 * Math.max(0, -4 - t);
 /** Escalón que toca en un tramo de tres peldaños. */
 const grada = (f: number, a: number, b: number) => a + ((b - a) * Math.min(3, Math.floor(f * 3) + 1)) / 3;
@@ -66,7 +68,7 @@ export function plaza(d: Datos, m: Malla, segs: Segmento[]) {
   for (const [s0, s1, t0, t1] of [[1, 14.9, -2.15, -1.9], [1.1, 1.35, -6.3, -0.4], [4.5, 4.75, -6.3, -1], [11.2, 11.45, -6.3, -1], [14.65, 14.9, -6.3, -1.2]]) piso(W, [s0, s1, t0, t1], base, MAT.enfoscado, RAYA, 1.5, 0.005);
   piso(W, [S1[1], S2[0], -9.2, -0.75], desc, MAT.losa, ARIDO); piso(W, [S1[0], S1[1], -9.2, -6.35], base, MAT.losa, ARIDO); piso(W, [S2[0], S2[1], -9.2, -6.2], alta, MAT.losa, AZUL); piso(W, [S2[1], INF, -9.2, -0.7], alta, MAT.losa, AZUL);
   // Terraza roja, con las juntas donde se ven en la foto y una cinta de adoquín en su borde.
-  for (const q of [[-INF, INF, 0.25, INF], [-INF, 25.4, -INF, 0.25], [34, INF, -INF, 0.25]]) piso(ROJA, q, alta, MAT.hormigon, '#8c6962', 2); for (const s of [19.3, 24.1, 28.8]) piso(ROJA, [s - 0.012, s + 0.012, s > 25.4 ? 0.25 : -INF, INF], alta, MAT.liso, '#4b3b36', 2, 0.004); for (const t of [2.4, 6.6]) piso(ROJA, [-INF, INF, t - 0.012, t + 0.012], alta, MAT.liso, '#4b3b36', 2, 0.004);
+  for (const q of [[-INF, INF, 0.25, INF], [-INF, 25.4, -INF, 0.25], [34, INF, -INF, 0.25]]) piso(ROJA, q, alta, MAT.hormigon, '#64403a', 2); for (const s of [19.3, 24.1, 28.8]) piso(ROJA, [s - 0.012, s + 0.012, s > 25.4 ? 0.25 : -INF, INF], alta, MAT.liso, '#4b3b36', 2, 0.004); for (const t of [2.4, 6.6]) piso(ROJA, [-INF, INF, t - 0.012, t + 0.012], alta, MAT.liso, '#4b3b36', 2, 0.004);
   // La cinta ocupa su sitio, sin rojo debajo, y llega hasta las losas azules.
   piso(ROJA, [25.4, 34, -INF, 0.25], alta, MAT.adoquin, '#8d8c86', 2); piso(CUÑA, [-INF, INF, -INF, INF], alta, MAT.adoquin, '#8d8c86', 2);
   m.giro = giro;

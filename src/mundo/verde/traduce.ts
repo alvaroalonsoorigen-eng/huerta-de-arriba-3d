@@ -25,7 +25,7 @@ export const deMoyuela = (l: Fila[]): Arbol[] => l.map(([x, z, r, t, h, c]) => (
 /** Huerta: [x, z, talla, especie, factor de altura (no metros; falta en casi todos)]. Se convierte con el radio y la altura que tenía cada modelo de antes: [porte, radio por talla, tono, altura por talla]. */
 const HUERTA: [Porte, number, [number, number, number], number][] = [['frutal', 0.85, nada, 1.94], ['generico', 1.48, nada, 4.4], ['chopo', 1.08, nada, 7.6], ['cipres', 0.8, nada, 7.1], ['encina', 1.4, nada, 2.85], ['abeto', 0.95, nada, 3.95], ['podado', 1.17, nada, 2.6], ['frutal', 0.85, ROJIZO, 1.94], ['generico', 1.55, nada, 3.6]];
 /** `platanos` es PLATANOS, de mon/plaza; los dos abetos iban escritos en Arboles.tsx. Ninguno está en `arboles`. */
-const ABETOS_H: Fila[] = [[-143.9, 275.3, 2.5, 5], [35.6, -86.3, 1.75, 5]];
+const ABETOS_H: Fila[] = [[-143.9, 275.3, 2.5, 5]];
 export const deHuerta = (l: Fila[], platanos: readonly (readonly number[])[]): Arbol[] => [...platanos.map(([x, z]) => [x, z, 1.6, 6]), ...ABETOS_H, ...sin(l, platanos as Fila[])].map(([x, z, s, t, f]) => { const [porte, kr, tono, kh] = HUERTA[t]; return { x, z, r: s * kr, h: s * kh * (f || 0.95 + 0.1 * Math.abs(Math.sin(x * 12.9 + z * 78.2))), porte, tono }; });
 
 /** Inventario de S/rep2/verde/<pueblo>.json: {x, z, copa_m (diámetro), alto_m, tipo}. Sin altura, la proporción corriente del porte. */
