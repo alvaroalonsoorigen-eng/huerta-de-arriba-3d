@@ -9,7 +9,8 @@ import { agua, cotaOriginal, CRUCE, MARGEN, PARADA, RELLANO } from './rio';
 import R0 from './rio.json';
 import LETRAS from './letras.json';
 import { Pared } from './pared';
-import { anotaCable, faldonCerrado } from './bordes';
+import { anotaCable, faldon, faldonCerrado } from './bordes';
+import RELLENOS from './rellenos.json';
 import { cables, bajante } from './carpinteria';
 import type { Segmento } from './edificios';
 import { fuente } from './mon/fuente';
@@ -57,17 +58,6 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
       for (let i = Math.floor(Math.min(...xs) / C); i * C < Math.max(...xs); i++) { const q0 = corta(corta(T, 0, i * C, true), 0, (i + 1) * C, false); if (q0.length < 3) continue;
         for (let j = Math.floor(Math.min(...zs) / C); j * C < Math.max(...zs); j++) { const q = corta(corta(q0, 1, j * C, true), 1, (j + 1) * C, false); for (let k = 1; k + 1 < q.length; k++) m.tri(...([q[0], q[k], q[k + 1]].map(([x, z]): V3 => [x, suelo(x, z) + sobre, z]) as [V3, V3, V3]), c, ARRIBA); } } }
   });
-  /** Pradera pegada al terreno: se corta por los mismos triángulos del relieve, así la tierra no asoma en picos. El borde va deshilachado. */
-  const manto = (r: P2[], sobre: number, c: string) => m.con(MAT.hierba, () => {
-    const P = d.casco.paso, X = d.casco.x0, Z = d.casco.z0;
-    const b: P2[] = r.flatMap((p, k) => { const q = r[(k + 1) % r.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(L / 1.1)), nx = -(q[1] - p[1]) / L, nz = (q[0] - p[0]) / L; return Array.from({ length: n }, (_, i): P2 => { const t = i / n, o = i ? (azar(p[0] * 7 + i * 3 + p[1]) - 0.5) * 0.7 : 0; return [p[0] + (q[0] - p[0]) * t + nx * o, p[1] + (q[1] - p[1]) * t + nz * o]; }); });
-    const diag = (q: P2[], s: number, mayor: boolean): P2[] => corta(q.map(([x, z]): P2 => [x + z, z]), 0, s, mayor).map(([a, z]): P2 => [a - z, z]);
-    const xs = b.map((p) => p[0]), zs = b.map((p) => p[1]);
-    for (let i = Math.floor((Math.min(...xs) - X) / P); X + i * P < Math.max(...xs); i++) { const f = corta(corta(b, 0, X + i * P, true), 0, X + (i + 1) * P, false); if (f.length < 3) continue;
-      for (let j = Math.floor((Math.min(...zs) - Z) / P); Z + j * P < Math.max(...zs); j++) { const q = corta(corta(f, 1, Z + j * P, true), 1, Z + (j + 1) * P, false); if (q.length < 3) continue;
-        for (const lado of [true, false]) { const t = diag(q, X + Z + (i + j + 1) * P, lado); if (t.length < 3) continue;
-          for (const w of ShapeUtils.triangulateShape(t.map((p) => new Vector2(...p)), [])) m.tri(...(w.map((k): V3 => [t[k][0], alturaTerreno(d, t[k][0], t[k][1]) + sobre, t[k][1]]) as [V3, V3, V3]), c, ARRIBA); } } }
-  });
   /** Calzada de una calle: ahí no crece hierba. */
   const enCalle = (x: number, z: number, o = 0.35, dura = false) => d.calles.some((c) => { if (dura && firmeCalle(c).mat === MAT.tierra) return false; for (let k = 0; k + 3 < c.p.length; k += 3) { const ax = c.p[k], az = c.p[k + 2], ux = c.p[k + 3] - ax, uz = c.p[k + 5] - az, w = c.ancho / 2 + o; if (Math.min(ax, ax + ux) - w > x || Math.max(ax, ax + ux) + w < x || Math.min(az, az + uz) - w > z || Math.max(az, az + uz) + w < z) continue; const t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); if (Math.hypot(ax + ux * t - x, az + uz * t - z) < w) return true; } return false; });
   const parte = (l: P2[], paso: number) => { const o: { p: P2; u: P2; s: number }[] = []; let s = 0; for (let k = 0; k + 1 < l.length; k++) { const [a, b] = [l[k], l[k + 1]], d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(d / paso)), u: P2 = [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; for (let i = 0; i < n + (k + 2 === l.length ? 1 : 0); i++) o.push({ p: [a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n], u, s: s + (d * i) / n }); s += d; } return o; };
@@ -79,6 +69,12 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
   /** Paso de cebra: cruza de a a b, con bandas de largo `lar`. */
   const cebra = (a: P2, b: P2, lar: number) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), u: P2 = [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; for (let s = 0.25; s + 0.5 < d; s += 1) { const c: P2 = [a[0] + u[0] * (s + 0.25), a[1] + u[1] * (s + 0.25)]; raya([c[0] - u[1] * lar * 0.5, c[1] + u[0] * lar * 0.5], [c[0] + u[1] * lar * 0.5, c[1] - u[0] * lar * 0.5], 0.5); } };
   const ALTO = 0.13;
+  // Zanja al pie de las fachadas: el firme acababa a un ancho fijo y la pared queda algo más atrás. Las piezas las calcula scripts/pie_firmes.py.
+  for (const q of RELLENOS as { m: keyof typeof MAT; c: string; s: number; p: number[]; l: number[][] }[]) {
+    const r = q.p.flatMap((v, k): P2[] => (k % 2 ? [] : [[v, q.p[k + 1]]])), sg = area2(r.map((p) => new Vector2(...p))) > 0 ? 1 : -1;
+    firme(r, q.s, MAT[q.m], q.c, 2, false);
+    for (const l of q.l) { const f = l.flatMap((v, k): P2[] => (k % 2 ? [] : [[v, l[k + 1]]])); if (f.length < 2) continue; faldon(m, f.map(([x, z]): V3 => [x, suelo(x, z) + q.s, z]), (k) => { const a = f[Math.max(0, k - 1)], b = f[Math.min(f.length - 1, k + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [((b[1] - a[1]) / L) * sg, (-(b[0] - a[0]) / L) * sg]; }, suelo, q.c, MAT[q.m], Math.round(f[0][0] * 3)); }
+  }
   /** Acera de losas u hormigón con bordillo por el lado de la calle. borde: línea exterior; muro: línea de fachada en el mismo sentido. */
   const acera = (borde: P2[], muro: P2[], c = '#8f8a80', mat: number = MAT.hormigon, cb = '#a9a294') => {
     firme([...borde, ...[...muro].reverse()], FIRME + ALTO, mat, c, 1.2);
@@ -157,6 +153,16 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
   const mata = (x: number, z: number, r: number, h: number, t: string[], n = 420) => m.con(MAT.hoja, () => { const y = suelo(x, z); hojas(m, Math.round(n * r), x * 13 + z * 7, 0.13, t, (a, b) => { const g = a * 6.283, s = Math.pow(b, 0.6), k = Math.sqrt(Math.max(0, 1 - s * s)) * 0.9 + 0.1, e = 0.8 + 0.35 * azar(Math.floor(a * 7) + x); return { p: [x + Math.cos(g) * k * r * e, y + s * h * e, z + Math.sin(g) * k * r * e], n: [Math.cos(g) * k, s + 0.2, Math.sin(g) * k] }; }); });
   /** Hierba alta y juncos: briznas en abanico. */
   const junco = (x: number, z: number, h: number, c: string, y = suelo(x, z)) => m.con(MAT.hoja, () => { for (let k = 0; k < 7; k++) { const a = azar(x * 9 + k) * 6.283, d = 0.1 + 0.28 * azar(z * 5 + k), e = h * (0.6 + 0.6 * azar(k + x + z)), w = 0.022; m.tri([x - Math.sin(a) * w, y - 0.05, z + Math.cos(a) * w], [x + Math.sin(a) * w, y - 0.05, z - Math.cos(a) * w], [x + Math.cos(a) * d, y + e, z + Math.sin(a) * d], matiz(c, azar(k * 3 + x), 0.18), [Math.cos(a), 0.6, Math.sin(a)]); } });
+  /** Hiedra echada sobre una tapia: hojas por las dos caras y un lomo irregular por encima. `p`: trazado; `h`: alto de la tapia; `cae`: cuánto baja por la cara. */
+  const hiedra = (p: P2[], h: number, cae: number, lomo: number, grueso = 0.28) => m.con(MAT.hoja, () => p.slice(0, -1).forEach((a, k) => {
+    const b = p[k + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L;
+    hojas(m, Math.round(L * 330), a[0] * 13 + a[1] * 7, 0.12, ['#3d5a2c', '#4b6b35', '#2f4824', '#5a7a3f'], (r, q) => {
+      const s = r * L, bulto = 0.6 + 0.5 * Math.sin((s + a[0]) * 1.9) * Math.sin((s + a[1]) * 0.8 + 1), t = q * 2 - 1, g = t * 2.1, x = a[0] + ux * s, z = a[1] + uz * s;
+      // Sección en herradura: sube por una cara, pasa sobre el remate y baja por la otra.
+      const f = Math.max(-1, Math.min(1, Math.sin(g) * 1.25)) * (0.2 + grueso * bulto), y = Math.abs(t) < 0.45 ? h + lomo * bulto * Math.cos(t * 3) : h - (Math.abs(t) - 0.45) / 0.55 * cae * (0.55 + 0.6 * bulto);
+      return { p: [x - uz * f, suelo(x, z) + y, z + ux * f], n: [-uz * Math.sin(g), Math.max(0.15, Math.cos(g)), ux * Math.sin(g)] };
+    });
+  }));
   /** Los abetos se dibujan con el resto del arbolado (Arboles.tsx); aquí solo va el tronco con el que se choca. */
   const abeto = (x: number, z: number) => { segs.push([x - 0.25, z, x + 0.25, z], [x, z - 0.25, x, z + 0.25]); };
   const ribera = () => {
@@ -175,7 +181,6 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     { const l: P2[] = [[-46.4, 84.9], [-51.3, 84.9], [-55.9, 82.9], [-60.4, 80.9]], i: P2[] = [[-46.4, 84.2], [-51.1, 83.3], [-55.3, 81.4], [-60, 79.4]]; for (let k = 0; k + 1 < l.length; k++) { { const h = (p: P2): V3 => [p[0], cotaOriginal(...i[k]) + 0.1, p[1]]; m.con(MAT.hormigon, () => m.quad(h(i[k]), h(i[k + 1]), h(l[k + 1]), h(l[k]), '#9d968a', ARRIBA)); } const P = frente(l[k], l[k + 1]), y = cotaOriginal(...l[k]); caja(P, 0, P.L, y - 2.8, y + 0.16, -0.14, 0.14, '#98917f', MAT.hormigon); segs.push([...l[k], ...l[k + 1]]); } }
     // Hierba del borde de la carretera y del prado.
     for (let k = 0; k < 420; k++) { const x = -74 + 56 * azar(k * 3 + 1), z = 84 + 38 * azar(k * 7 + 2); if (suelo(x, z) > agua(x, z) + 0.3 && !dentroDe(x, z, CRUCE) && !casa(x, z) && !enCalle(x, z)) junco(x, z, 0.12 + 0.2 * azar(k), VERDES[k % 4]); }
-    abeto(-13.5, 141);
   };
   const dentroDe = (x: number, z: number, r: P2[]) => { let k = false; r.forEach(([ax, az], i) => { const [bx, bz] = r[(i + r.length - 1) % r.length]; if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) k = !k; }); return k; };
 
@@ -357,6 +362,20 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     firme([[24.1, -94.2], [31, -94.1], [39.4, -94.3], [39.2, -90.6], [31, -90.9], [24, -91]], FIRME, MAT.hormigon, '#b5b0a4', 1.2);
     barandilla([[24.6, -94.3], [31, -94.3], [38.6, -94.4]], NEGRO, 1);
     abeto(35.6, -86.3);
+    // Pradera de la ermita de Santa María: verde en la foto del Catastro, aunque la aérea de 2023 la dé agostada junto al camino. Borde deshilachado.
+    { const E: P2[] = [[-131, -297], [-122.2, -296], [-97, -303.2], [-86, -302], [-84.4, -294.6], [-89, -288.4], [-95.4, -278.8], [-101.2, -270], [-104, -263], [-104, -256], [-103.3, -245], [-103.4, -243], [-105.6, -243], [-106, -247], [-114, -247], [-128, -275]];
+      firme(E.flatMap((p, k): P2[] => { const q = E[(k + 1) % E.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(L / 0.7)); return Array.from({ length: n }, (_, i): P2 => { const t = i / n, o = i ? (azar(p[0] * 7 + i * 3 + p[1]) - 0.5) * 1.1 : 0; return [p[0] + (q[0] - p[0]) * t - ((q[1] - p[1]) / L) * o, p[1] + (q[1] - p[1]) * t + ((q[0] - p[0]) / L) * o]; }); }), 0.045, MAT.hierba, '#565f3b', 1.2, false); }
+    // Seto recortado de 3328912, por dentro de la malla de la carretera (foto del Catastro y fotos aéreas).
+    { const A: P2 = [25.6, 116.9], B: P2 = [48.6, 131.9], L = Math.hypot(B[0] - A[0], B[1] - A[1]), u: P2 = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], W = 0.42, T = ['#4c6430', '#587238', '#3f5528', '#68803f'];
+      const en = (s: number, t: number, h: number): V3 => { const x = A[0] + u[0] * s - u[1] * t, z = A[1] + u[1] * s + u[0] * t; return [x, suelo(x, z) + h, z]; };
+      m.con(MAT.hoja, () => {
+        for (let s = 0; s < L; s += 1.5) { const e = Math.min(L, s + 1.5), c = '#33452a'; for (const t of [-1, 1]) m.quad(en(s, t * W * 0.8, 0), en(e, t * W * 0.8, 0), en(e, t * W * 0.8, 1.55), en(s, t * W * 0.8, 1.55), c, [-u[1] * t, 0, u[0] * t]); m.quad(en(s, -W * 0.8, 1.55), en(e, -W * 0.8, 1.55), en(e, W * 0.8, 1.55), en(s, W * 0.8, 1.55), c, ARRIBA); }
+        hojas(m, Math.round(L * 380), 77, 0.17, T, (r, q) => { const v = q * 4.1, s = r * L, o = 0.07 * Math.sin(s * 2.3) + 0.05 * Math.sin(s * 5.1), n: V3 = v < 1.65 ? [u[1], 0.15, -u[0]] : v > 2.45 ? [-u[1], 0.15, u[0]] : [0, 1, 0]; return { p: v < 1.65 ? en(s, -W - o, v) : v > 2.45 ? en(s, W + o, v - 2.45) : en(s, (v - 2.05) / 0.4 * W, 1.62 + o), n }; });
+      }); segs.push([A[0], A[1], B[0], B[1]]); }
+    // Hiedra de 3330210: sobre los dos tramos de muro de la portada y en arco sobre la cancela (foto del Catastro), y seguida por la tapia de La Fuente (fotos aéreas de 2020 y 2023).
+    hiedra([[-41.3, -101], [-39, -95.5], [-36.6, -91.6], [-36, -88.7], [-35.3, -86.9]], 1.3, 0.55, 0.4); hiedra([[-27.05, -89.16], [-25.41, -89.72], [-23.8, -90.27]], 1.15, 0.5, 0.42);
+    { const A: P2 = [-29.2, -88.45], B: P2 = [-27.1, -89.14], y = suelo(-28.2, -88.8), l = Math.hypot(B[0] - A[0], B[1] - A[1]), u: P2 = [(B[0] - A[0]) / l, (B[1] - A[1]) / l];
+      m.con(MAT.hoja, () => hojas(m, 1100, 31, 0.13, ['#3d5a2c', '#4b6b35', '#2f4824', '#5a7a3f'], (r, q) => { const g = r * Math.PI, c = q * 6.283, G = 0.3 + 0.14 * Math.sin(g * 5), R = l * 0.5 + 0.05 + Math.cos(c) * G, s = l * 0.5 - Math.cos(g) * R, w = Math.sin(c) * G; return { p: [A[0] + u[0] * s - u[1] * w, y + 1.55 + Math.sin(g) * (R - 0.1), A[1] + u[1] * s + u[0] * w], n: [-Math.cos(g) * u[0] * Math.cos(c) - u[1] * Math.sin(c), Math.sin(g) * Math.cos(c) + 0.2, -Math.cos(g) * u[1] * Math.cos(c) + u[0] * Math.sin(c)] }; })); }
     // Terraza de baldosa roja en L, con la planta del Catastro.
     { const T: P2[] = [[114.7, -147.2], [110.8, -153.3], [108.2, -151.5], [110.1, -148.5], [102.5, -143.6], [104.4, -140.5]], y = Math.max(suelo(110.1, -148.5), suelo(108.2, -151.5), suelo(103.4, -144.2)) + 0.12, cx = 110, cz = -146.8;
       m.con(MAT.losa, () => { const q = (a: P2, b: P2, c: P2, d: P2) => m.quad([a[0], y, a[1]], [b[0], y, b[1]], [c[0], y, c[1]], [d[0], y, d[1]], '#a4553f', ARRIBA); q(T[0], T[1], T[2], T[3]); q(T[3], T[4], T[5], T[0]); });
@@ -446,7 +465,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
       caja(P, S0 - 0.2, S0 + 0.2, g + 2.72, g + 3, -0.4, -0.1, '#a8946f', MAT.piedra); caja(P, S0 - 0.06, S0 + 0.06, g + 3, g + 3.75, -0.31, -0.19, '#a8946f', MAT.piedra); caja(P, S0 - 0.24, S0 + 0.24, g + 3.38, g + 3.5, -0.31, -0.19, '#a8946f', MAT.piedra); }
     // Sepulturas: el reparto sigue las manchas claras de la foto de satélite; son genéricas y sin nombres.
     const U = frente(N[0], N[1]); for (let f = 0; f < 4; f++) for (let k = 0; k < 7; k++) { const s = 1.7 + k * 2, d = 1.8 + f * 3.5; if (azar(f * 9 + k) < 0.2 || (s > 8.6 && f === 1) || (s < 5 && f === 3)) continue; const x = N[0][0] + (N[1][0] - N[0][0]) * (s / U.L) + (N[3][0] - N[0][0]) * (d / 16.5), z = N[0][1] + (N[1][1] - N[0][1]) * (s / U.L) + (N[3][1] - N[0][1]) * (d / 16.5), g = suelo(x, z), Q = frente([x, z], [x + 1, z + 0.042]), c = ['#c9c5bb', '#9b9891', '#d5d0c4', '#777674'][(f * 3 + k) % 4]; caja(Q, -0.48, 0.48, g - 0.3, g + 0.22, -0.1, 1.95, '#b3ada0', MAT.piedra); caja(Q, -0.42, 0.42, g + 0.22, g + 0.32, -0.04, 1.88, c, MAT.piedra); if (azar(k * 5 + f) < 0.5) { caja(Q, -0.4, 0.4, g + 0.2, g + 1.05, -0.2, -0.08, c, MAT.piedra); } caja(Q, -0.045, 0.045, g - 0.2, g + 1.5, -0.18, -0.1, c, MAT.piedra); caja(Q, -0.2, 0.2, g + 1.18, g + 1.27, -0.18, -0.1, c, MAT.piedra); segs.push([x - 0.45, z, x + 0.45, z + 1.8]); }
-    abeto(-145.3, 273.4);
+    abeto(-143.9, 275.3);
     // Estacas de la cerca y matas junto al camino.
     for (const [x, z] of [[-128, 251], [-126.6, 248], [-125.4, 245], [-138.6, 254], [-137.6, 251.4], [-136.8, 248.6]] as P2[]) palo(x, z, 1.15, 0.06, '#5a4638');
     // Las matas de alrededor van con las de follaje: MATAS_FIJAS, en Matas.tsx.
@@ -455,6 +474,5 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
   // Hierba suelta alrededor de la ermita y de los taludes del campo.
   for (let k = 0; k < 700; k++) { const x = -128 + 40 * azar(k * 3 + 9), z = -297 + 22 * azar(k * 7 + 4); if (z > -296.6 - (x + 122) * 0.292 + 0.4 && Math.abs(x + 112) > 1.6 && !enCalle(x, z)) junco(x, z, 0.07 + 0.12 * azar(k), ['#6d8244', '#83904f', '#5b7038', '#8d8a52'][k % 4]); }
   // Praderas: tapan las sombras y los blancos de la foto aérea junto al río y al cementerio.
-  const PRADO: P2[][] = [[[-66, 100.4], [-45, 97], [-35.4, 90.6], [-17.4, 97.8], [-2.4, 123.2], [-12, 140], [-36, 129], [-61, 111]], [[-78, 91.5], [-62, 90.2], [-62.4, 73], [-78, 78]], [[-165, 256], [-139, 252], [-127, 250], [-125, 283], [-138, 289], [-165, 289]], [[-131, -297], [-122.2, -296], [-97, -303.2], [-86, -302], [-90, -278], [-100.5, -268], [-100.2, -243], [-105.6, -243], [-106, -247], [-114, -247], [-128, -275]]];
-  for (const r of PRADO) manto(r, 0.045, '#666c47');
+  // Las praderas del río, el cementerio y la ermita las pinta el propio terreno (aparejo.ts) según la foto aérea, sin mantos de borde recto.
 }

@@ -1,3 +1,4 @@
+import RELLENOS from './rellenos.json';
 /** Bordes naturales de los suelos y registro de cables. Común a todos los pueblos. */
 import { azar } from '../datos';
 import { MAT, matiz, type Malla, type V3 } from './malla';
@@ -9,17 +10,22 @@ type P2 = [number, number];
 export const CABLES: { a: V3; b: V3; flecha: number }[] = [];
 export const anotaCable = (a: V3, b: V3, flecha: number) => { CABLES.push({ a, b, flecha }); };
 
+/** Rellenos al pie de las fachadas (scripts/pie_firmes.py): ahí el borde del firme no baja al terreno. */
+const LLENO = (RELLENOS as { p: number[] }[]).map(({ p }) => { const x = p.filter((_, k) => !(k % 2)), z = p.filter((_, k) => k % 2); return { x, z, c: [Math.min(...x), Math.max(...x), Math.min(...z), Math.max(...z)] }; });
+export const enRelleno = (X: number, Z: number) => LLENO.some(({ x, z, c }) => { if (X < c[0] || X > c[1] || Z < c[2] || Z > c[3]) return false; let s = false; for (let i = 0, j = x.length - 1; i < x.length; j = i++) if (z[i] > Z !== z[j] > Z && X < ((x[j] - x[i]) * (Z - z[i])) / (z[j] - z[i]) + x[i]) s = !s; return s; });
+
 /** Remate de un firme: canto gastado y arcén de tierra que baja hasta meterse en el terreno.
  *  `arriba` es el borde del firme ya colocado; `fuera(k)`, hacia dónde cae; `salta(x, z)`, dónde no hace falta; `junto(x, z)`, dónde sigue otro firme y la caída va del mismo material. */
 export function faldon(m: Malla, arriba: V3[], fuera: (k: number) => P2, suelo: Suelo, color: string, mat: number, sem = 0, salta?: (x: number, z: number) => boolean, tierra = '#80766a', junto?: (x: number, z: number) => boolean) {
   const f = arriba.map((p, k) => {
     const [nx, nz] = fuera(k), r = azar(sem * 13 + k * 7), a = 0.05 + 0.07 * r, w = 0.3 + 0.35 * azar(sem * 5 + k * 3), x = p[0] + nx * w, z = p[2] + nz * w, s = suelo(x, z);
-    return { p, me: [p[0] + nx * a, p[1] - 0.025, p[2] + nz * a] as V3, pie: [x, Math.min(p[1] - 0.03, s - 0.03), z] as V3, no: p[1] - s > 0.9 || !!salta?.(x, z), une: !!junto?.(x, z) };
+    return { p, me: [p[0] + nx * a, p[1] - 0.025, p[2] + nz * a] as V3, pie: [x, Math.min(p[1] - 0.03, s - 0.03), z] as V3, no: p[1] - s > 0.9 || !!salta?.(x, z), une: !!junto?.(x, z), lleno: enRelleno(p[0] + nx * 0.16, p[2] + nz * 0.16) };
   });
   for (let k = 0; k + 1 < f.length; k++) {
     const a = f[k], b = f[k + 1]; if (a.no && b.no) continue;
     m.con(mat, () => m.quad(a.p, b.p, b.me, a.me, matiz(color, azar(sem + k), 0.1), [0, 1, 0]));
     const une = a.une || b.une;
+    if (a.lleno && b.lleno && !une) continue; // el hueco hasta la pared ya lleva su relleno
     m.con(une ? mat : MAT.tierra, () => m.quad(a.me, b.me, b.pie, a.pie, matiz(une ? color : tierra, azar(sem * 3 + k), une ? 0.1 : 0.12), [0, 1, 0]));
   }
 }

@@ -328,11 +328,12 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     // La foto dice cuánta hierba hay; el borde lo pone un ruido fino, para que salgan corros de hierba y calvas de tierra y no un difuminado.
     float n1 = nubes(lad * 0.9), n2 = nubes(lad * 3.1 + 9.);
     s.c *= mix(1., 0.86 + 0.14 * n1 + 0.14 * n2, cerca);
-    float verde = smoothstep(-0.05, 0.05, mix(s.c.g - max(s.c.r, s.c.b) * 0.97, hierba, 0.5));
+    // En proporción a la luz de la foto: el prado agostado o en sombra también es hierba.
+    float verde = smoothstep(-0.12, 0.1, hierba / max(dot(o1, vec3(0.3, 0.6, 0.1)), 0.02));
     float corro = smoothstep(0.38, 0.62, verde * 0.62 + (n1 - 0.5) * 0.75 + (n2 - 0.5) * 0.65 + 0.19);
     verde = mix(verde, corro, cerca);
     float lz = dot(s.c, vec3(0.3, 0.6, 0.1));
-    s.c = mix(s.c, lz * mix(vec3(1.16, 0.97, 0.72), vec3(0.64, 0.8, 0.5), verde), cerca * 0.7);
+    s.c = mix(s.c, lz * mix(vec3(1.16, 0.97, 0.72), vec3(0.52, 0.68, 0.38), verde), cerca * mix(0.7, 0.8, verde));
     s.uv = lad / 2.;
     float lej = smoothstep(90., 10., distance(w, cameraPosition));
     s.c *= mix(granoVario(s.uv, 11., 0.75 * lej), granoVario(s.uv, 12., 0.7 * lej), verde);
@@ -342,7 +343,7 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     s.rel = mix(texture(tRelieve, vec3(s.uv, 11.)).rgb, texture(tRelieve, vec3(s.uv, 12.)).rgb, verde);
     s.fuerza = 0.9 * lej; s.rug = 0.95; return s;
   }
-  else if (m == 10) { capa = 12.; t = 1.7; f = 0.95; rel = 0.9; s.c *= 0.82 + 0.34 * nubes(w.xz * 0.35); }
+  else if (m == 10) { capa = 12.; t = 1.7; f = 0.95; rel = 0.9; float hh = nubes(w.xz * 0.35); s.c *= (0.82 + 0.34 * hh) * mix(vec3(1.), vec3(1.18, 1.07, 0.86), smoothstep(0.4, 0.75, nubes(w.xz * 0.6 + 5.)) * 0.8); }
   else if (m == 22) {
     // Talud de tierra: terrones y piedra suelta, con hierba donde la pendiente deja que agarre.
     float lej = smoothstep(120., 12., dis), man = nubes(w.xz * 0.16 + 5.), fino = nubes(w.xz * 0.7);

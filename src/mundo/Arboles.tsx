@@ -14,18 +14,23 @@ const E: (Especie & { escala: number })[] = [
   { alto: 2.7, copa: [0.5, 2.6, 0.5], tronco: 0.5, grueso: 0.09, verde: '#587545', corteza: '#5d4c3c', celda: 2, ramos: 110, tam: 0.33, ramas: 0, escala: 2.1 },
   { alto: 1.9, copa: [1.35, 1.0, 1.35], tronco: 0.8, grueso: 0.13, verde: '#718c4c', corteza: '#5a4736', celda: 2, ramos: 95, tam: 0.42, ramas: 6, escala: 1.5 },
 ];
+// Los tipos 5 a 8 los pone scripts/verde.py: abeto, árbol descabezado de carretera y copa pequeña de hoja rojiza (paseo de San Vitores); el 8 es una copa abierta, más ancha que alta.
+const ANCHO: Especie = { alto: 2.45, copa: [1.45, 1.0, 1.45], tronco: 1.15, grueso: 0.12, verde: '#8aa456', corteza: '#6a5a48', celda: 0, ramos: 105, tam: 0.45, ramas: 7 };
+const ROJIZO: Especie = { ...E[0], verde: '#b0705a', corteza: '#55443a' };
 // Plátanos podados de la plaza San Vitores.
 const PLAZA = PLATANOS;
-/** Los tres abetos vistos en las fotos: junto al río, dentro del cementerio y junto a la calle Real. [x, z, talla] */
-const ABETOS: number[][] = [[-13.5, 141, 2.75], [-145.3, 273.4, 2.9], [35.6, -86.3, 1.75]];
+/** Los abetos vistos en las fotos: dentro del cementerio y junto a la calle Real. [x, z, talla]. El de la ribera se fue con la chopera: no está en las fotos aéreas de 2020 y 2023. */
+const ABETOS: number[][] = [[-143.9, 275.3, 2.5], [35.6, -86.3, 1.75]];
 const MAX = 260;
 
 export function Arboles({ datos, suelo }: { datos: Datos; suelo: (x: number, z: number) => number }) {
   const tipos = useMemo(() => {
     const todos = (datos.arboles ?? []).filter((a) => !PLAZA.some(([x, z]) => Math.hypot(a[0] - x, a[1] - z) < 5));
     return [...E.map((e, t) => ({ e: e.escala, cerca: arbol(e, true, 11 + t), lejos: arbol(e, false, 11 + t), lista: todos.filter((a) => a[3] === t) })),
-      { e: 1.6, cerca: abeto(true), lejos: abeto(false), lista: ABETOS },
-      { e: 1, cerca: podado(true), lejos: podado(false), lista: PLAZA.map(([x, z]) => [x, z, 1.6, 5]) }];
+      { e: 1.6, cerca: abeto(true), lejos: abeto(false), lista: [...ABETOS, ...todos.filter((a) => a[3] === 5)] },
+      { e: 1, cerca: arbol(ROJIZO, true, 18), lejos: arbol(ROJIZO, false, 18), lista: todos.filter((a) => a[3] === 7) },
+      { e: 1.6, cerca: arbol(ANCHO, true, 19), lejos: arbol(ANCHO, false, 19), lista: todos.filter((a) => a[3] === 8) },
+      { e: 1, cerca: podado(true), lejos: podado(false), lista: [...PLAZA.map(([x, z]) => [x, z, 1.6, 6]), ...todos.filter((a) => a[3] === 6)] }];
   }, [datos]);
   useFrame((_, dt) => { viento.value += Math.min(dt, 0.1); });
   return <>{tipos.map((t, i) => t.lista.length > 0 && <Tipo key={i} {...t} suelo={suelo} />)}</>;
@@ -37,10 +42,10 @@ function Tipo({ cerca, lejos, e, lista, suelo }: { cerca: BufferGeometry; lejos:
   const R = TACTIL ? 24 : 45, FIN = TACTIL ? 450 : 900;
   const { m, c } = useMemo(() => {
     const m = new Float32Array(lista.length * 16), c = new Float32Array(lista.length * 3), mt = new Matrix4(), q = new Quaternion(), eje = new Vector3(0, 1, 0), k = new Color();
-    lista.forEach(([x, z, r], i) => {
+    lista.forEach(([x, z, r, , alto], i) => {
       const t = azar(x * 31 + z), s = (r / 1.6) * e;
       q.setFromAxisAngle(eje, t * Math.PI * 2);
-      mt.compose(new Vector3(x, suelo(x, z), z), q, new Vector3(s, s * (0.88 + t * 0.3), s)).toArray(m, i * 16);
+      mt.compose(new Vector3(x, suelo(x, z), z), q, new Vector3(s, s * (alto ? alto * (0.95 + t * 0.1) : 0.88 + t * 0.3), s)).toArray(m, i * 16);
       k.setRGB(0.86 + azar(z * 3 + x) * 0.3, 0.88 + t * 0.24, 0.85 + t * 0.15).toArray(c, i * 3);
     });
     return { m, c };
