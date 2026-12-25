@@ -8,6 +8,8 @@ export type Edificio = {
 export type Fachada = {
   /** cu: cubierta de placa ondulada gris o de pizarra en vez de teja. */
   cu?: 'placa' | 'pizarra';
+  /** ps: cuánto baja la persiana en todas las ventanas de ese lado (0 a 1), leído en la foto. sc: 1 si el contador va colocado a mano. */
+  ps?: number; sc?: number;
   /** ca: tejado a cuatro aguas; 1 sobre la propia planta o el rectángulo común de una casa partida. av: 1 si las ventanas acaban en arco. */
   ca?: 1 | number[]; av?: number;
   m: string; c: string; k: string; b?: number; arco?: number; z?: number; e?: string; frente?: number[]; h?: string;

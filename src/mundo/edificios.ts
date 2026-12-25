@@ -394,7 +394,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         if (aMedida) aMedida.fachada(m, P, { g: (sv) => suelo(p[0] + ux * sv + uz * 0.6, p[1] + uz * sv - ux * 0.6), ale });
         else if (conFachada && a === principal && decorada) decorada(m, dm, P, suelo(p[0] + ux * L / 2 + uz * 0.6, p[1] + uz * L / 2 - ux * 0.6), ale, ctx.cortes, f.c);
         else if (conFachada) fachada(dm, P, ctx, a === principal);
-        if (anillo === ext) (PIEZAS[e.id] ?? SUELTAS[e.id])?.(m, dm, P, { g: (sv) => suelo(p[0] + ux * sv + uz * 0.6, p[1] + uz * sv - ux * 0.6), ale, vuelo, segs: segmentos });
+        if (anillo === ext) (PIEZAS[e.id] ?? SUELTAS[e.id])?.(m, dm, P, { g: (sv) => suelo(p[0] + ux * sv + uz * 0.6, p[1] + uz * sv - ux * 0.6), ale, vuelo, segs: segmentos, cortes: ctx.cortes });
         if (conFachada && !aMedida && !(decorada && a === principal) && L > 2.2 && !nave) {
           // Placas solares vistas en la foto aérea, apoyadas en el faldón.
     for (const [x0, z0, x1, z1] of f.sol ?? []) dm.con(MAT.placa, () => {
@@ -444,7 +444,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
           trozos = corte(corte(trozos, hq.s0), hq.s1);
         }
         const fuera: V3 = [uz, 0, -ux];
-        const qe = anillo === ext && esquinas ? (esq(anillo, a) ? 10 : 0) + (esq(anillo, (a + 1) % anillo.length) ? 20 : 0) : 0;
+        const qe = anillo === ext && esquinas && !(lado?.f && f.q === 0) ? (esq(anillo, a) ? 10 : 0) + (esq(anillo, (a + 1) % anillo.length) ? 20 : 0) : 0;
         // Esquinas de otro color («qc» con «q»): van como piezas, porque el dibujo del muro solo conoce el color arena.
         const qq = f.qc && f.q === 1 && !aMedida ? 0 : qe;
         if (qe && !qq && !medianera) {
@@ -717,8 +717,10 @@ function compuesta(m: Malla, P: Pared, c: Ctx, h: string, g: (s: number) => numb
     const [a, b] = q.y!, gs = g(q.s), y0 = gs + a, y1 = gs + b;
     if (t === 'L') panoLadrillo(m, P, q.s - q.w / 2, q.s + q.w / 2, y0, y1, c);
     else if (t === 'P') puertaCasa(m, P, q.s, y0, c, false, false, q.w, true, b - a);
+    // «X»: solo el hueco, porque la carpintería va hecha a mano (sebastianas.ts); con el pie en 0 es una puerta. «W»: ventana sin alféizar.
+    else if (t === 'X') { const x: Hueco = { a: q.s - q.w / 2, b: q.s + q.w / 2, y0: a === 0 ? y0 + 0.04 : y0, y1 }; if (a === 0) { x.paso = true; pisar(P, x, g, ale - 0.12); } c.cortes.push(x); }
     else if (t !== '_') {
-      const v = ventana(m, P, q.s, y0, y1, q.w, c, { reja: t === 'R', persiana: t !== 'v', alfeizar: t !== 'B' && t !== 'v', medida: true, balcon: t === 'B', liso: q.liso });
+      const v = ventana(m, P, q.s, y0, y1, q.w, c, { reja: t === 'R', persiana: t !== 'v', alfeizar: t !== 'B' && t !== 'v' && t !== 'W', medida: true, balcon: t === 'B', liso: q.liso });
       if (v && t === 'F') reja(m, P, v.a, v.b, v.y0 + 0.05, v.y0 + Math.min(1, (v.y1 - v.y0) * 0.48), 0.07);
       if (v && t === 'B') { const h = q.b ? q.b / 2 - 0.28 : 0.5; balcon(m, P, q.s - h, q.s + h, v.y0, c.mm); }
     }
@@ -810,9 +812,9 @@ function ventana(m: Malla, P: Pared, s: number, y0: number, y1: number, w: numbe
   const rc = c.f.rc && !o.liso ? (c.f.rc === 'piedra' ? SILLAR_CLARO : c.f.rc) : '';
   if (rc && c.f.ar === 1) arcoRebajado(m, P, h, 0.14, rc);
   if (rc) recercado(m, P, h, 0.14, rc, !o.alfeizar && y1 - y0 > 1.8);
-  else if (c.piedra) m.con(MAT.piedra, () => P.caja(m, h.a - 0.16, h.b + 0.16, y1, y1 + 0.2, 0, 0.02, SILLAR_CLARO));
+  else if (c.piedra && !c.f.sc) m.con(MAT.piedra, () => P.caja(m, h.a - 0.16, h.b + 0.16, y1, y1 + 0.2, 0, 0.02, SILLAR_CLARO));
   ventanaR(c.mm, m, P, h, {
-    reja: o.reja, persiana: o.persiana && !c.f.sp ? o.balcon && !FIJA(c.e.id) ? (c.f.kp ? 0.98 : 0) : (c.f.e === 'mal' && t < 0.3 ? 0 : t < 0.35 ? 0.98 : t < 0.8 ? 0.25 + t * 0.5 : 0.14) : 0, colorPersiana: pers,
+    reja: o.reja, persiana: o.persiana && !c.f.sp ? c.f.ps ?? (o.balcon && !FIJA(c.e.id) ? (c.f.kp ? 0.98 : 0) : (c.f.e === 'mal' && t < 0.3 ? 0 : t < 0.35 ? 0.98 : t < 0.8 ? 0.25 + t * 0.5 : 0.14)) : 0, colorPersiana: pers,
     alfeizar: o.alfeizar ? c.alfeizar : undefined, carp: c.carp, pared: rc ? new Color(rc) : col(c, y0), prof: c.piedra ? 0.26 : 0.19, sem: P.x * 3 + P.z * 5 + s * 7 + y0,
     metal: c.f.pv === 1 || c.rnd('mt') < 0.35,
   });
@@ -866,7 +868,7 @@ function puertaCasa(m: Malla, P: Pared, s: number, g: number, c: Ctx, arco: bool
   const tp = c.f.pt ?? (c.f.e === 'mal' ? 1 : k < 0.45 ? 0 : k < 0.62 ? 1 : k < 0.85 ? 2 : c.f.h && !FIJA(c.e.id) ? 1 : 3);
   puertaR(c.mm, m, P, h, tp, c.puerta, rc ? new Color(rc) : c.pared.clone(), P.x + s * 3, c.f.kc, c.f.km);
   const xc = s + (c.rnd('ld') < 0.5 ? -1 : 1) * (w / 2 + 0.42);
-  c.cont.push([xc, g + 1.35]);
+  if (!c.f.sc) c.cont.push([xc, g + 1.35]);
 }
 
 /** Puerta en arco rebajado: siete dovelas que tapan las esquinas del hueco y jambas de sillares largos y cortos. */
