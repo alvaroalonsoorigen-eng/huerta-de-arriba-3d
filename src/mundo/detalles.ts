@@ -10,7 +10,7 @@ import R0 from './rio.json';
 import LETRAS from './letras.json';
 import { Pared } from './pared';
 import { anotaCable, faldonCerrado } from './bordes';
-import { cables } from './carpinteria';
+import { cables, bajante } from './carpinteria';
 import type { Segmento } from './edificios';
 import { fuente } from './mon/fuente';
 
@@ -259,6 +259,10 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     // Cerco de piedra de la ventana alta del costado blanco.
     { const S = frente([-31.6, 51], [-26.7, 48.5]), y = suelo(-29, 50.6) + 3.75; for (const [a, b, h0, h1] of [[2.78, 3, -0.15, 1.5], [3.6, 3.82, -0.15, 1.5], [2.78, 3.82, 1.3, 1.52], [2.78, 3.82, -0.25, 0], [2.9, 3.7, -0.95, -0.27]]) caja(S, a, b, y + h0, y + h1, 0, 0.03, PI, MAT.piedra); }
     { const P = frente([-106.6, -49.1], [-110.2, -49.4]), y = suelo(-109.8, -50.2); brazo(P, P.L - 0.35, y + 5); caja(P, P.L - 0.38, P.L - 0.32, y + 2.95, y + 3.01, 0, 0.22, GRIS, MAT.metal); m.con(MAT.plastico, () => { disco({ ...P, en: (s: number, h: number, d: number) => P.en(s + P.L - 0.35, h, d) } as Pared, 0, y + 3, 0.32, 0.22, '#c4402f'); disco({ ...P, en: (s: number, h: number, d: number) => P.en(s + P.L - 0.35, h, d) } as Pared, 0, y + 3, 0.28, 0.225, '#b9c6cc'); }); }
+    // Sebastianas 38 a 46, la hilera frente a la iglesia (foto aérea libre de Commons): farol de forja y bajantes.
+    { const A = frente([-29.9, 24.5], [-34.3, 15.1]), B = frente([-34.3, 15.1], [-36.1, 11.2]), C = frente([-37.8, 7.8], [-39.6, 3.9]), S = frente([-37.7, 27.8], [-29.9, 24.5]);
+      farol(B, 0.32, suelo(-34.1, 14.4) + 4.35); bajante(m, A, A.L - 0.12, suelo(-33.7, 15) + 0.1, 3.2, '#e6e6e2'); bajante(m, B, 0.1, suelo(-34, 14.8) + 0.1, 3.2, '#2b2b2b');
+      bajante(m, C, C.L - 0.1, suelo(-39, 3.8) + 0.1, 4.05, '#ddd3b4'); bajante(m, S, S.L - 0.14, suelo(-29.7, 25.1) + 0.1, 3.2, '#e6e6e2'); }
     brazo(frente([-43.3, 35.7], [-54.8, 41.8]), 7.6, suelo(-50.5, 38.6) + 6); farol(frente([-6.4, 16.4], [0.7, 28.1]), 0.45, suelo(-7, 16.9) + 5);
     farola(-132.6, -92, [-128.6, -89.3], 7, false); { const x = -73.2, z = 31.7, y = suelo(x, z); palo(x, z, 3.3, 0.09, GRIS); palo(x, z, 0.4, 0.2, GRIS); fernandina(x, y + 3.3, z, 1.15); }
     // Haz de cables grapado bajo el alero de 3130704.
