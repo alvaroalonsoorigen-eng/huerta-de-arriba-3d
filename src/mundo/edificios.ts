@@ -3,6 +3,7 @@ import { azar, caja, dentro, registrarSuelo, type Calle, type Datos, type Edific
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
 import { PIEZAS, SUELTAS } from './casas';
+import { caraPlaza, fichasPlaza } from './plazacasas';
 import { PIZARRA } from './kit';
 import { ACERAS, firme } from './calles';
 import { esMonumento, mallaMonumentos } from './monumentos';
@@ -234,7 +235,7 @@ export function abrirSala(d: Datos | undefined, segs: Segmento[], sala: [number,
 }
 
 export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) => number, datos?: Datos) {
-  prepararAlzada(datos); HUECOS.length = 0;
+  prepararAlzada(datos); HUECOS.length = 0; fichasPlaza(eds);
   const m = new Malla();
   const segmentos: Segmento[] = [];
   // Donde no hay medida del láser y la foto enseña más de lo que cabe bajo el alero supuesto, el alero sube lo justo (1,3 m como mucho).
@@ -393,9 +394,12 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         const P = new Pared(p[0], p[1], ux, uz, L);
         if (aMedida) aMedida.fachada(m, P, { g: (sv) => suelo(p[0] + ux * sv + uz * 0.6, p[1] + uz * sv - ux * 0.6), ale });
         else if (conFachada && a === principal && decorada) decorada(m, dm, P, suelo(p[0] + ux * L / 2 + uz * 0.6, p[1] + uz * L / 2 - ux * 0.6), ale, ctx.cortes, f.c);
-        else if (conFachada) fachada(dm, P, ctx, a === principal);
+        // Casas de la plaza San Vitores dibujadas hueco a hueco (plazacasas.ts).
+        const gP = (sv: number) => suelo(p[0] + ux * sv + uz * 0.6, p[1] + uz * sv - ux * 0.6), propia = anillo === ext && !medianera && caraPlaza(e.id, m, dm, P, { g: gP, techo: (sv) => alto(p[0] + ux * sv, p[1] + uz * sv), ale, cortes: ctx.cortes, pisar: (h) => pisar(P, h, gP, ale - 0.12) });
+        if (propia) anota(dm, P, ctx, gP);
+        else if (!aMedida && conFachada && !(a === principal && decorada)) fachada(dm, P, ctx, a === principal);
         if (anillo === ext) (PIEZAS[e.id] ?? SUELTAS[e.id])?.(m, dm, P, { g: (sv) => suelo(p[0] + ux * sv + uz * 0.6, p[1] + uz * sv - ux * 0.6), ale, vuelo, segs: segmentos, cortes: ctx.cortes });
-        if (conFachada && !aMedida && !(decorada && a === principal) && L > 2.2 && !nave) {
+        if (conFachada && !propia && !aMedida && !(decorada && a === principal) && L > 2.2 && !nave) {
           // Placas solares vistas en la foto aérea, apoyadas en el faldón.
     for (const [x0, z0, x1, z1] of f.sol ?? []) dm.con(MAT.placa, () => {
       const nx = Math.max(1, Math.round((x1 - x0) / 1.02)), nz = Math.max(1, Math.round((z1 - z0) / 1.7)), ax = (x1 - x0) / nx, az = (z1 - z0) / nz;
