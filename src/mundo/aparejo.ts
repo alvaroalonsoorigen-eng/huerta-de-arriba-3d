@@ -121,12 +121,12 @@ Sup monumento(vec3 c, vec4 a, vec3 w, vec3 n, float tipo) {
 Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
   Sup s; s.c = c; s.rel = vec3(0.5, 0.5, 0.9); s.fuerza = 0.; s.rug = 0.9; s.met = 0.; s.uv = vec2(0.);
   float tipo = floor(a.z + 0.5);
-  if (tipo > 40.5 && tipo != 51.) return monumento(c, a, w, n, tipo);
+  if (tipo > 40.5 && tipo != 51. && tipo != 53.) return monumento(c, a, w, n, tipo);
   if (tipo > 0.5) {
     float u = a.x, v = a.y, pie = a.w, L = 1e3;
     float esq = floor(tipo / 10.); tipo -= esq * 10.;
     // 37: revoco deteriorado de una casa en uso, con pocas calvas; el 7 a secas es el de las ruinas.
-    bool leve = esq > 2.5 && tipo > 6.5, bloque = esq > 4.5; if (leve || bloque) esq = 0.;
+    bool leve = esq > 2.5 && tipo > 6.5, arido = esq > 4.5 && tipo == 3., bloque = esq > 4.5 && !arido; if (leve || bloque || arido) esq = 0.; // 53: revoco de árido grueso proyectado
     if (esq > 0.5) { L = a.w; pie = -999.; }
     vec2 q = vec2(u, v);
     float capa = 0., t = 2.4, f = 0.9, rel = 0.8;
@@ -153,6 +153,13 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     s.rel = relie(s.uv, capa).rgb;
     if (revoco) {
       s.c *= 0.93 + 0.13 * nubes(q * 0.7);
+      if (arido) {
+        // Árido grueso proyectado: granos de uno a tres centímetros, claros y oscuros, que de lejos se funden en un moteado.
+        float fb = max(fwidth(u), fwidth(v)), nit = smoothstep(0.03, 0.006, fb), g1 = ruido(q * 54.), g2 = ruido(q * 95. + 7.), e = 0.006;
+        s.c *= mix(1., 0.7 + 0.42 * g1 + 0.24 * g2, nit) * (0.95 + 0.1 * ruido(q * 7.));
+        s.c = mix(s.c, vec3(0.58, 0.46, 0.29), 0.45 * nit * step(0.86, h21(floor(q * 48.) + floor(3. * vec2(g1, g2)))));
+        s.rel = vec3(0.5 + 1.1 * nit * vec2(ruido((q + vec2(e, 0.)) * 54.) - g1, ruido((q + vec2(0., e)) * 54.) - g1), 0.96); s.fuerza = 1.5;
+      }
       if (tipo == 7.) {
         // Revoco viejo: asoma la mampostería por donde se ha caído, más cerca del suelo.
         float alto = pie > -900. ? clamp((v - pie) / 4., 0., 1.) : 0.6;
@@ -320,7 +327,8 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     vec3 o = mix(texture(tLejos, ul).rgb, o1, enO);
     // De cerca la foto aérea solo da el tono general: sus manchas borrosas se cambian por grano nítido, y se templan blancos y amarillos.
     vec3 lisa = mix(textureLod(tLejos, ul, 1.).rgb, textureLod(tOrto, uo, 5.).rgb, enO);
-    if (talud) o = mix(o, lisa, cerca); // de la foto, en la pared, solo el tono
+    // De la foto, en la pared, solo el tono. Entra poco a poco con la cuesta: de golpe dejaba triángulos de otro color en los taludes.
+    o = mix(o, lisa, cerca * smoothstep(0.72, 0.4, ny)); if (ny > 0.45) lad = w.xz;
     float hierba = o.g - max(o.r, o.b) * 0.97;
     o = mix(o, mix(o, lisa, 0.85), cerca);
     float lu = dot(o, vec3(0.3, 0.6, 0.1)); o *= mix(1., min(1., 0.36 / max(lu, 0.01)), cerca * 0.8);
@@ -329,7 +337,9 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     o = mix(o, dot(o, vec3(0.3, 0.6, 0.1)) * vec3(1.08, 1., 0.86), smoothstep(-0.01, 0.03, o.b - min(o.r, o.g) * 0.97));
     s.c = mix(o, mix(o * 1.12, c, 0.14), cerca) * 0.95;
     // La foto dice cuánta hierba hay; el borde lo pone un ruido fino, para que salgan corros de hierba y calvas de tierra y no un difuminado.
-    float n1 = nubes(lad * 0.9), n2 = nubes(lad * 3.1 + 9.);
+    // Los corros siguen el sitio y no la cara: con lad cambiaban de golpe entre dos triángulos en cuesta y la hierba salía en picos rectos.
+    vec2 lc = w.xz + w.y * vec2(0.7, 0.45);
+    float n1 = nubes(lc * 0.9), n2 = nubes(lc * 3.1 + 9.);
     s.c *= mix(1., 0.86 + 0.14 * n1 + 0.14 * n2, cerca);
     // En proporción a la luz de la foto: el prado agostado o en sombra también es hierba.
     float verde = smoothstep(-0.12, 0.1, hierba / max(dot(o1, vec3(0.3, 0.6, 0.1)), 0.02));

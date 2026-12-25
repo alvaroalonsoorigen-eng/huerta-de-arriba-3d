@@ -86,6 +86,13 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
     porton = Math.max(mw + 0.15, Math.min(total - mw - 0.15, porton)) - mw;
   } else if (!tt.porton && !tt.tipo && total > 7 && azar(id + 'p') < 0.5) porton = 1.5 + azar(id + 'pp') * (total - 4.5);
 
+  // Codo a inglete: muro y remate de los dos tramos acaban en las mismas esquinas. Antes se montaba uno sobre otro y la albardilla enseñaba una muesca.
+  const inglete = (k: number): [number, number] | null => {
+    if (remate === 'piedras' || k <= 0 || k >= pts.length - 1 || largos[k - 1] < grueso || largos[k] < grueso) return null;
+    const [x, z] = pts[k], ax = (x - pts[k - 1][0]) / largos[k - 1], az = (z - pts[k - 1][1]) / largos[k - 1], bx = (pts[k + 1][0] - x) / largos[k], bz = (pts[k + 1][1] - z) / largos[k];
+    const c = 1 + ax * bx + az * bz;
+    return c < 0.5 ? null : [(az + bz) / c, -(ax + bx) / c];
+  };
   let acum = 0;
   for (let k = 0; k + 1 < pts.length; k++) {
     const [ax, az] = pts[k], [bx, bz] = pts[k + 1], L = largos[k];
@@ -95,7 +102,8 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
     const p0: [number, number] = [ax - ux * e0, az - uz * e0], p1: [number, number] = [bx + ux * e1, bz + uz * e1];
     const g0 = suelo(ax, az), g1 = suelo(bx, bz); // cota del vértice: los dos tramos casan sin escalón
     const ya = g0 + alto, yb = g1 + alto;
-    const P = (p: [number, number], s: number, y: number): V3 => [p[0] + nx * s, y, p[1] + nz * s];
+    const i0 = inglete(k), i1 = inglete(k + 1);
+    const P = (p: [number, number], s: number, y: number): V3 => p === p0 && i0 ? [ax + i0[0] * s, y, az + i0[1] * s] : p === p1 && i1 ? [bx + i1[0] * s, y, bz + i1[1] * s] : [p[0] + nx * s, y, p[1] + nz * s];
     if (alto > 0.05) {
       m.marco = marco ? { ox: ax, oz: az, ux, uz, tipo: marco, L } : null;
       for (const s of [h, -h]) m.quad(P(p0, s, g0 - 0.6), P(p1, s, g1 - 0.6), P(p1, s, yb), P(p0, s, ya), cMuro, [nx * s, 0, nz * s]);

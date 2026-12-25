@@ -19,7 +19,7 @@ casas = unary_union([Polygon(par(e['p'])).buffer(0) for e in d['edificios']]); c
 muros = unary_union([LineString(par(t)).buffer(.2, cap_style=2, join_style=2) for t in d['tapias'] if len(t) > 3])
 eje = lambda c: LineString([(c['p'][k], c['p'][k + 2]) for k in range(0, len(c['p']), 3)])
 ruta = unary_union([eje(c).buffer(c['ancho'] / 2 + .4, cap_style=2) for c in d['calles'] if c['tipo'] in ('primary', 'secondary', 'tertiary')])   # las carreteras tienen cuneta
-veda = unary_union([Polygon(par(s['p'])).buffer(0) for s in d['parcelas']['suelos']] + [eje(c).buffer(c['ancho'] / 2 + 1.5) for c in d['calles'] if c['id'] == 309075196] + [box(-59, -107, -38, -90)])   # calle San Juan y plaza La Fuente: ya remates a mano
+veda = unary_union([Polygon(par(s['p'])).buffer(0) for s in d['parcelas']['suelos']] + [eje(c).buffer(c['ancho'] / 2 + 1.5) for c in d['calles'] if c['id'] == 309075196] + [box(-59, -107, -38, -90), box(-44.6, -109.4, -42.6, -106.8)])   # calle San Juan y plaza La Fuente: ya remates a mano
 f = firme.intersection(cerca).difference(ruta); solido = unary_union([casas, muros])
 nuevo = unary_union([f, solido]).buffer(PARED, quad_segs=3).buffer(-PARED, quad_segs=3).difference(casas.buffer(-.08, join_style=2)).difference(muros.buffer(-.08)).difference(firme).difference(veda).difference(ruta)
 nuevo = nuevo.intersection(f.buffer(1.3))

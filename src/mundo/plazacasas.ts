@@ -268,7 +268,7 @@ export function caraPlaza(id: string, m: Malla, d: Malla, P: Pared, o: Obra): bo
 /** Lo que la foto corrige en la ficha general de cada casa: revoco o piedra, esquinas, alero y altura de la nave. */
 export function fichasPlaza(eds: Edificio[]) {
   const pon = (id: string, f: Partial<NonNullable<Edificio['fachada']>>, e: Partial<Edificio> = {}) => { const q = eds.find((v) => v.id === V9(id)); if (q?.fachada) { Object.assign(q.fachada, f); Object.assign(q, e); } };
-  pon('3329306_part1', { q: 0, no: undefined, c: '#857762', otras: [{ frente: [-5.6, -21.7, -3.6, -28.7], h: '_', c: '#c3b69e', m: 'r' }, { frente: [-9.6, -34.5, -12.3, -23.8], h: 'V _ P _ _/V V V _ _/V _ V _ _' }] });
+  pon('3329306_part1', { m: 'g', q: 0, no: undefined, c: '#968972', otras: [{ frente: [-5.6, -21.7, -3.6, -28.7], h: '_', c: '#c3b69e', m: 'r' }, { frente: [-9.6, -34.5, -12.3, -23.8], h: 'V _ P _ _/V V V _ _/V _ V _ _' }] });
   pon('3329904_part1', { q: 0, no: undefined, bc: undefined, c: '#a39282', ca: 1, otras: [{ frente: [-3.1, -11.7, -1.2, -7.2], h: '_', c: '#a08a72', m: 'm' }] });
   pon('3329903_part1', { no: undefined, al: 'madera', c: '#a38d70' }); pon('3329901_part1', { no: undefined });
   pon('3329408_part1', { no: undefined, bc: undefined, q: 0, c: '#8f7a66', al: 'madera' }, { eje: [0.979, -0.205] }); // el alero con canes corre sobre la puerta: la cumbrera va paralela a esa fachada

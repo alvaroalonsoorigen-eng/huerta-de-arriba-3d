@@ -30,6 +30,15 @@ function deshilacha(r: P2[], vecino: (x: number, z: number) => number): P2[] {
     }).flat();
   });
 }
+/** Redondea las esquinas que no están contra una casa ni una tapia: un huerto en punta sobre la tierra parecía un retal. */
+function redondea(r: P2[], pared: (x: number, z: number) => boolean): P2[] {
+  return r.flatMap((b, k): P2[] => {
+    const a = r[(k + r.length - 1) % r.length], c = r[(k + 1) % r.length], la = Math.hypot(a[0] - b[0], a[1] - b[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]), co = ((a[0] - b[0]) * (c[0] - b[0]) + (a[1] - b[1]) * (c[1] - b[1])) / (la * lc || 1);
+    if (co < -0.6 || Math.min(la, lc) < 1.5 || pared(...b)) return [b];
+    const t = Math.min(1.8, Math.min(la, lc) * 0.4), p: P2 = [b[0] + ((a[0] - b[0]) / la) * t, b[1] + ((a[1] - b[1]) / la) * t], q: P2 = [b[0] + ((c[0] - b[0]) / lc) * t, b[1] + ((c[1] - b[1]) / lc) * t];
+    return [0, 0.25, 0.5, 0.75, 1].map((e): P2 => [0, 1].map((i) => (1 - e) ** 2 * p[i] + 2 * e * (1 - e) * b[i] + e * e * q[i]) as P2);
+  });
+}
 const MANTO = { prado: ['#4d5638', MAT.hierba], seco: ['#706c4c', MAT.hierba], huerto: ['#5a4835', MAT.terron], labrado: ['#5b4e3a', MAT.tierra], solar: ['#a89f8c', MAT.barro], tierra: ['#84705a', MAT.tierra], patio: ['#a29e95', MAT.hormigon] } as const;
 /** Suelos que la hierba invade por el linde. */
 const BLANDO = new Set(['huerto', 'labrado', 'tierra', 'solar']);
@@ -46,9 +55,10 @@ export function mallaParcelas(d: Datos, suelo: Suelo) {
   const manto = new Malla(), piezas = new Malla(), segmentos: [number, number, number, number][] = [], q = d.parcelas;
   if (!q) return { manto, piezas, segmentos };
   const { x0, z0, paso } = d.casco;
+  const junto = (x: number, z: number) => [...d.edificios.map((e) => e.p)].some((p) => { const b = caja(p); return x > b.x0 - 1 && x < b.x1 + 1 && z > b.z0 - 1 && z < b.z1 + 1 && borde(x, z, p) < 0.8; }) || (d.tapias ?? []).some((t) => { for (let k = 0; k + 3 < t.length; k += 2) if (borde(x, z, [t[k], t[k + 1], t[k + 2], t[k + 3]]) < 0.8) return true; return false; });
   q.suelos.forEach((s, n) => {
     // El borde de la hierba se deshilacha hacia dentro; los mantos que pisan firme (`sobre`) van contra un cierre y siguen rectos.
-    const r = (s.t === 'prado' || s.t === 'seco') && (!s.sobre || s.roto) ? deshilacha(pares(s.p), (x, z) => { const o = q.suelos.find((o) => o !== s && Math.abs(borde(x, z, o.p)) < 0.35); return !o ? 1 : BLANDO.has(o.t) ? -1 : 0; }) : pares(s.p), b = caja(s.p);
+    const r = (s.t === 'prado' || s.t === 'seco') && (!s.sobre || s.roto) ? deshilacha(pares(s.p), (x, z) => { const o = q.suelos.find((o) => o !== s && Math.abs(borde(x, z, o.p)) < 0.35); return !o ? 1 : BLANDO.has(o.t) ? -1 : 0; }) : s.t === 'huerto' || s.t === 'labrado' ? redondea(pares(s.p), (x, z) => junto(x, z) || q.suelos.some((o) => o !== s && borde(x, z, o.p) < 0.5)) : pares(s.p), b = caja(s.p);
     {
       // Se corta por los mismos triángulos que el terreno: así apoya entero, sin hundirse ni flotar.
       const [color, mat] = MANTO[s.t], tris = ShapeUtils.triangulateShape(r.map((p) => new Vector2(...p)), []).map((t) => t.map((i) => r[i]));

@@ -17,6 +17,12 @@ export function cotaOriginal(x: number, z: number) {
 export const CRUCE: [number, number][] = [[-49.8, 68.6], [-46.9, 76], [-45.4, 81], [-45.2, 84.6], [-51, 89.9], [-53.4, 90.6], [-60, 91.3], [-72, 93.6], [-72, 98.8], [-66.5, 98.9], [-57.5, 98], [-50, 97], [-44.5, 95.7], [-38.2, 91.9], [-36, 89.6], [-31, 89.6], [-19, 96.8], [-15.6, 91.8], [-24, 85.6], [-29.6, 81], [-32.6, 78.2], [-30.9, 73.4], [-29.8, 64.6], [-31.4, 62.4], [-36.9, 65], [-40.6, 67.1], [-45.1, 70.1], [-46.2, 68.9]];
 /** Explanada de la casa de la escalera, sostenida por el muro de hormigón del río. */
 export const RELLANO: [number, number][] = [[-47.4, 74], [-45.2, 81], [-45, 84.9], [-46.6, 84.5], [-51.2, 83.6], [-55.4, 81.7], [-60, 79.7], [-61, 76], [-56, 71]];
+/** Cota de esa explanada: a ras de la carretera en el borde y, junto a la casa, al nivel de la cochera, 1,2 m más abajo (medido en Street View, marzo de 2025). */
+export function cotaRellano(x: number, z: number) {
+  const y = cotaOriginal(x, z), v = (x + 48.5) * 0.538 - (z - 78.4) * 0.843; let l = 1e9;
+  CRUCE.forEach((a, k) => { const b = CRUCE[(k + 1) % CRUCE.length], ux = b[0] - a[0], uz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz))); l = Math.min(l, Math.hypot(a[0] + ux * t - x, a[1] + uz * t - z)); });
+  const r = Math.max(0, Math.min(1, (2.7 - v) / 2.4, (l - 0.5) / 2.2)), k = r * r * (3 - 2 * r); return y + (Math.min(y, -7.24) - y) * k;
+}
 /** Losa de la marquesina y pie de las señales, a la cota de la carretera. */
 export const PARADA: [number, number][] = [[-38.6, 91.6], [-36, 89.3], [-31, 89.3], [-29.6, 91.6], [-32.4, 95.6], [-35.4, 94.2], [-38.2, 94.6]];
 /** Margen sur de la carretera junto al puente, hasta la valla del parque: a su cota, no a la del cauce excavado (quedaba una zanja en V). */
@@ -30,7 +36,7 @@ export function suelosPropios(d: Datos) {
   registrarSuelo(d, { x0: Math.min(...xs) - 1, x1: Math.max(...xs) + 1, z0: Math.min(...zs) - 1, z1: Math.max(...zs) + 1, dentro: (x, z) => dentro(x, z, p) || junto(CRUCE, x, z, 0.75), y: cotaOriginal }, true);
   registrarSuelo(d, { x0: -55, x1: -44, z0: 95, z1: 101, dentro: (x, z) => dentro(x, z, MARGEN.flat()) || junto(MARGEN, x, z, 0.1), y: cotaOriginal });
   registrarSuelo(d, { x0: -39, x1: -29, z0: 89, z1: 96, dentro: (x, z) => dentro(x, z, PARADA.flat()) || junto(PARADA, x, z, 0.1), y: cotaOriginal });
-  registrarSuelo(d, { x0: -62, x1: -44, z0: 70, z1: 86, dentro: (x, z) => dentro(x, z, RELLANO.flat()), y: cotaOriginal });
+  registrarSuelo(d, { x0: -62, x1: -44, z0: 70, z1: 86, dentro: (x, z) => dentro(x, z, RELLANO.flat()), y: cotaRellano });
 }
 /** Nivel del agua: baja con el terreno, sin escalones. */
 const aguaBruta = (x: number, z: number) => { let s = 0, n = 0; for (let i = -6; i <= 6; i += 3) for (let j = -6; j <= 6; j += 3) if (enZonaRio(x + i, z + j)) { s += cotaOriginal(x + i, z + j); n++; } return n ? s / n - 1.72 : -999; };

@@ -217,7 +217,7 @@ for x, z, t in M:
         v = vias.cerca(x, z)
         if v and v[0] < v[3] + g * .8: continue
     libre.append([round(x, 2), round(z, 2), round(t, 2)])
-n = len(M); fila(.95, 1.7, (-54, -46), (-51.6, -60)); libre += [[round(c, 2) for c in q] for q in M[n:]]   # arbustos al oeste de 3229502: franja verde pegada a la calle, sin filtro
+n = len(M); fila(.85, 1.35, (-53.45, -46), (-51.1, -60)); libre += [[round(c, 2) for c in q] for q in M[n:]]   # arbustos al oeste de 3229502: franja verde pegada a la calle, sin filtro
 # Matojos de hierba en los lindes entre hierba y tierra de labor: la linde no queda como un corte de alfombra.
 H = []
 S = d['parcelas']['suelos']; TIERRA = {'huerto', 'labrado', 'tierra', 'solar'}

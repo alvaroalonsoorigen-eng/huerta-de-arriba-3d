@@ -1,6 +1,7 @@
 /** Iglesia de San Martín Obispo. Planta del Catastro; fachada con la foto del Catastro (2015) y las de dron de Wikimedia Commons (julio de 2025,
  *  CC BY-SA 4.0); alturas del láser del IGN (alero de la nave, 8,7 m; cumbrera, 11,5; torre, 16). El lado norte sigue lo ya comprobado en Street View.
  *  Ejes propios: s a lo largo de la fachada, de oeste a este, y t hacia el fondo. Las alturas `H…` son cotas del pueblo. */
+import { Color } from 'three';
 import { MAT, type Malla, type V3 } from '../malla';
 import type { Segmento } from '../edificios';
 import { teja } from '../carpinteria';
@@ -119,6 +120,10 @@ export function iglesia(m: Malla, d: Malla, suelo: (x: number, z: number) => num
   { const r: P2[] = [F(14.3, 11.3), F(20.8, 11.4), F(20.6, 21), F(14, 21)], HE = 6.28, HI = 8.55; choca(r); const Q = lados(r, 0, -0.85);
     for (const k of [0, 2]) Q[k].con(m, SILLAREJO, () => { const [a, b] = k ? [HE, HI - 0.1] : [HI, HE]; m.quad(Q[k].en(0, HONDO, 0), Q[k].en(Q[k].L, HONDO, 0), Q[k].en(Q[k].L, b, 0), Q[k].en(0, a, 0), OCRE, Q[k].n); });
     Q[1].con(m, SILLAREJO, () => Q[1].rect(m, 0, Q[1].L, HONDO, HE, 0, OCRE)); corre(m, r, COR.map(([v, h]): P2 => [v * 0.8, h * 0.7]), HE - 0.44, CORNISA, LABRADA, HONDO, [0, 2, 3]); corre(m, r, ZOC(0.12, 0.05), 0, GRIS, SILLAR, -0.85, [3]);
+    // Musgo del zócalo del muro este: banda verde casi negra al pie, de borde irregular, que se aclara hacia arriba (Street View, marzo de 2025).
+    Q[1].con(m, SILLAR, () => { const P = Q[1], H = [-1.6, -0.7, -0.5, -0.35, -0.2, -0.07, 0.05, 0.2, 0.34], n = Math.round(P.L / 0.2), g = (i: number, q: number) => al(Math.floor(i / q) * 3.1 + q) * (1 - (i / q) % 1) + al((Math.floor(i / q) + 1) * 3.1 + q) * ((i / q) % 1);
+      const c = (i: number, j: number) => new Color(GRIS).lerp(new Color(al(i * 1.7 + j * 5.3) > 0.45 ? '#23270f' : '#34361a'), j > 7 ? 0 : Math.max(0, Math.min(0.96, 1.3 - j * 0.15 + 0.7 * (g(i, 7) - 0.5) + 0.45 * (al(i * 2.3 + j) - 0.5))));
+      for (let i = 0; i < n; i++) for (let j = 0; j < 8; j++) { const e = (a: number, b: number) => P.en((P.L * a) / n, H[b], 0.128 - Math.max(0, H[b] - 0.05) * 0.4), k = [c(i, j), c(i + 1, j), c(i + 1, j + 1), c(i, j + 1)]; m.triC(e(i, j), e(i + 1, j), e(i + 1, j + 1), [k[0], k[1], k[2]], P.n); m.triC(e(i, j), e(i + 1, j + 1), e(i, j + 1), [k[0], k[2], k[3]], P.n); } });
     // Resto de revoco gris en lo alto del paño sur y verdugada que sigue el faldón.
     Q[0].con(m, 3, () => Q[0].fondo(m, [[1.5, 6], [2.6, 5.7], [3.6, 5.95], [4.6, 5.9], [5.4, 6.2], [5.6, 6.55], [1.5, 7.95]], 0.012, '#8f8a7c')); Q[0].con(m, LABRADA, () => Q[0].moldura(m, [[1.4, HI - 0.62], [Q[0].L, HE - 0.14]], [[0, -0.06], [0.12, -0.04], [0.14, 0.06], [0, 0.1]], CORNISA));
     for (const [P, s] of [[Q[0], Q[0].L - 0.8], [Q[1], 0], [Q[1], Q[1].L - 0.8]] as [Plano, number][]) P.con(m, SILLAR, () => P.caja(m, s, s + 0.8, HONDO, HE - 0.3, 0, 0.05, OCRE, 0.008));

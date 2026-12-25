@@ -1,11 +1,12 @@
 import { Color, ShapeUtils, Vector2, SRGBColorSpace } from 'three';
-import { azar, caja, dentro, registrarSuelo, type Calle, type Datos, type Edificio, type Fachada } from '../datos';
+import { alturaSuelo, azar, caja, dentro, registrarSuelo, type Calle, type Datos, type Edificio, type Fachada } from '../datos';
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
 import { PIEZAS, SUELTAS } from './casas';
 import { caraPlaza, fichasPlaza } from './plazacasas';
 import { PIZARRA } from './kit';
-import { ACERAS, firme } from './calles';
+import { ACERAS, firme, INTACTAS, laminaPrevia } from './calles';
+import { limpia, plano } from './lamina';
 import { esMonumento, mallaMonumentos } from './monumentos';
 import { antena, arcoRebajado, pintarForja, elegirCochera, balconR, cables, contador, placa, portonR, puertaR, recercado, reja, teja, ventanaR, type Hueco } from './carpinteria';
 
@@ -168,7 +169,7 @@ function fichas(eds: Edificio[]): Fachada[] {
   });
 }
 
-const TIPO: Record<string, number> = { s: 1, m: 2, r: 3, l: 8, L: 4, b: 5, x: 3, q: 51 };
+const TIPO: Record<string, number> = { s: 1, m: 2, r: 3, l: 8, L: 4, b: 5, x: 3, q: 51, g: 53 };
 
 type Ctx = {
   e: Edificio; f: Fachada; ale: number; vuelo: number; rnd: (k: string) => number;
@@ -235,7 +236,7 @@ export function abrirSala(d: Datos | undefined, segs: Segmento[], sala: [number,
 }
 
 export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) => number, datos?: Datos) {
-  prepararAlzada(datos); HUECOS.length = 0; fichasPlaza(eds);
+  limpia('casas'); prepararAlzada(datos); HUECOS.length = 0; fichasPlaza(eds);
   const m = new Malla();
   const segmentos: Segmento[] = [];
   // Donde no hay medida del láser y la foto enseña más de lo que cabe bajo el alero supuesto, el alero sube lo justo (1,3 m como mucho).
@@ -660,22 +661,31 @@ function fachada(m: Malla, P: Pared, c: Ctx, principal: boolean) {
 
 /** Cuánto sube el firme sobre el terreno delante de una puerta. */
 let alzada: (x: number, z: number) => number = () => 0;
+/** Calle pavimentada a menos de `r` metros de un punto: la entrada de una cochera va con su mismo firme. */
+let calleCerca: (x: number, z: number, r: number) => Calle | undefined = () => undefined;
+/** Cota real del pavimento en un punto, o nada si allí no lo hay. */
+let pavimento: (x: number, z: number) => number = () => -Infinity;
 function prepararAlzada(d?: Datos) {
   const tr = (d?.calles ?? []).flatMap((c) => { const o: { c: Calle; q: number[] }[] = []; for (let k = 0; k + 3 < c.p.length; k += 3) o.push({ c, q: [c.p[k], c.p[k + 2], c.p[k + 3], c.p[k + 5]] }); return o; });
+  calleCerca = (x, z, r) => { let v = r, o: Calle | undefined; for (const { c, q: [ax, az, bx, bz] } of tr) { if (firme(c).mat === MAT.tierra) continue; const ex = bx - ax, ez = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1))), D = Math.hypot(ax + ex * t - x, az + ez * t - z) - c.ancho / 2; if (D < v) { v = D; o = c; } } return o; };
+  const L = d ? laminaPrevia(d) : null;
+  if (d && L) pavimento = (x, z) => L.clase(x, z) >= 0 ? alturaSuelo(d, x, z) + L.alto(x, z) : -Infinity;
   alzada = (x, z) => {
-    let y = 0; for (const a of ACERAS) if (dentro(x, z, a.q)) y = Math.max(y, a.sobre);
+    let y = 0; if (L && L.clase(x, z) >= 0) y = L.alto(x, z); for (const a of ACERAS) if (dentro(x, z, a.q)) y = Math.max(y, a.sobre);
     for (const { c, q: [ax, az, bx, bz] } of tr) {
       if (Math.min(ax, bx) - 7 > x || Math.max(ax, bx) + 7 < x || Math.min(az, bz) - 7 > z || Math.max(az, bz) + 7 < z) continue;
       const ex = bx - ax, ez = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1))), D = Math.hypot(ax + ex * t - x, az + ez * t - z) - c.ancho / 2;
       // Dentro manda el firme; fuera, su arcén baja al terreno en medio metro.
-      if (D < 0.5) y = Math.max(y, (firme(c).sobre + 0.01) * Math.min(1, 1 - D / 0.5));
+      if (D < 0.5) y = Math.max(y, (L && firme(c).mat !== MAT.tierra && !INTACTAS.includes(c.id) ? 0 : firme(c).sobre + 0.01) * Math.min(1, 1 - D / 0.5));
     }
     return y;
   };
 }
 /** El umbral arranca del punto más alto del pavimento que tiene delante: la calle no se come el pie de la puerta. */
 function pisar(P: Pared, h: Hueco, g: (s: number) => number, tope: number): Hueco {
-  let y = -Infinity; for (const f of [0, 0.5, 1]) for (const d of [0.1, 0.35, 0.6]) { const s = h.a + (h.b - h.a) * f, [x, , z] = P.en(s, 0, d); y = Math.max(y, g(s) + alzada(x, z) + 0.02); }
+  let y = -Infinity; for (const f of [0, 0.5, 1]) for (const d of [0.1, 0.35, 0.6]) { const s = h.a + (h.b - h.a) * f, [x, , z] = P.en(s, 0, d); y = Math.max(y, g(s) + alzada(x, z) + 0.02, d < 0.4 ? pavimento(x, z) + 0.02 : -Infinity); }
+  // La cochera junto a una calle lleva delante su trozo de firme (ver `entrada`): el umbral queda a esa altura.
+  if (h.b - h.a > 1.7) { const s = (h.a + h.b) / 2, [x, , z] = P.en(s, 0, 1.6), c = calleCerca(x, z, 1); if (c && !INTACTAS.includes(c.id)) y = Math.max(y, g(s) + 0.17); }
   const sube = y - h.y0; if (sube > 0 && sube < 0.6) { h.y0 = y; h.y1 = Math.max(h.y1, Math.min(tope, h.y1 + Math.min(sube, 0.12))); } return h;
 }
 /** En las calles en cuesta un lado del umbral queda en alto: la puerta lleva un peldaño y la cochera, una cuña de hormigón. */
@@ -684,12 +694,15 @@ function entrada(m: Malla, P: Pared, h: Hueco, g: (s: number) => number) {
   const piso = (s: number, dd: number) => { const [x, , z] = P.en(s, 0, dd); return g(s) + alzada(x, z); }, cae = Math.max(h.y0 - piso(h.a, D), h.y0 - piso(h.b, D), h.y0 - piso((h.a + h.b) / 2, D));
   if (cae < 0.12 || cae > 0.6) return;
   h.peldano = true;
-  m.con(MAT.hormigon, () => {
+  // La rampa de la cochera lleva el firme de la calle, y el trozo que quede de tierra entre la puerta y la calle se pavimenta.
+  const [ex, , ez] = P.en((h.a + h.b) / 2, 0, 1.6), via = coche ? calleCerca(ex, ez, 1) : undefined, f0 = via && firme(via), tono = f0?.color ?? '#a59d90';
+  if (f0) { const e = (s: number, dd: number): [number, number] => { const [x, , z] = P.en(s, 0, dd); return [x, z]; }, a = e(h.a - 0.4, 0), b = e(h.b + 0.4, 0), c = e(h.b + 0.4, 2.6), g0 = e(h.a - 0.4, 2.6); plano('casas', a, b, c, 0.06, f0.mat, tono); plano('casas', a, c, g0, 0.06, f0.mat, tono); }
+  m.con(f0?.mat ?? MAT.hormigon, () => {
     if (!coche) { P.caja(m, Math.max(0, h.a - 0.08), Math.min(P.L, h.b + 0.08), h.y0 - cae - 0.25, h.y0 - Math.min(0.17, cae / 2), -0.02, D, '#a59d90'); return; }
     // Rampa tendida que sigue la caída de cada punto: con un vuelo fijo acababa en pico hacia la calle.
     const N = 6, f = Array.from({ length: N + 1 }, (_, k) => { const s = h.a + (w * k) / N, c = Math.max(0, h.y0 - piso(s, D)), R = Math.min(1.5, Math.max(0.3, c * 3)); return { A: P.en(s, h.y0 - 0.005, 0.01), B: P.en(s, piso(s, R) - 0.015, R), C: P.en(s, g(s) - 0.2, 0.01) }; });
-    for (let k = 0; k < N; k++) m.quad(f[k].A, f[k + 1].A, f[k + 1].B, f[k].B, '#a59d90', [P.nx * 0.4, 1, P.nz * 0.4]);
-    m.tri(f[0].A, f[0].B, f[0].C, '#978f82', [-P.ux, 0, -P.uz]); m.tri(f[N].A, f[N].B, f[N].C, '#978f82', [P.ux, 0, P.uz]);
+    for (let k = 0; k < N; k++) m.quad(f[k].A, f[k + 1].A, f[k + 1].B, f[k].B, tono, [P.nx * 0.4, 1, P.nz * 0.4]);
+    m.tri(f[0].A, f[0].B, f[0].C, tono, [-P.ux, 0, -P.uz]); m.tri(f[N].A, f[N].B, f[N].C, tono, [P.ux, 0, P.uz]);
   });
 }
 /** Huecos dibujados, para que scripts/revisar.mjs compruebe umbrales y que nada los tape. */
