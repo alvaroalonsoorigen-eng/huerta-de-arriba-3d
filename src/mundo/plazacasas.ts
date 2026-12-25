@@ -140,6 +140,13 @@ function lado11(C: Cara) {
   bajante(C, L - 0.1, C.g(L - 0.2) - 0.05, C.o.ale - 0.35, '#4a3a33'); cable(C, [[0.2, 4.55], [2.2, 4.5], [4.4, 4.42], [L - 0.2, 4.4]], 0.013); cable(C, [[0.2, 4.7], [3.2, 4.62], [L - 0.2, 4.5]], 0.009);
 }
 
+/** Cordón de mortero sobre una grieta: curva seguida por los puntos, sin juntas entre tramos. */
+function cordon(C: Cara, l: P2[], n: number) {
+  const pt = (k: number) => l[Math.max(0, Math.min(l.length - 1, k))], c: P2[] = [];
+  for (let k = 0; k + 1 < l.length; k++) { const N = Math.max(2, Math.round(Math.hypot(pt(k + 1)[0] - pt(k)[0], pt(k + 1)[1] - pt(k)[1]) / 0.035)); for (let i = k ? 1 : 0; i <= N; i++) { const t = i / N, f = (e: 0 | 1) => 0.5 * (2 * pt(k)[e] + (pt(k + 1)[e] - pt(k - 1)[e]) * t + (2 * pt(k - 1)[e] - 5 * pt(k)[e] + 4 * pt(k + 1)[e] - pt(k + 2)[e]) * t * t + (3 * pt(k)[e] - pt(k - 1)[e] - 3 * pt(k + 1)[e] + pt(k + 2)[e]) * t * t * t); c.push([f(0) + (azar(n * 31 + c.length * 1.7) - 0.5) * 0.008, f(1)]); } }
+  const M = c.length - 1, bordes = c.map((p, i): [P2, P2] => { const a = c[Math.max(0, i - 1)], b = c[Math.min(M, i + 1)], e = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = -(b[1] - a[1]) / e, y = (b[0] - a[0]) / e, punta = Math.sqrt(Math.min(1, (Math.min(i, M - i) + 0.15) / 2)), w = (s: number) => punta * (0.019 + 0.012 * azar(n * 7 + Math.floor(i / 3) + s * 50) + 0.005 * azar(i * 3.1 + s * 9)); return [[p[0] + x * w(1), p[1] + y * w(1)], [p[0] - x * w(2), p[1] - y * w(2)]]; });
+  for (let i = 0; i < M; i++) C.poli(C.d, MAT.enfoscado, [bordes[i][0], bordes[i][1], bordes[i + 1][1], bordes[i + 1][0]], 0.006 + n * 0.0006, '#9a9089');
+}
 /** Número 2 hacia la calle Real: revoco con grietas selladas, balcón corrido con dos puertas y ventana baja con reja. */
 function casa2real(C: Cara) {
   const { d, m, P, L } = C, PA = '#a39282', HI = '#2a2b2d', y = 2.74;
@@ -155,9 +162,8 @@ function casa2real(C: Cara) {
   contadores(C, 5.95, 6.42, 1.38, 1.76);
   // Rótulo pintado de la carretera, sobre su piedra.
   C.caja(d, MAT.enfoscado, 6.56, 7.2, 2.9, 3.25, 0, 0.034, '#b5a893'); for (const [t, h] of [['SALIDA', 3.1], ['CANALES', 2.95]] as [string, number][]) letrero(d, (a, b) => C.p(a, b, 0.042), C.n, t, 6.88, h, 0.09, t === 'SALIDA' ? 0.42 : 0.5, '#7a5a48');
-  // Grietas selladas con mortero gris, en rayos.
-  for (const l of [[[5.42, 2.6], [5.52, 2.25], [5.62, 1.98], [5.45, 1.78], [5.16, 1.58]], [[5.62, 1.98], [5.82, 1.8], [5.98, 1.55]], [[5.12, 1.12], [5.4, 1.2], [5.7, 1.16], [6.05, 1.27], [6.4, 1.2]], [[5.5, 1.36], [5.56, 1.05], [5.7, 0.8], [5.66, 0.42]], [[6.62, 2.35], [6.68, 1.95], [6.55, 1.72]]] as P2[][])
-    for (let k = 0; k + 1 < l.length; k++) { const [a, b] = [l[k], l[k + 1]], e = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / e, ny = (b[0] - a[0]) / e, w = (i: number) => (i === 0 || i === l.length - 1 ? 0.018 : 0.045 + 0.025 * azar(i * 3 + a[0])), w0 = w(k), w1 = w(k + 1); C.poli(d, MAT.enfoscado, [[a[0] + nx * w0, a[1] + ny * w0], [a[0] - nx * w0, a[1] - ny * w0], [b[0] - nx * w1, b[1] - ny * w1], [b[0] + nx * w1, b[1] + ny * w1]], 0.008 + 0.0015 * (k % 2), '#85807a'); }
+  // Grietas selladas con mortero gris (Street View, marzo de 2025): cordones continuos, de ancho irregular y punta redonda, que se ramifican alrededor de los contadores.
+  for (const [i, l] of ([[[5.42, 2.6], [5.5, 2.5], [5.55, 2.24], [5.32, 2.03], [5.17, 1.86], [5.03, 1.82]], [[5.54, 2.27], [5.72, 2.01], [5.9, 1.8]], [[4.94, 1.1], [5.27, 1.12], [5.52, 1.29], [5.77, 1.34], [5.98, 1.32]], [[5.25, 1.46], [5.27, 1.12], [5.42, 0.94], [5.52, 0.68], [5.52, 0.42]], [[5.94, 1.33], [5.985, 1.05], [6.04, 0.68], [6.1, 0.45]], [[6.15, 1], [6.23, 1.2], [6.45, 1.23]], [[6.59, 2.2], [6.57, 1.92], [6.5, 1.74]]] as P2[][]).entries()) cordon(C, l, i);
   esquina(C, 1, C.g(L - 0.2) - 0.3, C.o.ale - 0.2, CAL, 40, 0.72); bajante(C, 0.07, C.g(0.2) - 0.05, C.o.ale - 0.3, '#b6b3ab');
 }
 /** Número 2 hacia la plaza: mampostería, balcón pequeño, reja alargada y puerta metálica. */

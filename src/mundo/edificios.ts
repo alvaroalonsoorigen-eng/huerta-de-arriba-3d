@@ -693,16 +693,19 @@ function entrada(m: Malla, P: Pared, h: Hueco, g: (s: number) => number) {
   const w = h.b - h.a, coche = w > 1.7, D = coche ? 0.6 : 0.32;
   const piso = (s: number, dd: number) => { const [x, , z] = P.en(s, 0, dd); return g(s) + alzada(x, z); }, cae = Math.max(h.y0 - piso(h.a, D), h.y0 - piso(h.b, D), h.y0 - piso((h.a + h.b) / 2, D));
   if (cae < 0.12 || cae > 0.6) return;
+  // En cuesta, el peldaño sube hasta librar el lado alto: más bajo, la calle le asomaba por encima y quedaba en trozos.
+  const alto = Math.max(piso(h.a, D), piso(h.b, D), piso((h.a + h.b) / 2, D));
   h.peldano = true;
   // La rampa de la cochera lleva el firme de la calle, y el trozo que quede de tierra entre la puerta y la calle se pavimenta.
   const [ex, , ez] = P.en((h.a + h.b) / 2, 0, 1.6), via = coche ? calleCerca(ex, ez, 1) : undefined, f0 = via && firme(via), tono = f0?.color ?? '#a59d90';
   if (f0) { const e = (s: number, dd: number): [number, number] => { const [x, , z] = P.en(s, 0, dd); return [x, z]; }, a = e(h.a - 0.4, 0), b = e(h.b + 0.4, 0), c = e(h.b + 0.4, 2.6), g0 = e(h.a - 0.4, 2.6); plano('casas', a, b, c, 0.06, f0.mat, tono); plano('casas', a, c, g0, 0.06, f0.mat, tono); }
   m.con(f0?.mat ?? MAT.hormigon, () => {
-    if (!coche) { P.caja(m, Math.max(0, h.a - 0.08), Math.min(P.L, h.b + 0.08), h.y0 - cae - 0.25, h.y0 - Math.min(0.17, cae / 2), -0.02, D, '#a59d90'); return; }
+    if (!coche) { P.caja(m, Math.max(0, h.a - 0.08), Math.min(P.L, h.b + 0.08), h.y0 - cae - 0.25, Math.min(h.y0 - 0.01, Math.max(h.y0 - Math.min(0.17, cae / 2), alto + 0.03)), -0.02, D, '#a59d90'); return; }
     // Rampa tendida que sigue la caída de cada punto: con un vuelo fijo acababa en pico hacia la calle.
     const N = 6, f = Array.from({ length: N + 1 }, (_, k) => { const s = h.a + (w * k) / N, c = Math.max(0, h.y0 - piso(s, D)), R = Math.min(1.5, Math.max(0.3, c * 3)); return { A: P.en(s, h.y0 - 0.005, 0.01), B: P.en(s, piso(s, R) - 0.015, R), C: P.en(s, g(s) - 0.2, 0.01) }; });
     for (let k = 0; k < N; k++) m.quad(f[k].A, f[k + 1].A, f[k + 1].B, f[k].B, tono, [P.nx * 0.4, 1, P.nz * 0.4]);
-    m.tri(f[0].A, f[0].B, f[0].C, tono, [-P.ux, 0, -P.uz]); m.tri(f[N].A, f[N].B, f[N].C, tono, [P.ux, 0, P.uz]);
+    // Los costados caen tendidos hasta el firme: a plomo dejaban una cuña clara en pico.
+    for (const [q, s] of [[f[0], Math.max(0, h.a - 0.45)], [f[N], Math.min(P.L, h.b + 0.45)]] as const) m.tri(q.A, q.B, P.en(s, piso(s, 0.05) - 0.015, 0.01), tono, [0, 1, 0]);
   });
 }
 /** Huecos dibujados, para que scripts/revisar.mjs compruebe umbrales y que nada los tape. */

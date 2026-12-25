@@ -4,7 +4,7 @@
  "descripcion": "Qué ver en Huerta de Arriba, en la Sierra de la Demanda (Burgos): iglesia de San Martín Obispo, ermitas de Santa María y San Vitores, fiestas y paseo en 3D.",
  "entradilla": "Huerta de Arriba es un pueblo de la Sierra de la Demanda, en la provincia de Burgos, junto al límite con La Rioja. Está a 1.205 metros de altitud y junto al río Tejero. Estos son sus lugares principales. Casi todos tienen un enlace que te deja delante, en el paseo en 3D, desde el móvil o el ordenador.",
  "lugares": [
-  {"id": "iglesia-de-san-martin-obispo", "h": "Iglesia de San Martín Obispo", "pos": "-20.5,22,0&yaw=22&pitch=10", "alt": "Iglesia de San Martín Obispo de Huerta de Arriba, en la plaza San Vitores, recreada en 3D", "tipo": "Church",
+  {"id": "iglesia-de-san-martin-obispo", "h": "Iglesia de San Martín Obispo", "pos": "-17,17,0&yaw=30&pitch=10", "alt": "Iglesia de San Martín Obispo de Huerta de Arriba, en la plaza San Vitores, recreada en 3D", "tipo": "Church",
    "t": ["La iglesia parroquial reúne dos épocas. Del templo románico conserva el ábside, de planta cuadrada, y la bóveda de cañón. El resto es neoclásico, de 1729.", "Dentro, la pieza principal es el retablo mayor, neoclásico y con algunos rasgos barrocos. San Martín es el patrón de la parroquia y su fiesta es el 11 de noviembre."]},
   {"id": "ermita-de-santa-maria", "h": "Ermita de Santa María", "pos": "-109.5,-286,0&yaw=16&pitch=4", "alt": "Ermita de Santa María de Huerta de Arriba y su portada, recreadas en 3D", "tipo": "Church",
    "t": ["Es una ermita de estilo románico, en las afueras del pueblo. En el paseo en 3D puedes subir por su camino y ponerte delante de la portada."]},
@@ -40,7 +40,6 @@
   ["Ayuntamiento de Huerta de Arriba: fiestas y tradiciones", "https://www.huertadearriba.es/fiestas-y-tradiciones"],
   ["Ayuntamiento de Huerta de Arriba: campo de fútbol", "https://www.huertadearriba.es/noticias/campo-de-futbol-huerta-de-arriba"],
   ["Diputación de Burgos: Huerta de Arriba", "https://www.burgos.es/provincia/localidad/huerta-de-arriba"],
-  ["Diputación de Burgos, mancomunidades: Huerta de Arriba", "https://mancomunidades.burgos.es/node/58"],
   ["Turismo Burgos: ruta del río Pedroso y el valle de Valdelaguna", "https://turismoburgos.org/ruta-del-rio-pedroso-y-el-valle-de-valdelaguna-2/"],
   ["Junta de Castilla y León: GR 290, de Barbadillo de Herreros a Huerta de Arriba", "https://www.turismocastillayleon.com/es/naturaleza/rutas-naturaleza/dos-aguas-sierra-demanda-barbadillo-herreros-huerta-arriba"],
   ["INE: población de los municipios de Burgos", "https://www.ine.es/jaxiT3/Tabla.htm?t=2862"],

@@ -151,7 +151,7 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
         m.quad(E(p(g, false), h0), E(p(-g, false), h0), E(p(-g, true), h0), E(p(g, true), h0), c, [0, -1, 0]);
       };
       if (reja.tablas) {
-        for (const hh of [0.12, 0.42, 0.72]) larguero(0.03, hh, hh + 0.2, reja.color);
+        const q = H / 0.95; for (const hh of [0.12, 0.42, 0.72]) larguero(0.03, hh * q, (hh + 0.2) * q, reja.color); // las tablas caben en el alto de la valla: antes volaban por encima de postes y pilares
       } else if (reja.malla) {
         larguero(0.05, H + 0.15, H + 0.2, GRIS);
         if (tt.opaca) m.con(MAT.tela, () => larguero(0.02, 0.05, H + 0.1, reja.color === GRIS ? '#2f5a3c' : reja.color));

@@ -4,7 +4,8 @@ import type { Porte } from './portes';
 
 type Fila = number[]; type Regla = [Porte, number?, ([number, number, number])?];
 const nada: [number, number, number] = [1, 1, 1];
-const ROJIZO: [number, number, number] = [1.35, 0.7, 0.72], AZUL: [number, number, number] = [1.6, 1.5, 2.6];
+/** Granate de los ciruelos del paseo (aérea vigente del IGN). Con el rojo tan por encima del verde, hojas.ts deja la corteza parda. */
+const ROJIZO: [number, number, number] = [0.72, 0.2, 0.72], AZUL: [number, number, number] = [1.6, 1.5, 2.6];
 
 /** Almazul: [x, z, radio, especie, altura en metros]. La conífera frondosa desde el suelo (6) es un ciprés ancho; el 7, el cedro azul del atrio. */
 const ALMAZUL: Regla[] = [['frutal'], ['generico'], ['chopo'], ['cipres'], ['pino'], ['generico'], ['cipres'], ['abeto', 0, AZUL]];

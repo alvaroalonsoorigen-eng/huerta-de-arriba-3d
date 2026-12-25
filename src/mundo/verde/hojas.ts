@@ -127,7 +127,7 @@ const CANTO = `
 function parchea(s: WebGLProgramParametersWithUniforms, mata: boolean, luz: string | null) {
   Object.assign(s.uniforms, comun);
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + CAB + (luz ? 'varying float vHoja; varying float vSale;' : ''))
-    .replace('#include <begin_vertex>', VERT(mata) + (luz ? `vHoja = aK.y; ${mata ? '' : 'vColor.rgb *= 1. - 0.24 * aK.y * smoothstep(uRA.y * 0.6, uRA.y * 1.6, dC);'} vSale = ${mata ? '0.' : 'smoothstep(uRB.x, uRB.y, dC)'};` : ''));
+    .replace('#include <begin_vertex>', VERT(mata) + (luz ? `vHoja = aK.y; ${mata ? '' : '\n#ifdef USE_INSTANCING_COLOR\nif (aK.y < 0.5 && instanceColor.r > 2.2 * instanceColor.g) vColor.rgb *= vec3(0.62, 0.55, 0.5) / instanceColor.rgb;\n#endif\nvColor.rgb *= 1. - 0.24 * aK.y * smoothstep(uRA.y * 0.6, uRA.y * 1.6, dC);'} vSale = ${mata ? '0.' : 'smoothstep(uRB.x, uRB.y, dC)'};` : ''));
   s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', ALFA + (luz && !mata ? CANTO : ''));
   if (!luz) return;
   s.fragmentShader = conLuz(s.fragmentShader, luz).replace('#include <common>', '#include <common>\nvarying float vHoja; varying float vSale;\n' + TRAMA)

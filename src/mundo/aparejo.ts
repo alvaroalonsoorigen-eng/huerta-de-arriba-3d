@@ -367,6 +367,12 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     s.c = mix(ti * granoVario(s.uv, 11., 0.95), hi * granoVario(s.uv, 12., 0.95 * lej), ve);
     s.rel = mix(relie(s.uv, 11.).rgb, relie(s.uv, 12.).rgb, ve); s.fuerza = 1.1 * lej; s.rug = 0.96; return s;
   }
+  else if (m == 23) {
+    // Tierra de labor: grano de tierra removida, con terrones más oscuros y sin hierba.
+    float lb = smoothstep(120., 12., dis), n1 = nubes(w.xz * 0.45 + 3.), n2 = nubes(w.xz * 3.3 + 11.);
+    s.uv = w.xz / 1.4; s.c = c * (0.84 + 0.2 * n1 + 0.14 * n2) * granoVario(s.uv, 11., 0.9 * lb);
+    s.rel = relie(s.uv, 11.).rgb; s.fuerza = 1.2 * lb; s.rug = 0.97; return s;
+  }
   else if (m == 15) { s.rug = 0.8; s.c *= 0.75 + 0.5 * nubes(w.xz * 3. + w.y * 2.); return s; }
   else if (m == 11) { capa = 8.; t = 1.3; f = 0.6; rel = 0.4; }
   else if (m == 12) { s.rug = 0.5; s.c *= 0.96 + 0.06 * ruido(w.xz * 3. + w.y); return s; }

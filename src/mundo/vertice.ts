@@ -63,7 +63,7 @@ export function casaVertice(m: Malla, d: Malla, segs: Segmento[]) {
   // Terraza llena de tierra y solera, tapia con pilares hacia la calle y escalón de la puerta con su barandilla.
   const V = 2.6, S0 = 0.72, S1 = 8.42, HM = '#867f70';
   M(MAT.hormigon, () => { CA.caja(m, S0, S1, -1.9, TZ, 0, V, HM); CA.caja(m, S0, S1, TZ, 0.7, V - 0.17, V + 0.012, '#7f7868'); m.quad(CA.en(S0, TZ, V - 0.17), CA.en(S1, TZ, V - 0.17), CA.en(S1, 0.7, V - 0.17), CA.en(S0, 0.7, V - 0.17), '#7b7465', CA.dir(0, 0, -1)); });
-  for (const s of [S0, 2.35, 5.4, S1 - 0.36]) { CA.con(m, BLOQUE, () => bulto(CA, m, s, s + 0.36, TZ - 1.4, 1.26, V - 0.27, V + 0.06, '#8b8578')); T(MAT.hierba, () => CA.caja(d, s - 0.015, s + 0.375, 1.26, 1.29, V - 0.28, V + 0.07, '#5f6038')); }
+  for (const s of [S0, 2.35, 5.4, S1 - 0.36]) { CA.con(m, BLOQUE, () => bulto(CA, m, s, s + 0.36, TZ - 1.4, 1.26, V - 0.27, V + 0.06, '#8b8578')); T(MAT.hormigon, () => CA.caja(d, s - 0.015, s + 0.375, 1.26, 1.29, V - 0.28, V + 0.07, '#7a7866')); }
   { const G = new Plano([CA.en(S1, 0, 0)[0], CA.en(S1, 0, 0)[2]], [CA.en(S1, 0, V)[0], CA.en(S1, 0, V)[2]], y, y - 1.3), Q = G.n[0] * CA.u[0] + G.n[2] * CA.u[2] > 0 ? G : new Plano([CA.en(S1, 0, V)[0], CA.en(S1, 0, V)[2]], [CA.en(S1, 0, 0)[0], CA.en(S1, 0, 0)[2]], y, y - 1.3);
     Q.con(m, BLOQUE, () => bulto(Q, m, 0, Q.L, -1.9, 0.78, -0.18, 0.015, '#8a8478')); T(MAT.hierba, () => { for (let k = 0; k < 14; k++) { const s = 0.1 + 0.17 * k, w = 0.05 + 0.09 * azar(k + 3); Q.caja(d, s, s + w * 1.6, 0.78, 0.79 + 0.025 * azar(k), -0.16, -0.16 + 0.17 * azar(k + 7) + 0.03, ['#5f6038', '#6d6a3f', '#4f5530'][k % 3]); } }); }
   { const a = CA.en(S0, 0, V), b = CA.en(S1, 0, V), c = CA.en(S1, 0, 0); segs.push([a[0], a[2], b[0], b[2]], [b[0], b[2], c[0], c[2]]); }
