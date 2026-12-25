@@ -226,6 +226,9 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
   vec2 plano = ny > 0.98 ? w.xz : vec2(dot(w.xz, vec2(-hz.y, hz.x)), ny > 0.05 && ny < 0.98 && m == 1 ? dot(w.xz, hz) / max(ny, 0.2) : w.y);
   if (ny > 0.7 && m != 1) plano = m == 2 && length(n.xz) > 0.02 ? vec2(dot(w.xz, vec2(-hz.y, hz.x)), dot(w.xz, hz)) : w.xz;
   float capa = 0., t = 2., f = 0.8, rel = 0.6;
+  // En una pared de tierra la planta apenas cambia y el dibujo salía estirado en rayas: ahí se le suma la altura, según a dónde mire.
+  bool talud = ny < 0.7;
+  vec2 lad = !talud ? w.xz : abs(n.x) > abs(n.z) ? vec2(w.x - sign(n.x) * w.y, w.z) : vec2(w.x, w.z - sign(n.z) * w.y);
   float gir = a.y / 40., dis = distance(w, cameraPosition);
   if (m == 7) {
     // Adoquín de doble T a ras de calle: cada pieza con su tono y la junta con tierra.
@@ -278,29 +281,30 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
   else if (m == 3) { s.rug = 0.42; s.met = 0.35; s.c *= 0.9 + 0.2 * ruido(w.xz * 6. + w.y * 9.); return s; }
   else if (m == 4) { s.rug = 0.06; s.met = 0.; s.c *= 0.7 + 0.6 * nubes(plano * 0.8); return s; }
   else if (m == 5) { capa = 0.; t = 2.4; }
-  else if (m == 6) { capa = 8.; t = 3.; f = 0.7; rel = 0.5;
-    float p = nubes(w.xz * 0.16); s.c *= 0.86 + 0.26 * p; s.c *= 1. - 0.16 * smoothstep(0.56, 0.62, nubes(w.xz * 0.55 + 31.));
-    s.c *= grano(w.xz / 4.6, 9., 0.32) * mix(1., 0.9, smoothstep(0.4, 0.75, ruido(w.xz * 1.7)));
-    s.c *= mix(vec3(1.), vec3(0.8, 0.77, 0.72), smoothstep(0.52, 0.75, nubes(w.xz * 0.09 + 77.)));
+  else if (m == 6) { vec2 h6 = ny > 0.6 ? w.xz : plano; // en las paredes, el dibujo sigue la cara
+    capa = 8.; t = 3.; f = 0.7; rel = 0.5;
+    float p = nubes(h6 * 0.16); s.c *= 0.86 + 0.26 * p; s.c *= 1. - 0.16 * smoothstep(0.56, 0.62, nubes(h6 * 0.55 + 31.));
+    s.c *= grano(h6 / 4.6, 9., 0.32) * mix(1., 0.9, smoothstep(0.4, 0.75, ruido(h6 * 1.7)));
+    s.c *= mix(vec3(1.), vec3(0.8, 0.77, 0.72), smoothstep(0.52, 0.75, nubes(h6 * 0.09 + 77.)));
     if (dis < 45.) {
       // Grietas finas, árido visto y parches de cemento, como en las losas reales.
-      float nn = smoothstep(45., 18., dis), an = max(fwidth(w.x), fwidth(w.z));
+      float nn = smoothstep(45., 18., dis), an = max(fwidth(h6.x), fwidth(h6.y));
 #ifndef LIGERO
       // La grieta sigue el borde entre celdas irregulares: tramos casi rectos y quebrados, solo en algunas losas.
-      float zona = smoothstep(0.54, 0.64, ruido(w.xz * 0.21 + 61.));
+      float zona = smoothstep(0.54, 0.64, ruido(h6 * 0.21 + 61.));
       if (zona > 0.01 && dis < 26.) {
-        vec2 pg = w.xz * 0.38 + 0.05 * vec2(ruido(w.xz * 5.), ruido(w.xz * 5. + 31.)) + 0.1 * vec2(ruido(w.xz * 1.3), ruido(w.xz * 1.3 + 17.)), ig = floor(pg);
+        vec2 pg = h6 * 0.38 + 0.05 * vec2(ruido(h6 * 5.), ruido(h6 * 5. + 31.)) + 0.1 * vec2(ruido(h6 * 1.3), ruido(h6 * 1.3 + 17.)), ig = floor(pg);
         float d1 = 9., d2 = 9.;
         for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
           vec2 q = ig + vec2(i, j); float dd = distance(pg, q + vec2(h21(q), h21(q + 57.)));
           if (dd < d1) { d2 = d1; d1 = dd; } else d2 = min(d2, dd);
         }
-        s.c *= 1. - 0.45 * zona * smoothstep(26., 12., dis) * smoothstep(0.0035 + an * 0.6, 0.0005, (d2 - d1) * 0.5) * smoothstep(0.35, 0.6, ruido(w.xz * 0.9 + 3.));
+        s.c *= 1. - 0.45 * zona * smoothstep(26., 12., dis) * smoothstep(0.0035 + an * 0.6, 0.0005, (d2 - d1) * 0.5) * smoothstep(0.35, 0.6, ruido(h6 * 0.9 + 3.));
       }
 #endif
-      float par = step(0.8, h21(floor(w.xz / vec2(2.3, 1.9) + 0.35 * ruido(w.xz * 0.6))));
+      float par = step(0.8, h21(floor(h6 / vec2(2.3, 1.9) + 0.35 * ruido(h6 * 0.6))));
       s.c *= mix(1., 0.9, par * nn);
-      s.c *= mix(1., 0.84 + 0.32 * h21(floor(w.xz * 170.)), smoothstep(8., 1.5, dis));
+      s.c *= mix(1., 0.84 + 0.32 * h21(floor(h6 * 170.)), smoothstep(8., 1.5, dis));
       rel = 0.9;
     } }
   else if (m == 8) { capa = 9.; t = 3.; f = 0.7; rel = 0.6; s.c *= 0.88 + 0.22 * nubes(w.xz * 0.2); }
@@ -313,6 +317,7 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     vec3 o = mix(texture(tLejos, ul).rgb, o1, enO);
     // De cerca la foto aérea solo da el tono general: sus manchas borrosas se cambian por grano nítido, y se templan blancos y amarillos.
     vec3 lisa = mix(textureLod(tLejos, ul, 1.).rgb, textureLod(tOrto, uo, 5.).rgb, enO);
+    if (talud) o = mix(o, lisa, cerca); // de la foto, en la pared, solo el tono
     float hierba = o.g - max(o.r, o.b) * 0.97;
     o = mix(o, mix(o, lisa, 0.85), cerca);
     float lu = dot(o, vec3(0.3, 0.6, 0.1)); o *= mix(1., min(1., 0.36 / max(lu, 0.01)), cerca * 0.8);
@@ -321,18 +326,18 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     o = mix(o, dot(o, vec3(0.3, 0.6, 0.1)) * vec3(1.08, 1., 0.86), smoothstep(-0.01, 0.03, o.b - min(o.r, o.g) * 0.97));
     s.c = mix(o, mix(o * 1.12, c, 0.14), cerca) * 0.95;
     // La foto dice cuánta hierba hay; el borde lo pone un ruido fino, para que salgan corros de hierba y calvas de tierra y no un difuminado.
-    float n1 = nubes(w.xz * 0.9), n2 = nubes(w.xz * 3.1 + 9.);
+    float n1 = nubes(lad * 0.9), n2 = nubes(lad * 3.1 + 9.);
     s.c *= mix(1., 0.86 + 0.14 * n1 + 0.14 * n2, cerca);
     float verde = smoothstep(-0.05, 0.05, mix(s.c.g - max(s.c.r, s.c.b) * 0.97, hierba, 0.5));
     float corro = smoothstep(0.38, 0.62, verde * 0.62 + (n1 - 0.5) * 0.75 + (n2 - 0.5) * 0.65 + 0.19);
     verde = mix(verde, corro, cerca);
     float lz = dot(s.c, vec3(0.3, 0.6, 0.1));
     s.c = mix(s.c, lz * mix(vec3(1.16, 0.97, 0.72), vec3(0.64, 0.8, 0.5), verde), cerca * 0.7);
-    s.uv = w.xz / 2.;
+    s.uv = lad / 2.;
     float lej = smoothstep(90., 10., distance(w, cameraPosition));
     s.c *= mix(granoVario(s.uv, 11., 0.75 * lej), granoVario(s.uv, 12., 0.7 * lej), verde);
 #ifndef LIGERO
-    s.c *= mix(vec3(1.), granoVario(w.xz / 0.62 + 3.7, 12., 0.8), verde * smoothstep(16., 3., distance(w, cameraPosition)));
+    s.c *= mix(vec3(1.), granoVario(lad / 0.62 + 3.7, 12., 0.8), verde * smoothstep(16., 3., distance(w, cameraPosition)));
 #endif
     s.rel = mix(texture(tRelieve, vec3(s.uv, 11.)).rgb, texture(tRelieve, vec3(s.uv, 12.)).rgb, verde);
     s.fuerza = 0.9 * lej; s.rug = 0.95; return s;
@@ -344,7 +349,7 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     float ve = smoothstep(0.42, 0.6, man * 0.55 + fino * 0.25 + (ny - 0.78) * 1.5 + 0.09);
     vec3 ti = c * (0.78 + 0.3 * fino) * mix(vec3(1.), vec3(1.1, 0.95, 0.84), smoothstep(0.4, 0.7, nubes(w.xz * 0.09 + 31.)));
     vec3 hi = mix(vec3(0.105, 0.118, 0.055), vec3(0.2, 0.18, 0.1), nubes(w.xz * 0.33 + 12.));
-    s.uv = w.xz / 1.9;
+    s.uv = lad / 1.9;
     s.c = mix(ti * granoVario(s.uv, 11., 0.95), hi * granoVario(s.uv, 12., 0.95 * lej), ve);
     s.rel = mix(relie(s.uv, 11.).rgb, relie(s.uv, 12.).rgb, ve); s.fuerza = 1.1 * lej; s.rug = 0.96; return s;
   }
@@ -408,7 +413,7 @@ export function materialMuros(mats: Materiales, capa = 0) {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (sup.fuerza > 0.) normal = relieve(normal, -vViewPosition, sup.uv, sup.rel, sup.fuerza);');
   };
   if (TACTIL) m.defines = { ...m.defines, LIGERO: '' };
-  m.customProgramCacheKey = () => 'muros10n';
+  m.customProgramCacheKey = () => 'muros10o';
   return m;
 }
 

@@ -21,4 +21,6 @@ Hecho a partir de [pueblo-3d, de noentiendox](https://github.com/noentiendox/pue
 - Datos: Dirección General del Catastro; Instituto Geográfico Nacional, CC BY 4.0; OpenStreetMap, ODbL.
 - Texturas y cielo: Poly Haven, CC0.
 - Escudo de Huerta de Arriba: Asqueladd, Wikimedia Commons, CC BY-SA 3.0.
-- Fotos de consulta para la iglesia, la plaza, el Ayuntamiento y la ermita de Santa María: Thomas Holbach, Wikimedia Commons, CC BY-SA 4.0 (julio de 2025). Se han usado para medir y no van incluidas en la web.
+- Fotos consultadas para modelar los monumentos y la plaza (no se incluyen en el proyecto), de Thomas Holbach, julio de 2025, Wikimedia Commons, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0):
+  - «Iglesia de San Martín Obispo, Huerta de Arriba»: https://commons.wikimedia.org/wiki/File:Iglesia_de_San_Mart%C3%ADn_Obispo,_Huerta_de_Arriba.jpg
+  - «Ermita de Santa María, Huerta de Arriba»: https://commons.wikimedia.org/wiki/File:Ermita_de_Santa_Mar%C3%ADa,_Huerta_de_Arriba.jpg

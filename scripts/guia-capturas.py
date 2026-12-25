@@ -16,7 +16,7 @@ try:
             pg = b.new_context(viewport={'width': 1200, 'height': 675}).new_page(); pg.on('pageerror', lambda e: err.append(str(e)[:200]))
             for l in G['lugares']:
                 if not l['pos']: continue
-                pg.goto(f"http://localhost:5191/?pos={l['pos']}&go=1&foto=1"); pg.wait_for_timeout(9000)
+                pg.goto(f"http://127.0.0.1:5191/?pos={l['pos']}&go=1&foto=1"); pg.wait_for_timeout(9000)
                 m = Image.open(io.BytesIO(pg.screenshot())).convert('RGB'); f = f"{sal}/{l['id']}.webp"; m.save(f, quality=80, method=6); fotos.append((l['id'], m)); print(l['id'], os.path.getsize(f) // 1024, 'KB')
         finally: b.close()
 finally: srv.shutdown()

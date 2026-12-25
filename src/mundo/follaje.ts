@@ -111,6 +111,11 @@ export function podado(cerca: boolean): BufferGeometry {
     P.rama(cruz, m, 0.13, 0.1, c, 7); P.rama(m, t, 0.1, 0.085, c, 7); P.rama(t, t.clone().add(new Vector3(Math.cos(a) * 0.1, 0.12, Math.sin(a) * 0.1)), 0.12, 0.07, c, 7);
     for (let j = 0; j < (cerca ? 9 : 3); j++) P.ramo(t.clone().add(new Vector3((r() - 0.5) * 0.7, 0.2 + r() * 0.45, (r() - 0.5) * 0.7)), 0.34, new Vector3(r() - 0.5, r() - 0.5, r() - 0.5).normalize(), r() * 6, new Vector3(0, 2.3, 0), v.clone().multiplyScalar(0.8 + r() * 0.35), 0);
   }
+  // Copa cerrada, como un seto en alto: casi todo el ramaje va por fuera y por arriba, que es lo que se ve.
+  for (let k = 0, n = cerca ? 84 : 20; k < n; k++) {
+    const h = 1 - (1.55 * (k + 0.5)) / n, a = k * 2.39996 + r() * 0.5, q = Math.sqrt(1 - h * h), f = 0.72 + 0.28 * r(), p = new Vector3(Math.cos(a) * q * 1.5 * f, 2.85 + h * 0.72 * f, Math.sin(a) * q * 1.5 * f);
+    P.ramo(p, cerca ? 0.4 : 0.72, new Vector3(Math.cos(a) * q, h + 0.25, Math.sin(a) * q).normalize(), r() * 6.28, new Vector3(0, 2.3, 0), v.clone().multiplyScalar((0.62 + 0.3 * (h + 0.55)) * (0.88 + r() * 0.24)), 0);
+  }
   return P.geo();
 }
 /** Abeto de 4 m de alto y 1 de radio (se escala): pisos de ramas caídas que se estrechan hacia la punta. */
