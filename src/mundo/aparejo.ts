@@ -318,7 +318,7 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
       rel = 0.9;
     } }
   else if (m == 8) { capa = 9.; t = 3.; f = 0.7; rel = 0.6; s.c *= 0.88 + 0.22 * nubes(w.xz * 0.2); }
-  else if (m == 9) {
+  else if (m == 9 || m == 22) {
     vec2 uo = (w.xz - uOrto.xy) / uOrto.zw;
     float enO = step(0., uo.x) * step(uo.x, 1.) * step(0., uo.y) * step(uo.y, 1.);
     float cerca = smoothstep(120., 15., distance(w, cameraPosition));
@@ -335,7 +335,10 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     o = mix(o, vec3(lu * 1.02, lu, lu * 0.8) * min(1., 0.36 / max(lu, 0.01)), smoothstep(0.55, 0.75, 1. - o.b / max(o.r, 0.01)) * 0.7);
     // Azules y violetas de la foto aérea (sombras, coches, toldos): a gris tierra.
     o = mix(o, dot(o, vec3(0.3, 0.6, 0.1)) * vec3(1.08, 1., 0.86), smoothstep(-0.01, 0.03, o.b - min(o.r, o.g) * 0.97));
-    s.c = mix(o, mix(o * 1.12, c, 0.14), cerca) * 0.95;
+    // El tono propio no aclara más que la foto: los caminos de tierra salían como cintas claras de borde recto sobre el prado.
+    float lo = dot(o, vec3(0.3, 0.6, 0.1)), pw = smoothstep(0.4, 0.62, c.b / max(c.r, 0.001));
+    vec3 cb = (m == 22 ? vec3(0.216, 0.181, 0.144) : c); cb *= min(1., (lo * 1.1 + 0.03) / max(dot(cb, vec3(0.3, 0.6, 0.1)), 0.001)); cb = mix(o * 1.12, cb, 0.35);
+    s.c = mix(o, mix(o * 1.12, cb, 0.14), cerca) * 0.95;
     // La foto dice cuánta hierba hay; el borde lo pone un ruido fino, para que salgan corros de hierba y calvas de tierra y no un difuminado.
     // Los corros siguen el sitio y no la cara: con lad cambiaban de golpe entre dos triángulos en cuesta y la hierba salía en picos rectos.
     vec2 lc = w.xz + w.y * vec2(0.7, 0.45);
@@ -354,19 +357,20 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     s.c *= mix(vec3(1.), granoVario(lad / 0.62 + 3.7, 12., 0.8), verde * smoothstep(16., 3., distance(w, cameraPosition)));
 #endif
     s.rel = mix(texture(tRelieve, vec3(s.uv, 11.)).rgb, texture(tRelieve, vec3(s.uv, 12.)).rgb, verde);
-    s.fuerza = 0.9 * lej; s.rug = 0.95; return s;
+    s.fuerza = 0.9 * lej; s.rug = 0.95;
+    if (m == 22 && pw < 0.999) {
+      // Talud de tierra: terrones con hierba donde la pendiente deja que agarre. Hacia el borde de la malla se funde con el prado, con su mismo verde.
+      float man = nubes(w.xz * 0.16 + 5.), fino = nubes(w.xz * 0.7);
+      float ve = smoothstep(0.34, 0.66, man * 0.5 + fino * 0.22 + (ny - 0.78) * 1.5 + 0.14);
+      vec3 ti = c * (0.74 + 0.26 * fino) * vec3(0.98, 1.02, 1.06) * mix(0.92, 1.08, nubes(w.xz * 0.09 + 31.));
+      vec3 hi = mix(vec3(0.075, 0.1, 0.05), vec3(0.115, 0.125, 0.068), nubes(w.xz * 0.33 + 12.));
+      vec2 ut = lad / 1.9; vec3 ta = mix(ti * granoVario(ut, 11., 0.75 * lej), hi * granoVario(ut, 12., 0.8 * lej), ve);
+      float q = smoothstep(0.25, 0.75, pw + (fino - 0.5) * 0.35 * (1. - abs(pw * 2. - 1.)));
+      s.c = mix(ta, s.c, q); s.rel = mix(mix(relie(ut, 11.).rgb, relie(ut, 12.).rgb, ve), s.rel, q);
+    }
+    return s;
   }
   else if (m == 10) { capa = 12.; t = 1.7; f = 0.95; rel = 0.9; float hh = nubes(w.xz * 0.35); s.c *= (0.82 + 0.34 * hh) * mix(vec3(1.), vec3(1.18, 1.07, 0.86), smoothstep(0.4, 0.75, nubes(w.xz * 0.6 + 5.)) * 0.8); }
-  else if (m == 22) {
-    // Talud de tierra: terrones y piedra suelta, con hierba donde la pendiente deja que agarre.
-    float lej = smoothstep(120., 12., dis), man = nubes(w.xz * 0.16 + 5.), fino = nubes(w.xz * 0.7);
-    float ve = smoothstep(0.42, 0.6, man * 0.55 + fino * 0.25 + (ny - 0.78) * 1.5 + 0.09);
-    vec3 ti = c * (0.78 + 0.3 * fino) * mix(vec3(1.), vec3(1.1, 0.95, 0.84), smoothstep(0.4, 0.7, nubes(w.xz * 0.09 + 31.)));
-    vec3 hi = mix(vec3(0.105, 0.118, 0.055), vec3(0.2, 0.18, 0.1), nubes(w.xz * 0.33 + 12.));
-    s.uv = lad / 1.9;
-    s.c = mix(ti * granoVario(s.uv, 11., 0.95), hi * granoVario(s.uv, 12., 0.95 * lej), ve);
-    s.rel = mix(relie(s.uv, 11.).rgb, relie(s.uv, 12.).rgb, ve); s.fuerza = 1.1 * lej; s.rug = 0.96; return s;
-  }
   else if (m == 23) {
     // Tierra de labor: grano de tierra removida, con terrones más oscuros y sin hierba.
     float lb = smoothstep(120., 12., dis), n1 = nubes(w.xz * 0.45 + 3.), n2 = nubes(w.xz * 3.3 + 11.);

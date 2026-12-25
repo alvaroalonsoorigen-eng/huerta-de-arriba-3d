@@ -25,7 +25,7 @@ function deshilacha(r: P2[], vecino: (x: number, z: number) => number): P2[] {
     const b = r[(k + 1) % r.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 0.6)), nx = (-(b[1] - a[1]) / (L || 1)) * g, nz = ((b[0] - a[0]) / (L || 1)) * g;
     return Array.from({ length: n }, (_, i): P2[] => {
       const t = i / n, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, v = vecino(x, z);
-      if (!i && n > 1 && v > 0) return []; // la esquina se redondea: entera, quedaba en púa
+      if (n > 3 ? v > 0 && Math.min(t, 1 - t) * L < 0.7 : !i && n > 1 && v > 0) return []; // la esquina se redondea: entera, quedaba en púa
       const o = i ? ola(x, z) * v : 0; return [[x + nx * o, z + nz * o]];
     }).flat();
   });

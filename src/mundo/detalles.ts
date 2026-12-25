@@ -236,7 +236,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     trazos([[-45.6, 77], [-44.8, 80.4], [-44.5, 83.4], [-44.9, 85.6]], 0.1, 1.2, 1.5);
     tapa(-35.2, 79.8); tapa(-40.9, 77.4, 0.3);
     // En la garganta no hay acera a la derecha: solo un bordillo corto junto a la señal.
-    acera([[-29, 70.4], [-29.75, 71.6], [-30.5, 74.2], [-31.4, 76.9]], [[-28.65, 70.4], [-28.75, 71.6], [-28.95, 74.2], [-29.1, 76.3]]);
+    acera([[-29.55, 70.4], [-29.95, 71.6], [-30.5, 74.2], [-31.4, 76.9]], [[-28.65, 70.4], [-28.75, 71.6], [-28.95, 74.2], [-29.1, 76.3]]); // arranca a escuadra: en punta parecía una cuña suelta
     // Isleta de hierba junto a la cochera y franja de hormigón ante su portón.
     const ISLETA: P2[] = [[-31.4, 76.9], [-31.9, 77.8], [-29.3, 80.2], [-27.2, 79.4], [-27.3, 79], [-28.6, 77.8], [-29.3, 76.4]];
     firme(ISLETA, FIRME + 0.06, MAT.hierba, '#666c47', 1, false); faldonCerrado(m, ISLETA, suelo, FIRME + 0.06, '#a39d8f', MAT.hormigon, true);
@@ -411,9 +411,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     firme([[24.1, -94.2], [31, -94.1], [39.4, -94.3], [39.2, -90.6], [31, -90.9], [24, -91]], FIRME, MAT.hormigon, '#b5b0a4', 1.2);
     barandilla([[24.6, -94.3], [31, -94.3], [38.6, -94.4]], NEGRO, 1);
     abeto(35.6, -86.3);
-    // Pradera de la ermita de Santa María: verde en la foto del Catastro, aunque la aérea de 2023 la dé agostada junto al camino. Borde ondulado: a saltos salía en dientes de sierra.
-    { const E: P2[] = [[-131, -297], [-122.2, -296], [-97, -303.2], [-86, -302], [-84.4, -294.6], [-89, -288.4], [-95.4, -278.8], [-101.2, -270], [-104, -263], [-104, -256], [-103.3, -245], [-103.4, -243], [-105.6, -243], [-106, -247], [-114, -247], [-128, -275]];
-      firme(E.flatMap((p, k): P2[] => { const q = E[(k + 1) % E.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(L / 0.7)); return Array.from({ length: n }, (_, i): P2 => { const t = i / n, x = p[0] + (q[0] - p[0]) * t, z = p[1] + (q[1] - p[1]) * t, o = i ? 0.42 * Math.sin(x * 0.7 + z * 0.55) + 0.2 * Math.sin(x * 1.9 - z * 1.6) : 0; return [p[0] + (q[0] - p[0]) * t - ((q[1] - p[1]) / L) * o, p[1] + (q[1] - p[1]) * t + ((q[0] - p[0]) / L) * o]; }); }), 0.045, MAT.hierba, '#5b664b', 1.2, false); }
+    // La pradera de la ermita de Santa María, verde en la foto del Catastro, va pintada en la foto aérea del terreno (scripts/prado_campo.py): como manto aparte hacía cortes rectos.
     // Seto recortado de 3328912, por dentro de la malla de la carretera (foto del Catastro y fotos aéreas).
     { const A: P2 = [25.6, 116.9], B: P2 = [48.6, 131.9], L = Math.hypot(B[0] - A[0], B[1] - A[1]), u: P2 = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], W = 0.42, T = ['#4c6430', '#587238', '#3f5528', '#68803f'];
       const en = (s: number, t: number, h: number): V3 => { const x = A[0] + u[0] * s - u[1] * t, z = A[1] + u[1] * s + u[0] * t; return [x, suelo(x, z) + h, z]; };
@@ -467,7 +465,6 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
       for (let k = 0; k * 0.95 < L; k++) for (let f = 0; f < filas; f++) { const r = azar(k * 31 + f * 7), u = k * 0.95 + 0.35 * azar(k * 3 + f) + (f % 2) * 0.48, d = pie + f * 0.8 + 0.25 * r, x = a[0] + ux * u + nx * d, z = a[1] + uz * u + nz * d, g = suelo(x, z), pe = Math.abs(suelo(x + nx * 0.6, z + nz * 0.6) - suelo(x - nx * 0.6, z - nz * 0.6)) / 1.2; if (Math.abs(g - y) < 0.12 || pe < min) continue; bloque(x, g, z, [ux, uz], [nx, nz], 0.62 + 0.3 * azar(k * 13 + f), col[Math.floor(r * col.length)], k * 31 + f * 7); } };
     // La barandilla va en esta misma línea: el pie se retira para que ningún bloque la atraviese.
     escollera([-313.6, 224.9], [-219, 199.9], 13, 0.45, ['#857866', '#94866f', '#6f675a', '#a08d72'], 1.5);
-    firme([[-305.2, 158.4], [-303.2, 151.2], [-297, 149.2], [-294, 149.4], [-301, 157.2]], 0.1, MAT.hierba, '#6a6643', 1, false); firme([[-317, 160.8], [-329, 163.6], [-331, 153.5], [-317.6, 151]], 0.1, MAT.hierba, '#6a6643', 1, false);
     for (let k = 0; k < 420; k++) { const t = azar(k * 3 + 7), d = 1 + 8 * azar(k * 5 + 2), x = -300 + 68 * t - 0.23 * d, z = 156.6 - 16 * t - 0.97 * d; if (!enCalle(x, z)) junco(x, z, 0.14 + 0.2 * azar(k), ['#6d8244', '#83904f', '#8d8a52'][k % 3]); }
     // Porterías con su red, y red alta detrás.
     for (const [s, l] of [[0.03, -1], [0.97, 1]]) { const g = en(s, 0.52), P = hacia(g[0], g[1], en(0.5, 0.5)), W = 3.66, H = 2.44, z0 = y + 0.07; m.con(MAT.metal, () => { for (const q of [-W, W]) { P.caja(m, q - 0.06, q + 0.06, z0, z0 + H, -0.06, 0.06, '#f1f1ee'); P.caja(m, q - 0.025, q + 0.025, z0 + H - 0.05, z0 + H, -1, 0, '#dcdcd8'); P.caja(m, q - 0.025, q + 0.025, z0, z0 + 0.05, -1.9, 0, '#dcdcd8'); } P.caja(m, -W, W, z0 + H, z0 + H + 0.12, -0.06, 0.06, '#f1f1ee'); P.caja(m, -W, W, z0, z0 + 0.05, -1.92, -1.87, '#dcdcd8'); });
@@ -477,7 +474,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     // Escollera del relleno hacia la carretera, como en la foto aérea.
     escollera([-231, 140.7], [-300, 157], 6, 0.4, ['#7b7466', '#8d8472', '#6a665c']);
     // Entrada de hormigón desde la carretera, con sus juntas, y aparcamiento de zahorra.
-    firme([[-317, 149], [-297, 148.6], [-303.5, 151], [-305.6, 158.6], [-312.6, 160.3], [-316, 154]], 0.12, MAT.hormigon, '#b9b1a1', 1.5); for (const [a, b] of [[[-306.8, 149], [-309, 159.4]], [[-315.6, 152.6], [-303.6, 151.4]]] as [P2, P2][]) cinta([a, b], 0.03, 0.135, MAT.liso, '#6d675d', 1);
+    firme([[-316, 149], [-297, 148.6], [-303.5, 151], [-305.6, 158.6], [-312.6, 160.3], [-314.6, 158], [-314.9, 154], [-315.1, 151]], 0.12, MAT.hormigon, '#b9b1a1', 1.5); for (const [a, b] of [[[-306.8, 149], [-309, 159.4]], [[-315.6, 152.6], [-303.6, 151.4]]] as [P2, P2][]) cinta([a, b], 0.03, 0.135, MAT.liso, '#6d675d', 1);
     firme([[-333, 165], [-318, 161.2], [-315.8, 200], [-327, 202]], 0.08, MAT.tierra, '#a39d92', 2);
     // Puerta de dos hojas con marco de tubo.
     { const P = frente([-312.6, 160.4], [-305.6, 158.7]), z = suelo(-309, 159.6) + 0.12, c = '#aebcc6'; segs.push([-312.6, 160.4, -305.6, 158.7]); m.con(MAT.metal, () => { for (const q of [0, P.L]) P.caja(m, q - 0.08, q + 0.08, z, z + 2.15, -0.08, 0.08, c); for (const [a, b] of [[0.12, P.L / 2 - 0.02], [P.L / 2 + 0.02, P.L - 0.12]]) { for (const k of [0.1, 0.42, 1.95]) P.caja(m, a, b, z + k, z + k + 0.06, -0.03, 0.03, c); for (const q of [a, b - 0.06]) P.caja(m, q, q + 0.06, z + 0.1, z + 2, -0.03, 0.03, c); P.caja(m, a, b, z + 0.12, z + 0.42, -0.01, 0.01, '#9dacb7'); for (let q = a + 0.12; q < b; q += 0.12) for (const k of [1, -1]) m.quad(P.en(q, z + 0.48, 0), P.en(q + 0.008, z + 0.48, 0), P.en(q + 0.008, z + 1.95, 0), P.en(q, z + 1.95, 0), c, [P.nx * k, 0, P.nz * k]); } }); }
@@ -496,6 +493,12 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     // Encuentro del camino de detrás de San Pedro 22 con la calle, y bifurcación de la carretera: rellenan las puntas que dejaban las cintas de cada calle. La nariz de la isleta, redondeada a ojo.
     { const R: P2[] = [[-1.5, -64.95], [1.5, -64.7], [4, -65], [6.2, -64.8], [6.7, -62.4], [9.2, -60], [8.5, -57.2], [1.4, -60.6], [0, -61.9], [-1.5, -62.5]]; firme(R, 0.15, MAT.hormigon, '#b3aea3', 1.6, false); }
     firme([[-233, -186.2], [-230.95, -183.4], [-228.7, -179.8], [-224, -177], [-219.5, -173], [-216.9, -170.6], [-215.7, -170.3], [-215, -170.9], [-215.1, -172.1], [-219, -176], [-221, -183.4], [-226, -187.3], [-228.4, -189.9]], 0.168, MAT.asfalto, '#7a797b', 1.6, false);
+    // Pie de fachada en la calle: la aérea vigente enseña el firme hasta la pared, y quedaban islas de tierra con esquinas.
+    firme([[53.6, 18.8], [59.5, 22.9], [66, 21.2], [66.4, 23.8], [59.8, 25.6], [53, 20.8]], 0.165, MAT.hormigon, '#b3aea3', 1.5, false);
+    firme([[68.4, 130.4], [73.9, 135.5], [70, 139.9], [66.3, 137], [66.6, 131]], 0.165, MAT.hormigon, '#b3aea3', 1.5, false);
+    firme([[6.7, 2.1], [18, -2.9], [18, 2.6], [10.2, 7.6], [8.2, 5.4], [7.3, 3.6]], 0.165, MAT.hormigon, '#9b7f72', 1.5, false);
+    // Delante del portón azul, solera a escuadra (fondo estimado: la aérea lo tiene en sombra).
+    firme([[-50.6, -186.6], [-45.4, -189.2], [-46.1, -190.6], [-51.3, -188.1]], 0.165, MAT.hormigon, HOR, 1.5, false);
     // Ensanche de hormigón entre 3230206 y 3230901, hasta la tapia del huerto (foto aérea).
     firme([[-97.5, -134.5], [-95, -133.2], [-92.6, -127.3], [-95.6, -127.9], [-99.7, -126.7], [-98, -130]], FIRME - 0.008, MAT.hormigon, HOR, 1.5);
     firme([[-96, -147], [-85.2, -145.4], [-82.4, -143.2], [-83, -141], [-95.6, -136.2]], 0.165, MAT.tierra, '#a39a83', 1.6);

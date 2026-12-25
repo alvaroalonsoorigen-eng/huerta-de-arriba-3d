@@ -28,6 +28,8 @@ const enSanta = (x: number, z: number, r = 2.4) => SANTA_MARIA.some((a, k) => { 
 /** Calles que el usuario ya dio por buenas: se dibujan como siempre y la lámina pasa por debajo. */
 export const INTACTAS = [26780076];
 const AEREA: [number, number][][] = [
+  // Esquina de la calle: el borde redondeado se comía 40 cm de calzada.
+  [[3.6, -64], [5.7, -64.7], [6.6, -64.6], [7.6, -63.4], [6.4, -62.8]],
   // Calle trasera entre las casas 3329601 a 3329702 y los prados: unía dos calles ya dibujadas y faltaba entera.
   [[41.4, -30], [41.6, -25.1], [42.6, -19.5], [44.5, -13.4], [47, -11.6], [54.4, 0.7], [56.3, 3.4], [57.2, 7], [60.7, 13.9], [66.5, 25], [66.5, 28.4], [76.6, 34], [82.2, 33.9], [76.6, 27.4], [71.7, 23], [68.1, 18.5], [64.4, 13.7], [61.6, 9.6], [60.4, 4.8], [58, 1.1], [54.3, -3.3], [50.7, -12.6], [48.2, -17.9], [47.6, -25.1], [46.5, -31]],
   // Pie de la casa 3431101 hasta su esquina: el firme acababa a media fachada y dejaba un hueco (el último metro y medio es estimado).
@@ -152,7 +154,8 @@ export function mallaCalles(d: Datos, previa = false): Malla {
           const p = (x: number, z: number, f: number): V3 => { const n = x === ax && z === az ? na : nb, px = x + n[0] * (o + f * w), pz = z + n[1] * (o + f * w); return [px, alturaSuelo(d, px, pz) + sobre + 0.015, pz]; };
           m.quad(p(ax, az, -0.5), p(ax, az, 0.5), p(bx, bz, 0.5), p(bx, bz, -0.5), '#d5d2c8', [0, 1, 0]);
         };
-        tira(semi - 0.35, 0.12); tira(-(semi - 0.35), 0.12);
+        // En la entrada del cruce por el oeste la línea de borde está gastada (Street View, marzo de 2025): no se pinta el quiebro.
+        if (c.id !== 132540977 || ax < -78) { tira(semi - 0.35, 0.12); tira(-(semi - 0.35), 0.12); }
         for (let n = Math.floor(antes / 7.5); n * 7.5 < acc; n++) {
           const a = Math.max(antes, n * 7.5), b = Math.min(acc, n * 7.5 + 3.5);
           if (b - a < 0.01 || cortados.has(n)) continue;

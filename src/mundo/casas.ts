@@ -321,7 +321,7 @@ function chapa03(m: Malla, _d: Malla, P: Pared, o: Obra) {
 /** Real 3: franjas blancas verticales del costado largo, entre los huecos (Catastro, 2015). */
 function franjas3(_m: Malla, d: Malla, P: Pared, o: Obra) {
   if (!es(P, [-32.5, -56], [-33.1, -40.4])) return;
-  d.con(MAT.enfoscado, () => { for (const [a, b] of [[0.3, 1.4], [3.1, 4.4], [6.8, 7.9], [11, 13.4]]) { const s0 = P.L - b, s1 = P.L - a; P.caja(d, s0, s1, Math.max(o.g(s0), o.g(s1)) + 0.95, o.ale - 0.85, 0, 0.014, '#f0eee8'); } });
+  d.con(MAT.enfoscado, () => { for (const [a, b] of [[1.95, 3.8], [6.6, 7.75], [10.5, 11.8], [14.2, 15.4]]) { const s0 = P.L - b, s1 = P.L - a; P.caja(d, s0, s1, Math.max(o.g(s0), o.g(s1)) + 0.5 + 0.04 * a, o.ale - 0.5, 0, 0.014, '#ddd3c2'); } });
 }
 
 /** Plaza: franja amarilla bajo el alero (Catastro, 2019). */
