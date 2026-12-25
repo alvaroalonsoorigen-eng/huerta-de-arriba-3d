@@ -132,6 +132,8 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
         const E = (p: V3, y: number): V3 => [p[0], p[1] + y, p[2]], p = (g: number, fin: boolean) => P(fin ? [bx, bz] : [ax, az], g, fin ? base1 : base0), g = s / 2;
         for (const w of [g, -g]) m.quad(E(p(w, false), h0), E(p(w, true), h0), E(p(w, true), h1), E(p(w, false), h1), c, [nx * w, 0, nz * w]);
         m.quad(E(p(g, false), h1), E(p(-g, false), h1), E(p(-g, true), h1), E(p(g, true), h1), c, [0, 1, 0]);
+        // Cara de abajo: en una cuesta el pasamanos se ve desde más abajo y quedaba abierto.
+        m.quad(E(p(g, false), h0), E(p(-g, false), h0), E(p(-g, true), h0), E(p(g, true), h0), c, [0, -1, 0]);
       };
       if (reja.tablas) {
         for (const hh of [0.12, 0.42, 0.72]) larguero(0.03, hh, hh + 0.2, reja.color);

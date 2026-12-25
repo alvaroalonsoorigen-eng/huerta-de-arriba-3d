@@ -1,6 +1,6 @@
 /** Los cuatro puntos en máximo detalle: cruce del Puente Jarrín, calle Real, camino de la ermita y plaza La Fuente.
  *  Situado con Street View (marzo de 2025), fotos de visitantes y ortofoto del IGN. Todo está medido a ojo sobre esas imágenes. */
-import { ACERAS } from './calles';
+import { ACERAS, firme as firmeCalle } from './calles';
 import { ShapeUtils, Vector2 } from 'three';
 import { alturaTerreno, azar, type Datos } from '../datos';
 import { MAT, matiz, type Malla, type V3 } from './malla';
@@ -52,7 +52,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
   const firme = (r: P2[], sobre: number, mat: number, c: string, C = 2, remate = true) => m.con(mat, () => {
     if (sobre > 0.03) ACERAS.push({ q: r.flat(), sobre });
     // Remate: arcén que baja al terreno en los firmes, canto macizo en las aceras; los parches van a ras.
-    if (remate && sobre > 0.075 && sobre <= FIRME + 0.005) faldonCerrado(m, r, suelo, sobre, c, mat); else if (sobre > FIRME + 0.05) faldonCerrado(m, r, suelo, sobre, c, mat, true);
+    if (remate && sobre > 0.075 && sobre <= FIRME + 0.005) faldonCerrado(m, r, suelo, sobre, c, mat, false, undefined, mat === MAT.tierra ? undefined : (x, z) => enCalle(x, z, 0.7, true)); else if (sobre > FIRME + 0.05) faldonCerrado(m, r, suelo, sobre, c, mat, true);
     for (const t of ShapeUtils.triangulateShape(r.map((p) => new Vector2(...p)), [])) { const T = t.map((k) => r[k]), xs = T.map((p) => p[0]), zs = T.map((p) => p[1]);
       for (let i = Math.floor(Math.min(...xs) / C); i * C < Math.max(...xs); i++) { const q0 = corta(corta(T, 0, i * C, true), 0, (i + 1) * C, false); if (q0.length < 3) continue;
         for (let j = Math.floor(Math.min(...zs) / C); j * C < Math.max(...zs); j++) { const q = corta(corta(q0, 1, j * C, true), 1, (j + 1) * C, false); for (let k = 1; k + 1 < q.length; k++) m.tri(...([q[0], q[k], q[k + 1]].map(([x, z]): V3 => [x, suelo(x, z) + sobre, z]) as [V3, V3, V3]), c, ARRIBA); } } }
@@ -69,7 +69,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
           for (const w of ShapeUtils.triangulateShape(t.map((p) => new Vector2(...p)), [])) m.tri(...(w.map((k): V3 => [t[k][0], alturaTerreno(d, t[k][0], t[k][1]) + sobre, t[k][1]]) as [V3, V3, V3]), c, ARRIBA); } } }
   });
   /** Calzada de una calle: ahí no crece hierba. */
-  const enCalle = (x: number, z: number, o = 0.35) => d.calles.some((c) => { for (let k = 0; k + 3 < c.p.length; k += 3) { const ax = c.p[k], az = c.p[k + 2], ux = c.p[k + 3] - ax, uz = c.p[k + 5] - az, w = c.ancho / 2 + o; if (Math.min(ax, ax + ux) - w > x || Math.max(ax, ax + ux) + w < x || Math.min(az, az + uz) - w > z || Math.max(az, az + uz) + w < z) continue; const t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); if (Math.hypot(ax + ux * t - x, az + uz * t - z) < w) return true; } return false; });
+  const enCalle = (x: number, z: number, o = 0.35, dura = false) => d.calles.some((c) => { if (dura && firmeCalle(c).mat === MAT.tierra) return false; for (let k = 0; k + 3 < c.p.length; k += 3) { const ax = c.p[k], az = c.p[k + 2], ux = c.p[k + 3] - ax, uz = c.p[k + 5] - az, w = c.ancho / 2 + o; if (Math.min(ax, ax + ux) - w > x || Math.max(ax, ax + ux) + w < x || Math.min(az, az + uz) - w > z || Math.max(az, az + uz) + w < z) continue; const t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); if (Math.hypot(ax + ux * t - x, az + uz * t - z) < w) return true; } return false; });
   const parte = (l: P2[], paso: number) => { const o: { p: P2; u: P2; s: number }[] = []; let s = 0; for (let k = 0; k + 1 < l.length; k++) { const [a, b] = [l[k], l[k + 1]], d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(d / paso)), u: P2 = [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; for (let i = 0; i < n + (k + 2 === l.length ? 1 : 0); i++) o.push({ p: [a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n], u, s: s + (d * i) / n }); s += d; } return o; };
   const cinta = (l: P2[], w: number, sobre: number, mat: number, c: string, paso = 1.5, v = 0.04) => m.con(mat, () => { const f = parte(l, paso).map(({ p, u }) => [-1, -0.5, 0, 0.5, 1].map((t): V3 => { const x = p[0] - u[1] * t * w * 0.5, z = p[1] + u[0] * t * w * 0.5; return [x, suelo(x, z) + sobre, z]; })); for (let k = 0; k + 1 < f.length; k++) for (let i = 0; i < 4; i++) m.quad(f[k][i], f[k][i + 1], f[k + 1][i + 1], f[k + 1][i], matiz(c, azar(k + l[0][0]), v), ARRIBA); });
   const raya = (a: P2, b: P2, w: number) => cinta([a, b], w, PINTURA, MAT.enfoscado, '#d9d6cc', 0.8, 0.03);
@@ -374,7 +374,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
 
   // ================= 4. Plaza La Fuente =================
   {
-    firme([[-54.6, -103], [-48, -103.4], [-43.4, -107.6], [-41, -103.9], [-41, -101], [-38.7, -95.5], [-36.4, -90.6], [-41, -87.6], [-45.6, -91], [-50.4, -95.2], [-54.8, -96.6]], FIRME, MAT.asfalto, '#8b867d');
+    firme([[-53, -103.2], [-48, -103.4], [-43.4, -107.6], [-41, -103.9], [-41, -101], [-38.7, -95.5], [-36.4, -90.6], [-41, -87.6], [-45.6, -91], [-50.4, -91.6], [-57.9, -91.9], [-58.3, -95.2], [-64.6, -99], [-66.4, -107.5], [-53.6, -108.9]], FIRME, MAT.asfalto, '#8b867d');
     acera([[-53, -102.1], [-47.5, -102.6], [-42.9, -106.9]], [[-52.8, -103.1], [-47.9, -103.6], [-43.3, -107.9]], '#99938a');
     fuente(m, suelo(-46, -99.4) + FIRME, segs);
     // Fachada del antiguo bar: parra sobre la puerta, armario del contador y rótulo apagado.
@@ -392,9 +392,10 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     m.con(MAT.hierba, () => { for (let j = 0; j < NT; j++) for (let i = 0; i < NS; i++) m.quad(h[j][i], h[j][i + 1], h[j + 1][i + 1], h[j + 1][i], matiz(Math.floor(j / 2) % 2 ? '#5a6540' : '#646f47', azar(i * 5 + j), 0.05), ARRIBA); });
     for (let k = 0; k < 900; k++) { const p = en(azar(k * 3), azar(k * 5 + 1)); junco(p[0], p[1], 0.07 + 0.06 * azar(k), '#62783c', y + 0.07); }
     // Los taludes van en campo.ts. Aquí, la escollera del lado sur: bloques encajados desde el pie hasta la berma.
-    const escollera = (a: P2, b: P2, filas: number, min: number, col: string[]) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, nx = -uz, nz = ux;
-      for (let k = 0; k * 0.95 < L; k++) for (let f = 0; f < filas; f++) { const r = azar(k * 31 + f * 7), u = k * 0.95 + 0.35 * azar(k * 3 + f) + (f % 2) * 0.48, d = 0.45 + f * 0.8 + 0.25 * r, x = a[0] + ux * u + nx * d, z = a[1] + uz * u + nz * d, g = suelo(x, z), pe = Math.abs(suelo(x + nx * 0.6, z + nz * 0.6) - suelo(x - nx * 0.6, z - nz * 0.6)) / 1.2; if (Math.abs(g - y) < 0.12 || pe < min) continue; bloque(x, g, z, [ux, uz], [nx, nz], 0.62 + 0.3 * azar(k * 13 + f), col[Math.floor(r * col.length)], k * 31 + f * 7); } };
-    escollera([-313.6, 224.9], [-219, 199.9], 13, 0.45, ['#857866', '#94866f', '#6f675a', '#a08d72']);
+    const escollera = (a: P2, b: P2, filas: number, min: number, col: string[], pie = 0.45) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, nx = -uz, nz = ux;
+      for (let k = 0; k * 0.95 < L; k++) for (let f = 0; f < filas; f++) { const r = azar(k * 31 + f * 7), u = k * 0.95 + 0.35 * azar(k * 3 + f) + (f % 2) * 0.48, d = pie + f * 0.8 + 0.25 * r, x = a[0] + ux * u + nx * d, z = a[1] + uz * u + nz * d, g = suelo(x, z), pe = Math.abs(suelo(x + nx * 0.6, z + nz * 0.6) - suelo(x - nx * 0.6, z - nz * 0.6)) / 1.2; if (Math.abs(g - y) < 0.12 || pe < min) continue; bloque(x, g, z, [ux, uz], [nx, nz], 0.62 + 0.3 * azar(k * 13 + f), col[Math.floor(r * col.length)], k * 31 + f * 7); } };
+    // La barandilla va en esta misma línea: el pie se retira para que ningún bloque la atraviese.
+    escollera([-313.6, 224.9], [-219, 199.9], 13, 0.45, ['#857866', '#94866f', '#6f675a', '#a08d72'], 1.5);
     firme([[-305.2, 158.4], [-303.2, 151.2], [-297, 149.2], [-294, 149.4], [-301, 157.2]], 0.1, MAT.hierba, '#6a6643', 1, false); firme([[-317, 160.8], [-329, 163.6], [-331, 153.5], [-317.6, 151]], 0.1, MAT.hierba, '#6a6643', 1, false);
     for (let k = 0; k < 420; k++) { const t = azar(k * 3 + 7), d = 1 + 8 * azar(k * 5 + 2), x = -300 + 68 * t - 0.23 * d, z = 156.6 - 16 * t - 0.97 * d; if (!enCalle(x, z)) junco(x, z, 0.14 + 0.2 * azar(k), ['#6d8244', '#83904f', '#8d8a52'][k % 3]); }
     // Porterías con su red, y red alta detrás.
