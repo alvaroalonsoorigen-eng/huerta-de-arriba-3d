@@ -5,10 +5,11 @@ import type { Segmento } from './edificios';
 import { detalles } from './detalles';
 import { mallaCobertizos, mallaTerraza } from './terrazas';
 import { mallaPorches } from './terrazas2';
+import { mallaRepaso } from './repaso26';
 import { plaza } from './mon/plaza';
 
 export function mallaPropia(d: Datos, suelo: (x: number, z: number) => number, m: Malla, segs: Segmento[]) {
   detalles(suelo, m, segs, d); mallaTerraza(m, segs); mallaCobertizos(m, segs, suelo);
-  mallaPorches(m, segs, suelo);
+  mallaPorches(m, segs, suelo); mallaRepaso(m, segs, suelo);
   plaza(d, m, segs);
 }

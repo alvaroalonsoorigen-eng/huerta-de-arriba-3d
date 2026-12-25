@@ -97,25 +97,29 @@
   {
    "id": "aerea-3229611",
    "p": [
+    -56.8,
+    -25,
+    -55.2,
+    -22.8,
+    -59.2,
+    -19.6,
     -60.4,
-    -24.7,
-    -56.7,
-    -26.5,
-    -55.4,
-    -24.7,
-    -59.1,
-    -22.7
+    -21.5
    ],
    "color": "#c08a66",
    "uso": "agricola",
    "plantas": 1,
-   "at": 2.4,
+   "at": 2.1,
    "fachada": {
     "m": "r",
-    "c": "#c4b49c",
+    "c": "#8f8b82",
     "k": "#7a6a58"
    },
-   "n": "Anexo; paredes no vistas"
+   "n": "Leñera delante de Sebastianas 28: tapa de teja y testero de mortero gris (foto del Catastro de 2015); contorno de la foto aérea del IGN",
+   "eje": [
+    -0.79,
+    0.62
+   ]
   },
   {
    "id": "aerea-caseta-1",

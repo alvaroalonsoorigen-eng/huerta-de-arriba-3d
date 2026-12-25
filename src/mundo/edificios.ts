@@ -507,8 +507,9 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
             }
           } else if (f.c2 || f.m2) {
             const pu = Math.min(Math.max(yPiso, lu), au), pw = Math.min(Math.max(yPiso, lw), aw);
-            banda(u, w, lu, lw, pu, pw, cF, tipo);
-            banda(u, w, pu, pw, au, aw, cA, tipo2);
+            const lf = lado?.f?.m2 ? lado.f : undefined; // un segundo lado puede llevar otros dos materiales
+            banda(u, w, lu, lw, pu, pw, cF, lf ? TIPO[lf.m ?? ''] ?? tipo : tipo);
+            banda(u, w, pu, pw, au, aw, cA, lf ? TIPO[lf.m2 ?? ''] ?? tipo2 : tipo2);
           } else { const tl = lado?.m ? TIPO[lado.m] ?? tipo : tipo; banda(u, w, lu, lw, au, aw, cF, tl === 1 || tl === 4 || tl === 5 || tl >= 7 ? tl : tl + qq); }
         }
         m.marco = null;

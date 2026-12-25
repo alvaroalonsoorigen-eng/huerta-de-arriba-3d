@@ -23,6 +23,9 @@ export function ayuntamiento(m: Malla, d: Malla, segs: Segmento[]) {
   R.forEach((a, k) => { if (!k) return; const b = R[(k + 1) % 5]; segs.push([a[0], a[1], b[0], b[1]]); });
   // Muros de los lados y del fondo, enfoscados y con zócalo.
   lados(R, 0, 0.7).forEach((Q, k) => { if (k) O.comun(Q, 3, cuadro(0, Q.L, HONDO, AL), [], CLARO); }); corre(m, R, [[0.05, -3], [0.05, 1.7], [0, 1.75]], 0, PIEDRA, SILLAR_LISO, 0.6, [0]);
+  // Costado este: imposta a la altura del primer piso y rombos grises pintados junto a la esquina (galería de huertadearriba.es). Más allá de 3 m no hay foto: queda liso.
+  { const Q = lados(R, 0, 0.7)[1], s = (x: number) => (Math.hypot(Q.a[0] - B[0], Q.a[1] - B[1]) < 0.1 ? x : Q.L - x); Q.con(m, SILLAR_LISO, () => Q.caja(m, 0, Q.L, 5.2, 5.4, 0, 0.05, PIEDRA));
+    m.con(MAT.enfoscado, () => { for (const [x, h, w, a] of [[0.42, 4.78, 0.13, 0.34], [0.68, 4.4, 0.13, 0.3], [1.15, 3.35, 0.15, 0.32], [1.95, 2.3, 0.17, 0.38]]) m.quad(Q.en(s(x), h - a, 0.012), Q.en(s(x + w), h, 0.012), Q.en(s(x), h + a, 0.012), Q.en(s(x - w), h, 0.012), '#97948b', Q.n); }); }
   // ---------- soportal ----------
   O.paño(P, SILLAR_LISO, cuadro(0, L, HONDO, HI), V.map((s) => vano(s, W, U, K0, 26)), PIEDRA2, HO);
   { const bordes = [0, ...V.flatMap((s) => [s - W / 2, s + W / 2]), L]; for (let k = 0; k < 8; k += 2) { const a = bordes[k], b = bordes[k + 1], x = k === 0 ? 0 : 0.05, z = k === 6 ? 0 : 0.05; segs.push([...G(a, 0), ...G(b, 0)], [...G(a, 0), ...G(a, -HO)], [...G(b, 0), ...G(b, -HO)], [...G(a, -HO), ...G(b, -HO)]);

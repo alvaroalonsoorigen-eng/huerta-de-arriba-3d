@@ -7,12 +7,12 @@ import { prisma } from './piezas';
 type P2 = [number, number];
 type Suelo = (x: number, z: number) => number;
 export type Parcelas = {
-  /** prado: hierba; seco: hierba agostada; huerto: hierba con caballones plantados; labrado: tierra con caballones; solar: tierra y grava. */
-  suelos: { t: 'prado' | 'seco' | 'huerto' | 'labrado' | 'solar'; p: number[]; eje?: P2 }[];
+  /** prado: hierba; seco: hierba agostada; huerto: hierba con caballones plantados; labrado: tierra con caballones; solar: tierra y grava clara; tierra: suelo de tierra parda o rojiza. */
+  suelos: { t: 'prado' | 'seco' | 'huerto' | 'labrado' | 'solar' | 'tierra'; p: number[]; eje?: P2 }[];
   invernaderos: { p: number[]; alero: number; cumbrera: number }[];
   cancelas: { a: P2; b: P2; alto: number; hojas?: number; color?: string; pilares?: number; malla?: number; tela?: string }[];
 };
-const MANTO = { prado: ['#4d5638', MAT.hierba], seco: ['#706c4c', MAT.hierba], huerto: ['#5d513c', MAT.barro], labrado: ['#5b4e3a', MAT.tierra], solar: ['#a89f8c', MAT.barro] } as const;
+const MANTO = { prado: ['#4d5638', MAT.hierba], seco: ['#706c4c', MAT.hierba], huerto: ['#5d513c', MAT.barro], labrado: ['#5b4e3a', MAT.tierra], solar: ['#a89f8c', MAT.barro], tierra: ['#84705a', MAT.tierra] } as const;
 const ARRIBA: V3 = [0, 1, 0], SOBRE = 0.035, NEGRO = '#262626';
 
 /** Recorta un polígono por el semiplano a·x + b·z <= c. */
