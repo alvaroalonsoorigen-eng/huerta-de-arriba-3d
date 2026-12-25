@@ -1,6 +1,6 @@
 /** Los cuatro puntos en máximo detalle: cruce del Puente Jarrín, calle Real, camino de la ermita y plaza La Fuente.
  *  Situado con Street View (marzo de 2025), fotos de visitantes y ortofoto del IGN. Todo está medido a ojo sobre esas imágenes. */
-import { ACERAS, firme as firmeCalle } from './calles';
+import { ACERAS, firme as firmeCalle, SANTA_MARIA } from './calles';
 import { ShapeUtils, Vector2 } from 'three';
 import { alturaTerreno, azar, type Datos } from '../datos';
 import { MAT, matiz, type Malla, type V3 } from './malla';
@@ -52,7 +52,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
   const firme = (r: P2[], sobre: number, mat: number, c: string, C = 2, remate = true) => m.con(mat, () => {
     if (sobre > 0.03) ACERAS.push({ q: r.flat(), sobre });
     // Remate: arcén que baja al terreno en los firmes, canto macizo en las aceras; los parches van a ras.
-    if (remate && sobre > 0.075 && sobre <= FIRME + 0.005) faldonCerrado(m, r, suelo, sobre, c, mat, false, undefined, mat === MAT.tierra ? undefined : (x, z) => enCalle(x, z, 0.7, true)); else if (sobre > FIRME + 0.05) faldonCerrado(m, r, suelo, sobre, c, mat, true);
+    if (remate && sobre > 0.075 && sobre <= FIRME + 0.005) faldonCerrado(m, r, suelo, sobre, c, mat, false, undefined, mat === MAT.tierra ? undefined : (x, z) => enCalle(x, z, 0.05, true)); else if (sobre > FIRME + 0.05) faldonCerrado(m, r, suelo, sobre, c, mat, true);
     for (const t of ShapeUtils.triangulateShape(r.map((p) => new Vector2(...p)), [])) { const T = t.map((k) => r[k]), xs = T.map((p) => p[0]), zs = T.map((p) => p[1]);
       for (let i = Math.floor(Math.min(...xs) / C); i * C < Math.max(...xs); i++) { const q0 = corta(corta(T, 0, i * C, true), 0, (i + 1) * C, false); if (q0.length < 3) continue;
         for (let j = Math.floor(Math.min(...zs) / C); j * C < Math.max(...zs); j++) { const q = corta(corta(q0, 1, j * C, true), 1, (j + 1) * C, false); for (let k = 1; k + 1 < q.length; k++) m.tri(...([q[0], q[k], q[k + 1]].map(([x, z]): V3 => [x, suelo(x, z) + sobre, z]) as [V3, V3, V3]), c, ARRIBA); } } }
@@ -185,7 +185,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     // En el lado de la carretera y en el del cauce el remate va aparte: ahí el faldón corriente dejaba una ranura y cuñas sueltas.
     const JUNTA: [P2, P2] = [[-31, 89.6], [-19, 96.8]], VERA: P2[] = [[-59.5, 98.25], [-57.5, 98], [-50, 97], [-44.5, 95.7]];
     const cercaDe = (l: P2[], x: number, z: number) => l.some((a, k) => { const b = l[k + 1]; if (!b) return false; const ux = b[0] - a[0], uz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz))); return Math.hypot(a[0] + ux * t - x, a[1] + uz * t - z) < 0.75; });
-    firme(CRUCE, FIRME, MAT.asfalto, ASF, 1.5, false); faldonCerrado(m, CRUCE, suelo, FIRME, ASF, MAT.asfalto, false, (x, z) => cercaDe(JUNTA, x, z) || cercaDe(VERA, x, z));
+    firme(CRUCE, FIRME, MAT.asfalto, ASF, 1.5, false); faldonCerrado(m, CRUCE, suelo, FIRME, ASF, MAT.asfalto, false, (x, z) => cercaDe(JUNTA, x, z) || cercaDe(VERA, x, z) || enCalle(x, z, -0.2, true));
     // El asfalto del cruce muere en rampa sobre el de la carretera, sin escalón ni hierba en medio.
     { const [a, b] = JUNTA, L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, n = Math.ceil(L / 0.8), v = (i: number, o: number, e: number): V3 => { const x = a[0] + ((b[0] - a[0]) * i) / n + nx * o, z = a[1] + ((b[1] - a[1]) * i) / n + nz * o; return [x, suelo(x, z) + e, z]; };
       m.con(MAT.asfalto, () => { for (let i = 0; i < n; i++) m.quad(v(i, -0.02, FIRME), v(i + 1, -0.02, FIRME), v(i + 1, 0.5, 0.13), v(i, 0.5, 0.13), ASF, ARRIBA); }); }
@@ -228,7 +228,8 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     // Faldón alrededor del cruce: tapa el escalón donde el terreno baja hacia el cauce.
     // Va a tramos cortos: con una sola pieza por lado, el canto recto asomaba entre los firmes, que siguen la curva del terreno.
     CRUCE.forEach((a, k) => { const b = CRUCE[(k + 1) % CRUCE.length], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5), v = (i: number, h: number): V3 => { const x = a[0] + ((b[0] - a[0]) * i) / n, z = a[1] + ((b[1] - a[1]) * i) / n; return [x, cotaOriginal(x, z) + h, z]; };
-      m.con(MAT.tierra, () => { for (let i = 0; i < n; i++) for (const q of [1, -1]) m.quad(v(i, FIRME - 0.015), v(i + 1, FIRME - 0.015), v(i + 1, -2.2), v(i, -2.2), '#6f6a4c', [q * (b[1] - a[1]), 0, -q * (b[0] - a[0])]); }); });
+      // Donde el cruce sigue en la calzada, el canto es del propio asfalto: el de tierra se leía como una tira clara en mitad de la carretera.
+      for (let i = 0; i < n; i++) { const p = v(i + 0.5, 0), dura = enCalle(p[0], p[2], 0.7, true); m.con(dura ? MAT.asfalto : MAT.tierra, () => { for (const q of [1, -1]) m.quad(v(i, FIRME - (dura ? 0 : 0.015)), v(i + 1, FIRME - (dura ? 0 : 0.015)), v(i + 1, -2.2), v(i, -2.2), dura ? '#726f6a' : '#6f6a4c', [q * (b[1] - a[1]), 0, -q * (b[0] - a[0])]); }); } });
     firme([[-36.9, 91], [-36, 89.3], [-31, 89.3], [-29.6, 91.6], [-32.4, 95.6], [-35.4, 94.2]], 0.1, MAT.hormigon, '#a39d8f', 1.2, false); firme([[-38.6, 91.6], [-36.9, 91], [-35.4, 94.2], [-38.2, 94.6]], 0.09, MAT.hierba, '#6d7a45', 1.2, false);
     // La explanada se apoya en su talud por el lado del prado: antes quedaba como una lámina en el aire.
     firme(RELLANO, 0.09, MAT.hierba, '#6d7a45', 1.2, false); terraplen([[-60.45, 80.95], [-60.1, 79.7], [-61, 76], [-56, 71], [-47.4, 74]], [0.4, 0.8, 2, 1.6, 0.4], 0.05, 0.085, -1);
@@ -340,10 +341,11 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     // Espejo de tráfico en la esquina noreste de la iglesia.
     { const P = frente([-31.39, -25.17], [-34.33, -23.75]), y = suelo(-31.6, -26) + 3, R = { ...P, en: (a: number, b: number, d: number) => P.en(0.45 + a, b, d) } as Pared; caja(P, 0.42, 0.48, y - 0.03, y + 0.03, 0, 0.3, GRIS, MAT.metal); m.con(MAT.plastico, () => { disco(R, 0, y, 0.32, 0.3, '#c4402f'); disco(R, 0, y, 0.28, 0.305, '#b9c6cc'); }); }
     // Número 17: terraza de hormigón impreso y tres peldaños, con el ancho que se ve en la foto aérea.
-    { const P = frente([23.7, -17.3], [28.2, -5.2]), top = Math.max(suelo(23.4, -16.5), suelo(26.2, -9.4)) + FIRME + 0.16;
+    { const P = frente([23.7, -17.3], [28.2, -5.2]), top = Math.max(suelo(23.4, -16.5), suelo(26.2, -9.4)) + FIRME + 0.39; ACERAS.push({ q: [P.en(0, 0, -0.3), P.en(P.L, 0, -0.3), P.en(P.L, 0, 1.12), P.en(0, 0, 1.12)].flatMap((q) => [q[0], q[2]]), sobre: 0.39 });
       firme([[14.6, -20.2], [21.3, -21.6], [23.7, -17.3], [28.2, -5.2], [27, -2], [23.4, 0.6], [21.2, -0.6], [15.4, -10.3], [10.1, -18.4], [11.6, -22.2]], FIRME, MAT.hormigon, '#a9a496', 1.5);
-      for (let k = 0; k < 3; k++) { const f = 1.75 - k * 0.3, h = top - (2 - k) * 0.17; caja(P, 0.05, 8.7 - k * 0.3, top - 2, h, 0, f, '#77716a', MAT.hormigon); caja(P, 0.05, 8.7 - k * 0.3, h - 0.09, h + 0.004, f - 0.09, f + 0.01, '#c9c3b4', MAT.piedra); }
-      const q = P.en(11.9, 0, 0.45); mata(q[0], q[2], 0.42, 1.1, ['#8f9440', '#a3a552', '#7a8238']); }
+      for (let s = 8; s < P.L - 0.1; s += 0.6) { const e = Math.min(P.L - 0.05, s + 0.62), q = P.en((s + e) / 2, 0, 1.2), h = Math.max(top, suelo(q[0], q[2]) + FIRME + 0.07); caja(P, s, e, h - 1, h, 0, 1.12, '#77716a', MAT.hormigon); caja(P, s, e, h - 0.09, h + 0.004, 1.03, 1.13, '#c9c3b4', MAT.piedra); }
+      for (let k = 0; k < 3; k++) { const f = 1.75 - k * 0.3, h = top - (2 - k) * 0.13; caja(P, 0.05, 8.7 - k * 0.3, top - 2, h, 0, f, '#77716a', MAT.hormigon); caja(P, 0.05, 8.7 - k * 0.3, h - 0.09, h + 0.004, f - 0.09, f + 0.01, '#c9c3b4', MAT.piedra); }
+      const q = P.en(P.L - 0.2, 0, 0.9); mata(q[0], q[2], 0.3, 0.9, ['#8f9440', '#a3a552', '#7a8238']); }
     // Placa de la calle en el número 8 y señal de Logroño ante el 15.
     { const P = frente([27, 8.4], [21.6, 0.1]); placaCalle(P, P.L - 0.55, suelo(21.9, -0.2) + 2.9, 'CALLE', 'REAL', 0.05, 0.62); }
     { const c: P2 = [3.2, -20.7]; patas(13.1, -22.8, c, 1.35); direccion(13.1, -22.8, c, 0.95, 'LOGROÑO', '', '', true, '', 1.45, false); }
@@ -364,7 +366,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
 
   // ================= 3. Subida a la ermita de Santa María =================
   {
-    const eje: P2[] = [[-99.2, -213.5], [-102.4, -221], [-102.8, -232], [-103.3, -245], [-104, -256], [-104, -263], [-101.2, -270], [-95.4, -278.8], [-89, -288.4], [-84.4, -294.6], [-78.6, -299.4], [-70, -302.2], [-60, -302.9]];
+    const eje: P2[] = SANTA_MARIA;
     cinta(eje, 4.6, FIRME, MAT.hormigon, '#bdb5a3', 1.5, 0.05);
     // Juntas de las losas de hormigón.
     parte(eje, 4.5).forEach(({ p, u }) => cinta([[p[0] - u[1] * 2.28, p[1] + u[0] * 2.28], [p[0] + u[1] * 2.28, p[1] - u[0] * 2.28]], 0.025, FIRME + 0.012, MAT.liso, '#6f695e', 1));
@@ -374,7 +376,8 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
 
   // ================= 4. Plaza La Fuente =================
   {
-    firme([[-53, -103.2], [-48, -103.4], [-43.4, -107.6], [-41, -103.9], [-41, -101], [-38.7, -95.5], [-36.4, -90.6], [-41, -87.6], [-45.6, -91], [-50.4, -91.6], [-57.9, -91.9], [-58.3, -95.2], [-64.6, -99], [-66.4, -107.5], [-53.6, -108.9]], FIRME, MAT.asfalto, '#8b867d');
+    // El firme va de pared a pared, como en las fotos aéreas del IGN de 2009 a 2023; las juntas con las tres calles que salen son rectas.
+    firme([[-53, -103.2], [-48, -103.4], [-43.4, -107.6], [-41.2, -103.9], [-41.1, -101], [-38.8, -95.5], [-36.5, -91.6], [-36, -88.7], [-35.2, -86.6], [-33.4, -87.1], [-29.3, -88.4], [-27.1, -89.1], [-23.8, -90.2], [-24.7, -85.2], [-32.4, -80.2], [-41.6, -80.5], [-43.2, -83], [-46.3, -85.5], [-51.9, -87.2], [-54.9, -89.2], [-59, -89.7], [-65.6, -90.2], [-72.4, -89.4], [-72.2, -92.9], [-73, -95.9], [-65.3, -98.7], [-66.4, -107.5], [-53.6, -108.9]], FIRME, MAT.asfalto, '#8b867d', 1.5, false);
     acera([[-53, -102.1], [-47.5, -102.6], [-42.9, -106.9]], [[-52.8, -103.1], [-47.9, -103.6], [-43.3, -107.9]], '#99938a');
     fuente(m, suelo(-46, -99.4) + FIRME, segs);
     // Fachada del antiguo bar: parra sobre la puerta, armario del contador y rótulo apagado.
@@ -421,7 +424,10 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     firme([[33.4, 8.6], [37.2, 5.9], [44.1, 11.4], [48.2, 13.3], [52.6, 19.4], [52, 21.2], [45.7, 27], [47.6, 32], [51.4, 37.4], [56, 42.6], [54.6, 43.4], [50, 44.5], [48.4, 42.5], [42.5, 35.2], [37.8, 29], [35.2, 28], [42.4, 23.5], [37.9, 16.8]], 0.165, MAT.asfalto, AS, 1.6);
     firme([[82, 41.4], [85.5, 41.6], [92.2, 45.8], [95.4, 47.6], [95.2, 50.9], [94.4, 56.4], [93.5, 61.6], [93.2, 68], [89.8, 68], [89.3, 61], [88.3, 57.4], [86.1, 50], [83.5, 44.9]], 0.155, MAT.hormigon, HOR, 1.6);
     firme([[-1.5, -106.6], [6, -110.2], [13.8, -111.3], [17.6, -102.5], [20.5, -107.4], [18.1, -109.2], [12.9, -116], [9.5, -119.5], [1.5, -112.5]], 0.165, MAT.asfalto, AS, 1.6);
-    firme([[-76, -217.4], [-66, -214.6], [-65.6, -218], [-60, -218], [-58.4, -213.4], [-60.2, -211], [-58.4, -205.6], [-56.2, -196.6], [-60.6, -197.6], [-64, -204], [-68, -209.2], [-75, -212]], 0.155, MAT.hormigon, HOR, 1.6);
+    firme([[-76, -217.4], [-70.5, -216], [-66.9, -215.4], [-65.9, -216.6], [-65.8, -223.6], [-61.5, -223.6], [-61, -218.4], [-60, -216.4], [-57.5, -215.4], [-52, -215.45], [-52, -210.45], [-57.6, -210], [-58.6, -209], [-58.4, -205.6], [-56.2, -196.6], [-60.6, -197.6], [-64, -204], [-68, -209.2], [-75, -212]], 0.155, MAT.hormigon, HOR, 1.6);
+    // Encuentro del camino de detrás de San Pedro 22 con la calle, y bifurcación de la carretera: rellenan las puntas que dejaban las cintas de cada calle. La nariz de la isleta, redondeada a ojo.
+    { const R: P2[] = [[-1.5, -64.95], [1.5, -64.7], [4, -65], [6.2, -64.8], [6.7, -62.4], [9.2, -60], [8.5, -57.2], [1.4, -60.6], [0, -61.9], [-1.5, -62.5]]; firme(R, 0.15, MAT.hormigon, '#b3aea3', 1.6, false); faldonCerrado(m, R, suelo, 0.15, '#b3aea3', MAT.hormigon); }
+    firme([[-233, -186.2], [-230.95, -183.4], [-228.7, -179.8], [-224, -177], [-219.5, -173], [-216.9, -170.6], [-215.7, -170.3], [-215, -170.9], [-215.1, -172.1], [-219, -176], [-221, -183.4], [-226, -187.3], [-228.4, -189.9]], 0.168, MAT.asfalto, '#7a797b', 1.6, false);
     // Ensanche de hormigón entre 3230206 y 3230901, hasta la tapia del huerto (foto aérea).
     firme([[-97.5, -134.5], [-95, -133.2], [-92.6, -127.3], [-95.6, -127.9], [-99.7, -126.7], [-98, -130]], FIRME - 0.008, MAT.hormigon, HOR, 1.5);
     firme([[-96, -147], [-85.2, -145.4], [-82.4, -143.2], [-83, -141], [-95.6, -136.2]], 0.165, MAT.tierra, '#a39a83', 1.6);

@@ -154,7 +154,7 @@ function subida22(m: Malla, d: Malla, P: Pared, o: Obra) {
     m.con(MAT.hormigon, () => m.quad(P.en(S(b), yb, 0), P.en(S(a), ya, 0), P.en(S(a), ya, F + 0.02), P.en(S(b), yb, F + 0.02), LOSA, [0, 1, 0]));
   }
   m.marco = muro; m.quad(P.en(S(u3), o.g(S(u3)) - 0.4, F), P.en(S(u1), o.g(S(u1)) - 0.4, F), P.en(S(u1), y1 - 0.14, F), P.en(S(u3), y1 - 0.14, F), PIEDRA, [P.nx, 0, P.nz]); m.marco = null;
-  m.con(MAT.piedra, () => m.quad(P.en(S(u3), o.g(S(u3)) - 0.4, 0), P.en(S(u3), o.g(S(u3)) - 0.4, F), P.en(S(u3), y1 - 0.14, F), P.en(S(u3), y1 - 0.14, 0), PIEDRA, [-P.ux, 0, -P.uz]));
+  { const e = P.en(S(u3), 0, 0); m.marco = { ox: e[0], oz: e[2], ux: P.nx, uz: P.nz, tipo: 2, L: F }; m.quad(P.en(S(u3), o.g(S(u3)) - 0.4, 0), P.en(S(u3), o.g(S(u3)) - 0.4, F), P.en(S(u3), y1 - 0.14, F), P.en(S(u3), y1 - 0.14, 0), PIEDRA, [-P.ux, 0, -P.uz]); m.marco = null; }
   m.con(MAT.hormigon, () => P.caja(m, S(u3), S(u1), y1 - 0.14, y1, 0, F + 0.04, LOSA));
   const v = F - 0.05, H = 0.92, y = (u: number) => (u >= u1 ? y1 : y0 + ((y1 - y0) * (u - u0)) / (u1 - u0));
   d.con(MAT.metal, () => {

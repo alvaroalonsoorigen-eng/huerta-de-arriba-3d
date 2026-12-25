@@ -2,7 +2,7 @@
 import type { BufferGeometry } from 'three';
 import { alturaSuelo, azar, suelosExtra, type Datos } from '../datos';
 import { mallaCalles } from './calles';
-import { mallaEdificios } from './edificios';
+import { HUECOS, mallaEdificios } from './edificios';
 import { mallaMobiliario } from './mobiliario';
 import { mallaRio, suelosPropios } from './rio';
 import { mallaCampo, sueloCampo } from './campo';
@@ -127,7 +127,7 @@ export function cocer(d: Datos, aviso: (t: string) => void) {
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = s.x0 + i * paso, z = s.z0 + j * paso; v[j * nx + i] = s.dentro(x, z) ? Math.round(s.y(x, z) * 200) : -32768; }
     return { x0: s.x0, z0: s.z0, paso, nx, nz, v: B.lista(v, 1) };
   });
-  const matas = new Float32Array([...MATAS_FIJAS, ...puestos(d).filter(([x, z, v]) => { if (azar(x * 3 + z) >= 0.75) return false; const r = v > 1 ? 1 : 0.5; for (let a = 0; a < 8; a++) if (duras.has(celda(x + Math.cos(a * 0.785) * r, z + Math.sin(a * 0.785) * r))) return false; return !duras.has(celda(x, z)); })].flatMap(([x, z, v]) => [x, suelo(x, z), z, v]));
+  const matas = new Float32Array([...MATAS_FIJAS, ...puestos(d).filter(([x, z, v]) => { if (azar(x * 3 + z) >= 0.75) return false; if (HUECOS.some((h) => h.puerta && Math.hypot(h.x + h.nx * 1.4 - x, h.z + h.nz * 1.4 - z) < 2)) return false; const r = v > 1 ? 1 : 0.5; for (let a = 0; a < 8; a++) if (duras.has(celda(x + Math.cos(a * 0.785) * r, z + Math.sin(a * 0.785) * r))) return false; return !duras.has(celda(x, z)); })].flatMap(([x, z, v]) => [x, suelo(x, z), z, v]));
   const celdas: Record<string, { nombre: string; datos: Uint8Array }> = {};
   let tri = 0;
   for (const [k, s] of finos) { const P = new Paquete(), h = envasar(s, P, false); tri += s.p.length / 9; celdas[k] = { nombre: `c_${k.replace(',', '_')}.letux`, datos: P.cerrar({ mallas: [h] }) }; }

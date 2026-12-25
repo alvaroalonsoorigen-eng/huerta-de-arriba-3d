@@ -682,7 +682,8 @@ function entrada(m: Malla, P: Pared, h: Hueco, g: (s: number) => number) {
   h.peldano = true;
   m.con(MAT.hormigon, () => {
     if (!coche) { P.caja(m, Math.max(0, h.a - 0.08), Math.min(P.L, h.b + 0.08), h.y0 - cae - 0.25, h.y0 - Math.min(0.17, cae / 2), -0.02, D, '#a59d90'); return; }
-    const A = P.en(h.a, h.y0 - 0.005, 0.01), B = P.en(h.b, h.y0 - 0.005, 0.01), a = P.en(h.a, g(h.a) - 0.02, D), b = P.en(h.b, g(h.b) - 0.02, D), a0 = P.en(h.a, g(h.a) - 0.2, 0.01), b0 = P.en(h.b, g(h.b) - 0.2, 0.01);
+    const R = Math.min(1.5, Math.max(D, cae * 3)); // rampa tendida: con poco fondo se leía como una cuña
+    const A = P.en(h.a, h.y0 - 0.005, 0.01), B = P.en(h.b, h.y0 - 0.005, 0.01), a = P.en(h.a, g(h.a) - 0.02, R), b = P.en(h.b, g(h.b) - 0.02, R), a0 = P.en(h.a, g(h.a) - 0.2, 0.01), b0 = P.en(h.b, g(h.b) - 0.2, 0.01);
     m.quad(A, B, b, a, '#a59d90', [P.nx * 0.4, 1, P.nz * 0.4]); m.tri(A, a, a0, '#978f82', [-P.ux, 0, -P.uz]); m.tri(B, b, b0, '#978f82', [P.ux, 0, P.uz]);
   });
 }
