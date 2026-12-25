@@ -285,8 +285,8 @@ function escalera41(m: Malla, d: Malla, P: Pared, o: Obra) {
 
 /** Carretera 10: porche de teja sobre dos pilares delante del portón y la puerta (Street View, 2025). El fondo sale de la foto aérea; alturas y pilares, estimados. */
 function porche10(m: Malla, _d: Malla, P: Pared, o: Obra) {
-  if (!es(P, [56.5, 152.3], [49.6, 147.2])) return;
-  const S = (u: number) => P.L - u, W = 5, F = 2.9, g = Math.max(o.g(S(0.5)), o.g(S(4.5))), ya = g + 3.35, yb = g + 2.65, MADERA = '#5d4330', TEJA = '#b0684a', e = (u: number, y: number, v: number): V3 => P.en(S(u), y, v);
+  if (!es(P, [55.9, 150.5], [51.5, 146.8])) return;
+  const S = (u: number) => P.L - u, W = P.L, F = 3, g = Math.max(o.g(S(0.5)), o.g(S(W - 0.5))), ya = g + 3.35, yb = g + 2.65, MADERA = '#5d4330', TEJA = '#8a4f3d', e = (u: number, y: number, v: number): V3 => P.en(S(u), y, v);
   const caida: V3 = [P.nx * 0.24, 1, P.nz * 0.24], x0 = -0.2, x1 = W + 0.2;
   m.con(MAT.teja, () => m.quad(e(x1, yb, F), e(x0, yb, F), e(x0, ya, 0), e(x1, ya, 0), TEJA, caida));
   m.con(MAT.madera, () => {
@@ -484,5 +484,53 @@ function subida23(m: Malla, d: Malla, P: Pared, o: Obra) {
   d.con(MAT.madera, () => { P.caja(d, s - 0.48, s + 0.48, g + 0.02, y, F - 0.02, F + 0.015, '#3b2d24'); const n = 5, h = (y - g - 0.3) / 8; for (let i = 0; i < n; i++) for (let k = 0; k < 8; k++) P.plano(d, s - 0.4 + i * 0.16, s - 0.4 + (i + 1) * 0.16 - 0.01, g + 0.16 + k * h, g + 0.16 + (k + 1) * h - 0.01, F + 0.02, ['#c9b391', '#7a4632', '#d9cdb6', '#4d3a30'][(i * 3 + k * 5 + ((i * k) % 3)) % 4]); });
 }
 
+/** Reja de barrotes con pasamanos, a `F` de la pared. */
+function reja(d: Malla, P: Pared, a: number, b: number, y0: number, y1: number, F: number, c: string) {
+  d.con(MAT.metal, () => { for (const y of [y0 + 0.06, y1 - 0.04]) P.caja(d, a, b, y, y + 0.04, F - 0.02, F + 0.02, c); const n = Math.round((b - a) / 0.13); for (let k = 0; k <= n; k++) { const s = a + ((b - a) * k) / n; P.plano(d, s - 0.009, s + 0.009, y0, y1, F, c); } });
+}
+
+/** Carretera 5: última planta retranqueada, con faldón rojizo y barandilla sobre la losa (Street View, marzo de 2025; vuelos estimados). */
+function retranqueo5(m: Malla, d: Malla, P: Pared, o: Obra) {
+  if (!es(P, [-137.5, -55], [-131.9, -47.4])) return;
+  const S = (u: number) => P.L - u, y = Math.max(o.g(0.5), o.g(P.L - 0.5)) + 5.75, F = 0.7, R = '#9c5844', e = (u: number, v: number, h: number): V3 => P.en(S(u), h, v), alto = o.ale - 0.06;
+  m.con(MAT.hormigon, () => P.caja(m, 0, P.L, y - 0.18, y, 0, F, '#a39d92'));
+  m.con(MAT.enfoscado, () => { for (const [a, b] of [[0, 2.2], [4.2, 6.1], [7.9, P.L]]) {
+    m.quad(e(b, 0.34, y), e(a, 0.34, y), e(a, 0.02, alto), e(b, 0.02, alto), R, [P.nx, 0.2, P.nz]);
+    for (const [u, s] of [[a, 1], [b, -1]]) m.tri(e(u, 0, y), e(u, 0.34, y), e(u, 0.02, alto), R, [P.ux * s, 0, P.uz * s]);
+  } });
+  reja(d, P, 0.03, P.L - 0.03, y, y + 0.95, F - 0.05, '#2a2624');
+}
+
+/** Consultorio: rampa de hormigón ocre a lo largo de la fachada, con pasamanos pardo (Street View, marzo de 2025; medidas estimadas). */
+function rampaConsultorio(m: Malla, d: Malla, P: Pared, o: Obra) {
+  if (!es(P, [-84.7, 10.6], [-76.7, 20.3])) return;
+  const S = (u: number) => P.L - u, F = 1.35, C = '#b8905c', y0 = o.g(S(6.2)) + 0.02, N = 8, U = (k: number) => 7.6 + (4.8 * k) / N, Y = (u: number) => { const f = (u - 7.6) / 4.8; return y0 * (1 - f) + (o.g(S(12.4)) + 0.02) * f; };
+  m.con(MAT.hormigon, () => {
+    P.caja(m, S(7.6), S(4.8), y0 - 0.6, y0, 0, F, C);
+    for (let k = 0; k < N; k++) { const a = U(k), b = U(k + 1), q = (u: number, v: number, h: number): V3 => P.en(S(u), h, v);
+      m.quad(q(b, F, Y(b)), q(a, F, Y(a)), q(a, 0, Y(a)), q(b, 0, Y(b)), C, [0, 1, 0]); m.quad(q(b, F, Y(b) - 0.6), q(a, F, Y(a) - 0.6), q(a, F, Y(a)), q(b, F, Y(b)), C, [P.nx, 0, P.nz]); }
+  });
+  d.con(MAT.metal, () => { const T = '#6b4a3c'; for (const h of [0.5, 0.92]) { barra(d, P, [S(4.9), F - 0.06, y0 + h], [S(7.6), F - 0.06, y0 + h], 0.022, T); barra(d, P, [S(7.6), F - 0.06, y0 + h], [S(12.3), F - 0.06, Y(12.3) + h], 0.022, T); }
+    for (const u of [4.9, 6.2, 7.6, 9.2, 10.8, 12.3]) { const y = u < 7.6 ? y0 : Y(u); barra(d, P, [S(u), F - 0.06, y - 0.05], [S(u), F - 0.06, y + 0.92], 0.022, T); } });
+}
+
+/** Chalé de Carretera: tejadillo sobre la puerta y el ventanal, balaustrada y peldaños blancos (Catastro, 2015; medidas estimadas). */
+function chale35(m: Malla, d: Malla, P: Pared, o: Obra) {
+  if (!es(P, [16.8, 96.1], [21.2, 103])) return;
+  const S = (u: number) => P.L - u, g = o.g(S(3.6)), e = (u: number, v: number, h: number): V3 => P.en(S(u), h, v), a = 2.7, b = 7.4, y = g + 2.72, B = '#efeee9';
+  m.con(MAT.teja, () => m.quad(e(b, 0.75, y), e(a, 0.75, y), e(a, 0, y + 0.3), e(b, 0, y + 0.3), '#a5583e', [P.nx * 0.4, 1, P.nz * 0.4]));
+  m.con(MAT.enfoscado, () => { m.quad(e(b, 0.75, y - 0.03), e(a, 0.75, y - 0.03), e(a, 0, y + 0.02), e(b, 0, y + 0.02), B, [0, -1, 0]); for (const [u, s] of [[a, 1], [b, -1]]) m.tri(e(u, 0, y), e(u, 0.75, y), e(u, 0, y + 0.3), B, [P.ux * s, 0, P.uz * s]); for (let k = 0; k < 2; k++) P.caja(m, S(4.4), S(2.8), g - 0.4, g + 0.3 - k * 0.15, 0, 0.6 + 0.3 * k, B); });
+  d.con(MAT.enfoscado, () => { const h = g + 2.86; P.caja(d, S(2.1), S(0.9), h - 0.12, h, 0, 0.3, B); P.caja(d, S(2.1), S(0.9), h + 0.8, h + 0.88, 0.2, 0.32, B); for (let k = 0; k < 7; k++) P.caja(d, S(2.06 - k * 0.18), S(1.98 - k * 0.18), h, h + 0.8, 0.22, 0.3, B); });
+}
+
+/** Carretera 43: franja de ladrillo entre plantas, cinta de hormigón y ladrillo a los lados de las ventanas altas (Catastro, 2015; Street View, marzo de 2025). */
+function ladrillo43(m: Malla, _d: Malla, P: Pared, o: Obra) {
+  if (!es(P, [101.1, 155.2], [109.6, 161.1])) return;
+  const g = o.g(P.L / 2), C = '#a9583a', v = (o.cortes ?? []).filter((h) => h.y0 > g + 2.4), y0 = g + 2.42, y1 = v.length ? Math.min(...v.map((h) => h.y0)) - 0.06 : g + 3.3, tope = o.ale - 0.06;
+  m.con(MAT.hormigon, () => P.caja(m, 0, P.L, y0, y0 + 0.2, 0, 0.05, '#a6a49c'));
+  m.con(MAT.barro, () => { const fila = (a: number, b: number, p: number, q: number) => { const n = Math.max(1, Math.round((q - p) / 0.075)), h = (q - p) / n; for (let k = 0; k < n; k++) P.caja(m, a, b, p + k * h, p + (k + 1) * h - 0.012, 0, 0.03, matiz(C, azar(k * 7 + a), 0.08).getStyle(), false); };
+    if (y1 > y0 + 0.3) fila(0, P.L, y0 + 0.2, y1); for (const h of v) { fila(Math.max(0, h.a - 0.32), h.a - 0.01, y1, tope); fila(h.b + 0.01, Math.min(P.L, h.b + 0.32), y1, tope); if (tope > h.y1 + 0.1) fila(h.a, h.b, h.y1 + 0.02, tope); } });
+}
+
 /** Piezas sueltas sobre casas que sigue dibujando el motor común. */
-export const SUELTAS: typeof PIEZAS = { ...SEBASTIANAS, ...TANDA2, '3427406VM9632N_part3': balcon45, '3427401VM9632N_part2': terraza41, '3328922VM9632N_part1': trasera68, '3328922VM9632N_part2': frente68, '3329304VM9632N_part1': subida23, '3229202VM9632N_part1': escuela, '3329901VM9632N_part1': chapa13, '3330805VM9633S_part1': porton58, '001900600VM96C_part2': faja13, '3331809VM9633S_part1': buhardillas31, '3329808VM9632N_part1': galeria7, '3229201VM9632N_part1': escalones7, '3427403VM9632N_part3': escalera41, '3327502VM9632N_part1': porche10, '002400500VM96C_part1': tiras5, '3231703VM9633S_part1': chapa03, '3329310VM9632N_part1': franjas3, '3329810VM9632N_part1': franja10, '3427401VM9632N_part1': frente28, '3329804VM9632N_part1': cegados20, '3427402VM9632N_part1': frente30, '3328906VM9632N_part1': imposta20, '3328907VM9632N_part1': balaustrada22, '3328908VM9632N_part1': bancos24, '3428303VM9632N_part1': contra45, '001901400VM96C_part1': porche14 };
+export const SUELTAS: typeof PIEZAS = { ...SEBASTIANAS, ...TANDA2, '3229301VM9632N_part1': retranqueo5, '3427404VM9632N_part1': ladrillo43, '3229801VM9632N_part3': rampaConsultorio, '3328926VM9632N_part1': chale35, '3427406VM9632N_part3': balcon45, '3427401VM9632N_part2': terraza41, '3328922VM9632N_part1': trasera68, '3328922VM9632N_part2': frente68, '3329304VM9632N_part1': subida23, '3229202VM9632N_part1': escuela, '3329901VM9632N_part1': chapa13, '3330805VM9633S_part1': porton58, '001900600VM96C_part2': faja13, '3331809VM9633S_part1': buhardillas31, '3329808VM9632N_part1': galeria7, '3229201VM9632N_part1': escalones7, '3427403VM9632N_part3': escalera41, '3327502VM9632N_part1': porche10, '002400500VM96C_part1': tiras5, '3231703VM9633S_part1': chapa03, '3329310VM9632N_part1': franjas3, '3329810VM9632N_part1': franja10, '3427401VM9632N_part1': frente28, '3329804VM9632N_part1': cegados20, '3427402VM9632N_part1': frente30, '3328906VM9632N_part1': imposta20, '3328907VM9632N_part1': balaustrada22, '3328908VM9632N_part1': bancos24, '3428303VM9632N_part1': contra45, '001901400VM96C_part1': porche14 };

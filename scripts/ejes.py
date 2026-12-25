@@ -53,9 +53,14 @@ CARRETERA = {120141609: [(-228.1, -184.9), (-221.98, -174.58), (-216.76, -166.04
              1089721911: [(-26.2, 89.1), (-13.79, 95.74), (-5.32, 101.06), (12.11, 112.76), (22.74, 120.25), (29.15, 124.93), (38.62, 130.53), (58.58, 141.95), (65.7, 145.62), (70.63, 148.09)]}
 for i, l in CARRETERA.items():
     for c in por[i]: traza(c, l); c['ancho'] = 4.2
+# Curva sur y tramo hasta la entrada: eje corregido entre 0,8 y 2 m con las vistas de Street View (marzo de 2025).
+CURVA = [(214.4, 246.4), (210.9, 235.7), (205.2, 225.2), (198.7, 216.7), (190.2, 207.7), (180.9, 201.9)]
+RECTA = [(180.9, 201.9), (174.3, 199.2), (160.18, 192.42), (142.1, 183.7), (124.2, 175.05), (102.6, 164.4), (81.51, 152.99), (70.61, 147.96)]
 for c in por[1089721910]:
     v = [(c['p'][k], c['p'][k + 2]) for k in range(0, len(c['p']), 3)]
-    if v[-1][0] < 100: traza(c, [q for q in v if q[0] > 180] + [(179.4, 203.2), (160.18, 192.42), (142.5, 183.06), (124.59, 174.15), (81.51, 152.99), (70.61, 147.96)])
-reparte(1089721910, (None, [(c['p'][k], c['p'][k + 2]) for c in por[1089721910] for k in range(0, len(c['p']), 3) if c['p'][k] > 180] + [(179.4, 203.2)]), (4.2, [(179.4, 203.2), (160.18, 192.42), (142.5, 183.06), (124.59, 174.15), (81.51, 152.99), (70.61, 147.96)]))
+    if v[-1][0] < 100: traza(c, [q for q in v if q[1] > 247] + CURVA + RECTA[1:])
+# Ancho de la curva medido en la aérea del IGN (4 a 4,8 m).
+LEJOS = [(c['p'][k], c['p'][k + 2]) for c in por[1089721910] for k in range(0, len(c['p']), 3) if c['p'][k + 2] > 247]
+reparte(1089721910, *([(None, LEJOS + CURVA[:1])] if LEJOS else []), (4.4, CURVA), (4.2, RECTA))
 json.dump(d, open(P, 'w'), ensure_ascii=False, separators=(',', ':'))
 print('ejes:', len(C), 'tramos de calle; trece calles colocadas según la foto aérea')

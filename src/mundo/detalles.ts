@@ -362,7 +362,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     trazos([[-14.6, -24.3], [-20.8, -28.3], [-22.4, -28.9], [-30.2, -32.6]], 0.1, 1, 1);
     acera(oeste, [[-17.4, -11], [-18.6, -13.9], [-19.8, -16.9], [-21, -19.8], [-23.1, -22.5], [-25.2, -25.2]], '#8f897d', MAT.hormigon);
     trazos(borde.map(([x, z]): P2 => [x + 0.15, z + 0.5]), 0.1, 1, 1); trazos(oeste.slice(1).map(([x, z]): P2 => [x + 0.5, z - 0.1]), 0.1, 1, 1);
-    cebra([5, -22.4], [8.6, -18.8], 3.4); tapa(-6.9, -17.9);
+    cebra([65.8, 143.3], [63.8, 147], 3); cebra([5, -22.4], [8.6, -18.8], 3.4); tapa(-6.9, -17.9);
     // Número 11: poyo corrido a los lados de la puerta y rampa central.
     { const P = frente([-12.3, -23.8], [-5.6, -21.7]), y = suelo(-9, -22.4) + FIRME + ALTO, c = P.L / 2; for (const [a, b] of [[0.1, c - 0.85], [c + 0.85, P.L - 0.1]]) { caja(P, a, b, y - 0.4, y + 0.36, 0, 0.42, '#857a68', MAT.piedra); const n = Math.max(2, Math.round((b - a) / 1.1)); for (let k = 0; k < n; k++) caja(P, a - 0.03 + ((b - a + 0.06) * k) / n + 0.006, a - 0.03 + ((b - a + 0.06) * (k + 1)) / n - 0.006, y + 0.36, y + 0.48, 0, 0.47, k % 2 ? '#77715c' : '#827a66', MAT.piedra); }
       m.con(MAT.hormigon, () => { const h = (s: number, d: number, e: number): V3 => { const [x, , z] = P.en(s, 0, d); return [x, suelo(x, z) + FIRME + e, z]; }; m.quad(h(c - 0.7, 0.05, ALTO + 0.14), h(c + 0.7, 0.05, ALTO + 0.14), h(c + 0.85, 1.75, ALTO + 0.02), h(c - 0.85, 1.75, ALTO + 0.02), '#a5a197', ARRIBA); for (const k of [-1, 1]) m.tri(h(c + 0.7 * k, 0.05, ALTO + 0.14), h(c + 0.7 * k, 0.05, 0), h(c + 0.85 * k, 1.75, ALTO + 0.02), '#959187', [P.ux * k, 0, P.uz * k]); }); }
@@ -471,7 +471,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     const A: P2 = [-316.2, 161.6], B: P2 = [-231.8, 142], C: P2 = [-219, 199.6], D: P2 = [-314.2, 225], en = (s: number, t: number): P2 => { const p: P2 = [A[0] + (B[0] - A[0]) * s, A[1] + (B[1] - A[1]) * s], q: P2 = [D[0] + (C[0] - D[0]) * s, D[1] + (C[1] - D[1]) * s]; return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; }, y = 7;
     // Césped segado a bandas.
     const NS = 40, NT = 30, h: V3[][] = Array.from({ length: NT + 1 }, (_, j) => Array.from({ length: NS + 1 }, (_, i): V3 => { const p = en(i / NS, j / NT); return [p[0], Math.max(y, suelo(...p)) + 0.07, p[1]]; }));
-    m.con(MAT.hierba, () => { for (let j = 0; j < NT; j++) for (let i = 0; i < NS; i++) m.quad(h[j][i], h[j][i + 1], h[j + 1][i + 1], h[j + 1][i], matiz(Math.floor(j / 2) % 2 ? '#5a6540' : '#646f47', azar(i * 5 + j), 0.05), ARRIBA); });
+    m.con(MAT.hierba, () => { for (let j = 0; j < NT; j++) for (let i = 0; i < NS; i++) m.quad(h[j][i], h[j][i + 1], h[j + 1][i + 1], h[j + 1][i], matiz(Math.floor(j / 2) % 2 ? '#4c6a36' : '#56763f', azar(i * 5 + j), 0.05), ARRIBA); });
     for (let k = 0; k < 900; k++) { const p = en(azar(k * 3), azar(k * 5 + 1)); junco(p[0], p[1], 0.07 + 0.06 * azar(k), '#62783c', y + 0.07); }
     // Los taludes van en campo.ts. Aquí, la escollera del lado sur: bloques encajados desde el pie hasta la berma.
     const escollera = (a: P2, b: P2, filas: number, min: number, col: string[], pie = 0.45) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, nx = -uz, nz = ux;

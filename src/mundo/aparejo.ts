@@ -408,7 +408,12 @@ Sup superficie(vec3 c, vec4 a, vec3 w, vec3 n) {
     }
     return s;
   }
-  else if (m == 10) { capa = 12.; t = 1.7; f = 0.95; rel = 0.9; float hh = nubes(w.xz * 0.35); s.c *= (0.82 + 0.34 * hh) * mix(vec3(1.), vec3(1.18, 1.07, 0.86), smoothstep(0.4, 0.75, nubes(w.xz * 0.6 + 5.)) * 0.8); }
+  else if (m == 10) {
+    // Hierba: la foto da la hebra y casi nada de color (su tierra naranja la hacía parecer una alfombra); el tono lo pone cada paño.
+    s.uv = plano / 1.7; vec3 g = granoVario(s.uv, 12., 0.95); g = mix(dot(g, vec3(0.3, 0.59, 0.11)) * vec3(1.04, 1.02, 0.72), g, 0.3);
+    s.c *= g * (0.9 + 0.2 * nubes(w.xz * 0.35)) * mix(vec3(1.), vec3(1.1, 1.03, 0.9), smoothstep(0.4, 0.75, nubes(w.xz * 0.6 + 5.)) * 0.6);
+    s.rel = relie(s.uv, 12.).rgb; s.fuerza = 0.9; s.rug = s.rel.b; return s;
+  }
   else if (m == 23) {
     // Tierra de labor: grano de tierra removida, con terrones más oscuros y sin hierba.
     float lb = smoothstep(120., 12., dis), n1 = nubes(w.xz * 0.45 + 3.), n2 = nubes(w.xz * 3.3 + 11.);

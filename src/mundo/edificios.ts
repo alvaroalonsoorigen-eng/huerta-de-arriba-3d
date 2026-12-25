@@ -690,6 +690,8 @@ function pisar(P: Pared, h: Hueco, g: (s: number) => number, tope: number): Huec
   if (h.b - h.a > 1.7) { const s = (h.a + h.b) / 2, [x, , z] = P.en(s, 0, 1.6), c = calleCerca(x, z, 1); if (c && !INTACTAS.includes(c.id)) y = Math.max(y, g(s) + 0.17); }
   const sube = y - h.y0; if (sube > 0 && sube < 0.6) { h.y0 = y; h.y1 = Math.max(h.y1, Math.min(tope, h.y1 + Math.min(sube, 0.12))); } return h;
 }
+/** Cocheras con el hormigón de la calle a ras del portón: baja la hoja, sin cuña. */
+const A_RAS = ['3231703VM9633S_part1'];
 /** En las calles en cuesta un lado del umbral queda en alto: la puerta lleva un peldaño y la cochera, una cuña de hormigón. */
 function entrada(m: Malla, P: Pared, h: Hueco, g: (s: number) => number) {
   const w = h.b - h.a, coche = w > 1.7, D = coche ? 0.6 : 0.32;
@@ -713,7 +715,7 @@ function entrada(m: Malla, P: Pared, h: Hueco, g: (s: number) => number) {
 /** Huecos dibujados, para que scripts/revisar.mjs compruebe umbrales y que nada los tape. */
 export const HUECOS: { w: number; x: number; z: number; nx: number; nz: number; y0: number; y1: number; puerta: boolean; peldano: boolean; id: string }[] = [];
 function anota(m: Malla, P: Pared, c: Ctx, g: (s: number) => number) {
-  if (!FIJA(c.e.id)) for (const q of c.cortes) if (q.paso && q.y0 - g((q.a + q.b) / 2) < 0.6) entrada(m, P, q, g);
+  if (!FIJA(c.e.id)) for (const q of c.cortes) if (q.paso && q.y0 - g((q.a + q.b) / 2) < 0.6) { if (A_RAS.includes(c.e.id) && q.b - q.a > 1.7) q.y0 = Math.min(g(q.a), g(q.b)) + 0.13; else entrada(m, P, q, g); }
   for (const q of c.cortes) { const s = (q.a + q.b) / 2, [x, , z] = P.en(s, 0, 0); HUECOS.push({ w: q.b - q.a, x, z, nx: P.nx, nz: P.nz, y0: q.y0, y1: q.y1, puerta: !!q.paso && q.y0 - g(s) < 0.6, peldano: !!q.peldano, id: c.e.id }); }
 }
 

@@ -9,8 +9,11 @@
   "CALLEJA": "Calle la Calleja"
  },
  "mobiliario": [
+  {"t": "contenedor_verde", "x": -129.9, "z": -28.1, "r": 52},
+  {"t": "contenedor_verde", "x": -130.8, "z": -29.3, "r": 52},
+  {"t": "senal_paso", "x": 61.6, "z": 146.6, "r": 118},
   {
-   "t": "farola_pared",
+   "t": "farola_brazo",
    "x": 37.5,
    "z": 75.9,
    "r": 142.5

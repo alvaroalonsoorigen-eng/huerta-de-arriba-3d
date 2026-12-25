@@ -6,7 +6,7 @@ import type { Segmento } from './edificios';
 
 const FORJA = '#1f1d1b', MADERA = '#7a5a3c', TIERRA = '#b0603c', GRIS = '#8f969a';
 
-export const FAROLAS = new Set(['farola_pared', 'farola_pie', 'farola_pie_muro']);
+export const FAROLAS = new Set(['farola_pared', 'farola_pie', 'farola_pie_muro', 'farola_brazo']);
 
 export function mallaMobiliario(d: Datos, suelo: Suelo) {
   const m = new Malla(), segmentos: Segmento[] = [];
@@ -46,6 +46,15 @@ export function mallaMobiliario(d: Datos, suelo: Suelo) {
         P.caja(m, -0.11, 0.11, y - 0.5, y - 0.12, 0.49, 0.71, '#efe2b4');
         for (const [a, b] of [[-0.12, -0.1], [0.1, 0.12]]) P.caja(m, a, b, y - 0.52, y - 0.1, 0.48, 0.72, FORJA, false);
         P.caja(m, -0.15, 0.15, y - 0.12, y - 0.04, 0.45, 0.75, FORJA);
+        break;
+      }
+      // Brazo de tubo que sale de la esquina, bajo el alero, y sube hacia la calle con la luminaria plana en la punta.
+      case 'farola_brazo': {
+        const P = marco(p.x, p.z, r, 0), y = g + 4.72, C: [number, number][] = [[0.05, 0], [0.16, 0.16], [0.42, 0.5], [0.98, 1.12]], w = 0.028;
+        P.caja(m, -0.09, 0.09, y - 0.16, y + 0.14, -0.05, 0.05, '#a9adae');
+        for (let k = 0; k < 3; k++) { const [v0, y0] = C[k], [v1, y1] = C[k + 1], l = Math.hypot(v1 - v0, y1 - y0), a = ((y1 - y0) / l) * w, b = ((v1 - v0) / l) * w, e = (s: number, v: number, h: number) => P.en(s, y + h, v);
+          for (const q of [1, -1]) { m.quad(e(-w, v0 - a * q, y0 + b * q), e(w, v0 - a * q, y0 + b * q), e(w, v1 - a * q, y1 + b * q), e(-w, v1 - a * q, y1 + b * q), '#7f868a', [-P.nx * a * q, b * q, -P.nz * a * q]); m.quad(e(w * q, v0 - a, y0 + b), e(w * q, v0 + a, y0 - b), e(w * q, v1 + a, y1 - b), e(w * q, v1 - a, y1 + b), '#7f868a', [P.ux * q, 0, P.uz * q]); } }
+        P.caja(m, -0.15, 0.15, y + 1.1, y + 1.17, 0.9, 1.5, '#6b7174'); P.caja(m, -0.11, 0.11, y + 1.085, y + 1.1, 1.0, 1.44, '#d9d6c8');
         break;
       }
       case 'farola_pie':
@@ -164,6 +173,17 @@ export function mallaMobiliario(d: Datos, suelo: Suelo) {
         prisma(m, p.x, p.z, Math.cos(a), Math.sin(a), 0.9, 0.6, g - 0.1, g + 0.5, matiz('#c2a47a', azar(i + 2), 0.06).getStyle());
         segmentos.push([p.x - 0.4, p.z, p.x + 0.4, p.z], [p.x, p.z - 0.3, p.x, p.z + 0.3]);
         break;
+      }
+      case 'contenedor_verde': {
+        const a = (r * Math.PI) / 180, ux = Math.cos(a), uz = Math.sin(a);
+        prisma(m, p.x, p.z, ux, uz, 1.2, 0.95, g + 0.12, g + 1.05, '#2f6b3c'); prisma(m, p.x, p.z, ux, uz, 1.26, 1.0, g + 1.05, g + 1.16, '#275a33');
+        for (const s of [-0.48, 0.48]) prisma(m, p.x + ux * s, p.z + uz * s, ux, uz, 0.12, 0.8, g - 0.15, g + 0.14, '#222222');
+        segmentos.push([p.x - ux * 0.6, p.z - uz * 0.6, p.x + ux * 0.6, p.z + uz * 0.6]); break;
+      }
+      case 'senal_paso': {
+        const P = marco(p.x, p.z, r, 0), y = g + 2.2; poste(m, p.x, p.z, g, g + 2.75, 0.06, '#9aa0a4');
+        P.caja(m, -0.3, 0.3, y - 0.05, y + 0.55, 0.03, 0.05, '#2456a4'); m.tri(P.en(-0.22, y + 0.02, 0.056), P.en(0.22, y + 0.02, 0.056), P.en(0, y + 0.46, 0.056), '#f2f2f0', [P.nx, 0, P.nz]); P.caja(m, -0.035, 0.035, y + 0.07, y + 0.3, 0.05, 0.062, '#1d1d1f');
+        segmentos.push([p.x - 0.06, p.z, p.x + 0.06, p.z]); break;
       }
       case 'contenedor_azul': {
         const a = (r * Math.PI) / 180, ux = Math.cos(a), uz = Math.sin(a);
