@@ -131,7 +131,10 @@ class Rejilla:
         n = max(1, math.ceil(math.hypot(bx - ax, bz - az) / 4))
         for i in {(math.floor((ax + (bx - ax) * t / n) / 8) + u, math.floor((az + (bz - az) * t / n) / 8) + w) for t in range(n + 1) for u in (-1, 0, 1) for w in (-1, 0, 1)}: s.c.setdefault(i, []).append((ax, az, bx, bz, *k))
     def cerca(s, x, z): return min(((*seg(x, z, *q[:4]), *q[4:]) for q in s.c.get((math.floor(x / 8), math.floor(z / 8)), [])), key=lambda q: q[0] - (q[3] if len(q) > 3 else 0), default=None)
-casas, muros, vias = Rejilla(), Rejilla(), Rejilla(); plantas = {}
+casas, muros, vias, rio = Rejilla(), Rejilla(), Rejilla(), Rejilla(); plantas = {}
+for c in d['cauces']:
+    if c['tipo'] == 'river':
+        for k in range(0, len(c['p']) - 5, 3): rio.pon(c['p'][k], c['p'][k + 2], c['p'][k + 3], c['p'][k + 5])
 for e in d['edificios']:
     p = [tuple(e['p'][k:k + 2]) for k in range(0, len(e['p']), 2)]
     for k in range(len(p)): casas.pon(*p[k - 1], *p[k])
@@ -148,13 +151,14 @@ def encaja(x, z, rad, alto, t):
     """Mueve el tronco lo justo para no pisar casa, tapia ni calzada y recorta la copa contra las casas; None si no cabe."""
     x0, z0 = x, z
     for _ in range(6):
-        v, m, c = vias.cerca(x, z), muros.cerca(x, z), casas.cerca(x, z)
-        if v and v[0] < v[3] + .75: x, z = aparta(x, z, v, v[3] + .8)
+        v, m, c, a = vias.cerca(x, z), muros.cerca(x, z), casas.cerca(x, z), rio.cerca(x, z)
+        if a and a[0] < 3.2: x, z = aparta(x, z, a, 3.4)   # ningún tronco dentro del Tejero
+        elif v and v[0] < v[3] + .75: x, z = aparta(x, z, v, v[3] + .8)
         elif m and m[0] < .55: x, z = aparta(x, z, m, .6)
         elif c and c[0] < .9 and not dentro(x, z): x, z = aparta(x, z, c, 1)
         else: break
     v, m, c = vias.cerca(x, z), muros.cerca(x, z), casas.cerca(x, z)
-    if dentro(x, z) or v and v[0] < v[3] + .6 or m and m[0] < .5 or c and c[0] < .85 or math.dist((x, z), (x0, z0)) > 3.5: return None
+    if dentro(x, z) or rio.cerca(x, z) and rio.cerca(x, z)[0] < 3 or v and v[0] < v[3] + .6 or m and m[0] < .5 or c and c[0] < .85 or math.dist((x, z), (x0, z0)) > 3.5: return None
     r = min(rad, c[0] + .05) if c else rad; bajo = T[t][3] * alto
     if m and bajo < 1.6: r = min(r, m[0] + .1)
     if v and bajo < 2: r = min(r, v[0] - v[3] + .5)
@@ -195,7 +199,7 @@ fila(1.2, 1.6, (-9.4, 118), (-4.4, 125)); fila(1.2, 1.6, (-2, 125.5), (7.6, 118.
 corro([(-128, 63), (-116, 66), (-104, 71), (-104, 74), (-118, 70), (-128, 67)], 2.6, 1.8)
 corro([(-131, 268), (-116, 264), (-112, 266), (-113, 277), (-126, 279)], 4.2, 1.5)
 corro([(119, 140), (127, 133), (146, 156), (141, 161)], 2.7, 1.8)
-for x, z, t in ((-113.8, 25.5, 1.8), (77, -20, 1.5), (84, -21, 1.5), (-104, -107, 1.8), (-100, -108.5, 1.7), (-141, 257.6, 1.6), (-28.3, 77.3, 1.9)): M.append([x, z, t])
+for x, z, t in ((-113.8, 25.5, 1.8), (77, -20, 1.5), (84, -21, 1.5), (-104, -107, 1.8), (-100, -108.5, 1.7), (-141, 257.6, 1.6), (-28.3, 77.3, 1.9), (-125, -198.5, 1.75)): M.append([x, z, t])
 M.extend([x, z, t] for x, z, t in NUEVAS + RIBERA['matas'])
 libre = []
 for x, z, t in M:

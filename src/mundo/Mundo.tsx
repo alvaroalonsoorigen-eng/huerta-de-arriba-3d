@@ -140,7 +140,7 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
   const sol = useRef<DirectionalLight>(null);
   const { fijas, cables, fino, paredes, libre, suelo, montaje } = useMemo(() => {
     const t0 = performance.now();
-    const M: Record<string, Material> = { base: materialMuros(mats), calle: materialMuros(mats, 2), urbano: materialMuros(mats, 3) };
+    const M: Record<string, Material> = { base: materialMuros(mats), calle: materialMuros(mats, 2), urbano: materialMuros(mats, 3) }; M.orilla = M.urbano;
     const rio = new MeshStandardMaterial({ vertexColors: true, color: '#6f7d78', roughness: 0.5, metalness: 0, envMapIntensity: 0.4, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     const fijas = new Group();
     for (const p of pueblo.mallas) fijas.add(malla(p, p.capa === 'rio' ? rio : M[p.capa] ?? M.base, p.capa === 'muros' || p.capa === 'urbano'));
