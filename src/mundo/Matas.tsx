@@ -6,6 +6,7 @@ import { TACTIL } from '../entrada';
 import { hierba, materialFollaje, zarza } from './follaje';
 import { arbustosRio } from './rio';
 import VERDE from './verde.json';
+import { MATAS_ERMITA } from './prado26';
 
 const FUERA = new Set(['cultivo', 'plaza', 'deporte', 'piscina', 'cementerio', 'aparcamiento', 'agua']);
 
@@ -14,7 +15,7 @@ export const MATAS_FIJAS: number[][] = [[-143.5, 262.8, 1.3], [-147, 263.2, 1.4]
   // Repaso del 26-12: seto de 3330803, patios de 3328517 y 3330808, obra de Mayor, zarzas de 3428907, arbolado bajo de 3431105 y coles de Huertas 56 (foto aérea del IGN y fotos del Catastro).
   [28.6, -90.4, 1.5], [30.2, -90.2, 1.4], [31.9, -90.4, 1.6], [33.6, -90.1, 1.4], [35.3, -90.3, 1.5], [37, -90.1, 1.4], [30.2, 38.2, 1.7], [9.9, -73, 1.3], [10, -76, 1.4], [10.1, -79.5, 1.3], [10.2, -83, 1.4], [69.7, 106.6, 1.4], [71.8, 105.2, 1.5], [73.8, 103.7, 1.4], [123.6, 134.2, 1.7], [126.2, 138.4, 1.7], [127.6, 137.2, 1.5], [124.6, 141.6, 1.6], [120.3, 138.9, 1.7], [122.4, 143.3, 1.5], [127.4, 140.4, 1.6], [120.4, 136.6, 1.4], [121.6, 141.2, 1.7], [123.4, 138.6, 1.6], [125, 136, 1.5], [121.8, 135.4, 1.5], [28.4, -87.2, 1.08], [29.4, -87.3, 1.05], [30.4, -87.2, 1.1], [31.4, -87.2, 1.06], [32.4, -87.1, 1.1], [33.4, -87.1, 1.05], [28.9, -86.4, 1.05], [29.9, -86.4, 1.08], [30.9, -86.4, 1.05], [31.9, -86.3, 1.08], [28.3, -84.3, 1.4], [84.9, -195.2, 2.1], [86.5, -193.2, 2.3], [88.1, -191.2, 2.1], [89.8, -189, 2],
   // Setos, zarzales y matojos de linde de scripts/verde.py.
-  ...VERDE.matas, ...VERDE.hierbas];
+  ...VERDE.matas, ...VERDE.hierbas, ...MATAS_ERMITA];
 
 export function puestos(d: Datos): number[][] {
   const r = d.casco, oc = d.colorCasco;

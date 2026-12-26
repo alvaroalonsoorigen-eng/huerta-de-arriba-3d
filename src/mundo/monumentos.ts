@@ -14,13 +14,13 @@ export const esMonumento = (id: string) => SUSTITUIDAS.has(id.split('_')[0]) || 
 
 const DORADA = '#b0946a', DORADA_CLARA = '#a98d62', DORADA_OSCURA = '#8a7049', CALIZA = '#d6cdb9', CALIZA_OSC = '#bdb19a', GRANITO = '#8f8778';
 
-export function mallaMonumentos(m: Malla, d: Malla, suelo: (x: number, z: number) => number): Segmento[] {
+export function mallaMonumentos(m: Malla, d: Malla, suelo: (x: number, z: number) => number, ermita: Malla = m): Segmento[] {
   const seg: Segmento[] = [];
   const K = kit(m, d, seg, [DORADA, DORADA_CLARA, DORADA_OSCURA, CALIZA, CALIZA_OSC, GRANITO]);
   const { muro, haciaFuera, ensanchar, plano } = K;
   const piedra = (f: () => void) => { m.con(MAT.piedra, f); };
   // Los cuatro monumentos con ficha propia, cada uno en su módulo.
-  iglesia(m, d, suelo, seg); ayuntamiento(m, d, seg); santaMaria(m, d, suelo, seg); sanVitores(m, d, suelo, seg);
+  iglesia(m, d, suelo, seg); ayuntamiento(m, d, seg); santaMaria(ermita, ermita, suelo, seg); sanVitores(m, d, suelo, seg);
 
   // ---------- casa blanca de la calle Sebastianas, con buhardilla de madera ----------
   {

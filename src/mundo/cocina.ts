@@ -117,7 +117,7 @@ export function cocer(d: Datos, aviso: (t: string) => void) {
     }
     return q;
   };
-  echa(anota(g(mallaCalles(d))), 'calle', 'reparte'); echa(g(ed.malla), 'muros', 'todo'); echa(g(tap.malla), 'muros', 'reparte');
+  echa(anota(g(mallaCalles(d))), 'calle', 'reparte'); echa(g(ed.malla), 'muros', 'todo'); echa(g(ed.ermita), 'muros', 'reparte'); echa(g(tap.malla), 'muros', 'reparte');
   echa(anota(g(urb.malla)), 'urbano', 'reparte'); echa(g(mob.malla), 'urbano', 'reparte');
   echa(anota(g(par.manto)), 'calle', 'todo'); echa(g(par.piezas), 'muros', 'reparte');
   ed.detalles.forEach((q) => echa(g(q.malla), 'fino', 'fino'));

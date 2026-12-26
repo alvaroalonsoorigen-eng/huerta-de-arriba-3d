@@ -20,7 +20,9 @@ export const comunes: Traductor = (v, t, t2) =>
           : v > 0 ? { forma: 'hierba', r: 0.2 + t * t * 0.32, h: 0.2 + t2 * t2 * 0.34, seca: v < 1 && t2 < 0.4 }
             : { forma: 'hierba', r: 0.18 + t * t * 0.28, h: 0.15 + t2 * 0.24, seca: true };
 /** Huerta: la talla de las zarzas lleva 0,6 sumado. */
-export const deHuerta: Traductor = (v, t, t2) => (v > 1 ? { forma: 'zarza', r: v - 0.6, h: (v - 0.6) * (0.66 + t * 0.58), seca: false } : comunes(v, t, t2));
+/** Prado fino, de 0,7 a 0,8: matita baja y de pie; 0,8 va a medio secar. Los tonos se parecen a propósito. */
+const PRADO = ['#8d9660', '#859058', '#939a66', '#8a915f'], PAJIZO = ['#a5a372', '#aea97a', '#9da06c', '#b0a878'];
+export const deHuerta: Traductor = (v, t, t2) => (v > 0.65 && v < 0.85 ? { forma: 'brizna', r: 0.26 + t * 0.16, h: 0.12 + t2 * 0.11 + (v > 0.72 && v < 0.78 ? 0.06 : 0), seca: false, tono: (v > 0.78 ? PAJIZO : PRADO)[Math.floor(t2 * 4)], luz: 1.12 + t * 0.2 } : v > 1 ? { forma: 'zarza', r: v - 0.6, h: (v - 0.6) * (0.66 + t * 0.58), seca: false } : comunes(v, t, t2));
 
 const TROZO = 20, CERCA = TACTIL ? 11 : 24, LEJOS = TACTIL ? 46 : 88, LEJOS_SETO = 110;
 const SECO = ['#c9b982', '#d2c492', '#b8ab74', '#b0aa70', '#c2b07c'].map((h) => new Color(h)), VERDE = ['#84915a', '#76854f', '#949a64', '#9c9a68', '#6e7d4a'].map((h) => new Color(h));

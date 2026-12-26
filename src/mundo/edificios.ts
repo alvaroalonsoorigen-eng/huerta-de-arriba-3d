@@ -623,8 +623,8 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
     }
   });
   // Los detalles de los monumentos van en la malla general para que la torre se vea desde lejos.
-  segmentos.push(...mallaMonumentos(m, m, suelo));
-  return { malla: m, segmentos, detalles: [...trozos.values()] };
+  const ermita = new Malla(); segmentos.push(...mallaMonumentos(m, m, suelo, ermita));
+  return { malla: m, segmentos, detalles: [...trozos.values()], ermita };
 }
 
 /** Contorno del tejado con el alero de cada tramo. clase: 0 pegado a otra casa, 1 libre, 2 escalón donde el alero se corta contra el vecino. */

@@ -105,6 +105,42 @@ Sup monumento(vec3 c, vec4 a, vec3 w, vec3 n, float tipo) {
     s.rel = vec3(0.5 + 0.22 * (v1 - 0.5) * cer, 0.5, 0.7); s.fuerza = 0.7; s.rug = 0.72;
     return s;
   }
+  if (tipo > 54.5 && tipo < 55.5) {
+    // 55: peña caliza al aire. Vetas, grietas oscuras, líquen blanco y ocre en rodales y musgo donde toca la tierra; va por posición para no estirarse en los costados.
+    vec2 p1 = w.xz + vec2(w.y * 0.7, -w.y * 0.6), p2 = vec2(w.x - w.z, w.y * 1.4); float cer = smoothstep(0.03, 0.004, fb), n1 = nubes(p1 * 1.7), n2 = ruido(p1 * 9.) * 0.6 + ruido(p2 * 21.) * 0.4, n3 = ruido(p1 * 63.), gr = abs(ruido(p1 * 3.1 + 0.5 * ruido(p2 * 6.)) - 0.5);
+    float gri = smoothstep(0.035, 0.006, gr) * smoothstep(0.35, 0.55, ruido(p2 * 1.9 + 4.)), lb = smoothstep(0.5, 0.62, nubes(p1 * 2.6 + 17.) * 0.6 + 0.4 * n2), lo = smoothstep(0.62, 0.7, ruido(p1 * 4.3 + 31.) * 0.65 + 0.35 * ruido(p1 * 27.));
+    s.c = c * (0.62 + 0.45 * n1 + 0.22 * n2) * mix(1., 0.86 + 0.28 * n3, cer); s.c = mix(s.c, c * vec3(1.32, 1.34, 1.3) * (0.85 + 0.2 * n3), lb * 0.6); s.c = mix(s.c, c * vec3(1.25, 0.98, 0.5), lo * 0.45); s.c *= 1. - 0.62 * gri;
+    float mu = smoothstep(0.5, 0.95, n.y) * smoothstep(0.55, 0.7, n2 * 0.5 + 0.5 * ruido(p1 * 2.2 + 9.)); s.c = mix(s.c, vec3(0.1, 0.12, 0.045), mu * 0.5); s.c *= mix(0.7, 1., smoothstep(-0.1, 0.55, n.y));
+    s.rel = vec3(0.5 + (vec2(ruido(p1 * 11.), ruido(p2 * 11. + 5.)) - 0.5) * 0.5 + (vec2(ruido(p2 * 38.), ruido(p1 * 38. + 5.)) - 0.5) * 0.45 * cer, 0.85); s.fuerza = 1.; s.rug = 0.95;
+    return s;
+  }
+  if (tipo > 53.5) {
+    // 54: sillería vieja. Hiladas de alto muy distinto, piezas de esquinas comidas y juntas abiertas o tomadas a trozos; cada piedra con su color de la foto.
+    vec2 z = q + vec2(0.02 * ruido(q * 1.3), 0.06 * ruido(q * vec2(0.45, 0.3) + 7.) + 0.014 * ruido(q * 2.7)); float H = 0.228, fi = floor(z.y / H), b0 = (fi + 0.46 * (h21(vec2(fi, 2.)) - 0.5)) * H, b1 = (fi + 1. + 0.46 * (h21(vec2(fi + 1., 2.)) - 0.5)) * H;
+    if (z.y < b0) { fi -= 1.; b1 = b0; b0 = (fi + 0.46 * (h21(vec2(fi, 2.)) - 0.5)) * H; } else if (z.y > b1) { fi += 1.; b0 = b1; b1 = (fi + 1. + 0.46 * (h21(vec2(fi + 1., 2.)) - 0.5)) * H; }
+    float A = 0.3 + 0.24 * h21(vec2(fi, 3.)), U = z.x / A + 9. * h21(vec2(fi, 7.)), k5 = floor(U), e0 = k5 + 0.76 * (h21(vec2(k5, fi)) - 0.5), e1 = k5 + 1. + 0.76 * (h21(vec2(k5 + 1., fi)) - 0.5);
+    if (U < e0) { k5 -= 1.; e1 = e0; e0 = k5 + 0.76 * (h21(vec2(k5, fi)) - 0.5); } else if (U > e1) { k5 += 1.; e0 = e1; e1 = k5 + 1. + 0.76 * (h21(vec2(k5 + 1., fi)) - 0.5); }
+    vec2 I = vec2(k5, fi); float xl = e0 * A - 9. * A * h21(vec2(fi, 7.)), xr = xl + (e1 - e0) * A;
+    // De vez en cuando, un bloque de dos hiladas de alto o una pieza partida en dos lajas.
+    { float pr = floor(fi * 0.5), an5 = 0.62 + 0.3 * h21(vec2(pr, 13.)), bx = floor(z.x / an5), lado = fi - pr * 2.; bool gr = h21(vec2(bx, pr + 31.)) > 0.76;
+      if (gr) { float f2 = lado > 0.5 ? fi - 1. : fi + 1.; if (lado > 0.5) b0 = (f2 + 0.46 * (h21(vec2(f2, 2.)) - 0.5)) * H; else b1 = (f2 + 1. + 0.46 * (h21(vec2(f2 + 1., 2.)) - 0.5)) * H; xl = bx * an5; xr = xl + an5; I = vec2(bx, pr + 57.); }
+      else { if (h21(vec2(bx - 1., pr + 31.)) > 0.76) xl = max(xl, bx * an5); if (h21(vec2(bx + 1., pr + 31.)) > 0.76) xr = min(xr, (bx + 1.) * an5); I.x += step(bx * an5 + 0.001, xl) * 0.37; if (b1 - b0 > 0.23 && h21(I + 6.6) > 0.72) { float mb = b0 + (b1 - b0) * (0.4 + 0.2 * h21(I + 2.2)); if (z.y < mb) b1 = mb; else { b0 = mb; I.y += 0.41; } } } }
+    vec2 X = vec2(z.x - xl, z.y - b0), T5 = vec2(xr - xl, b1 - b0), B5 = min(X, T5 - X);
+    float a1 = h21(I + 1.7), a2 = h21(I + 9.3), a3 = h21(I + 4.1), ce = smoothstep(0.13, 0.02, fb), rc = 0.02 + 0.035 * a3, bd = B5.x < rc && B5.y < rc ? rc - length(rc - B5) : min(B5.x, B5.y);
+    float mella = 0.022 * (ruido(q * 9. + a1 * 9.) - 0.42) * smoothstep(0.07, 0., bd) + 0.008 * (ruido(q * 31.) - 0.5), ab = 0.004 + 0.008 * ruido(q * 1.7 + 5.), pie = smoothstep(ab - fb, ab + 0.012 + fb, bd + mella);
+    // Paleta de la foto de dron: crema, rosada, ocre, gris azulada de líquen y alguna parda.
+    vec3 t5 = mix(vec3(0.9, 0.89, 0.87), vec3(1.12, 1.1, 1.06), a1); t5 = mix(t5, vec3(1.06, 0.9, 0.82) * (0.9 + 0.2 * a1), step(a2, 0.2)); t5 = mix(t5, vec3(1.14, 0.95, 0.68) * (0.88 + 0.22 * a1), step(0.91, a2)); t5 = mix(t5, vec3(0.9, 0.97, 1.08) * (0.86 + 0.3 * a1), step(a3, 0.3)); t5 = mix(t5, vec3(0.74, 0.68, 0.64), step(0.955, a3));
+    vec2 g5 = (a3 > 0.5 ? X : -X) + vec2(a1, a2) * 23.; float vet = ruido(vec2(g5.x * 2.2, g5.y * 13.)), pic = ruido(g5 * 34.);
+    vec3 c5 = c * mix(vec3(1.), t5, 0.45 + 0.55 * ce) * (0.84 + 0.17 * nubes(g5 * 3.1) + 0.12 * vet) * mix(vec3(1.), granoVario(g5 / 1.1, 8., 0.75), ce); c5 *= 1. - 0.2 * ce * smoothstep(0.7, 0.86, pic);
+    // Líquen claro en rodales, escurridos bajo la cornisa y humedad con verdín al pie.
+    float lq = smoothstep(0.56, 0.74, nubes(q * 0.9 + 11.)) * smoothstep(0.42, 0.7, ruido(q * 8.) * 0.6 + 0.4 * ruido(q * 23.)); c5 = mix(c5, vec3(dot(c5, vec3(0.34))) * vec3(1.12, 1.16, 1.14), 0.5 * lq);
+    float tom = smoothstep(0.3, 0.5, ruido(q * 0.8 + 21.)), hu = a.y - a.w; vec3 m5 = mix(c * vec3(0.5, 0.48, 0.45), c * vec3(1.02, 1.02, 1.02) * (0.85 + 0.25 * ruido(q * 29.)), tom * 0.85);
+    s.c = mix(mix(c5, m5, 0.1), mix(m5, c5, pie), ce) * (0.88 + 0.24 * nubes(q * 0.33 + 3.)); s.c *= 1. - 0.2 * ce * pie * smoothstep(0.035, 0., B5.y - ab) * step(X.y, T5.y * 0.5);
+    float mo5 = smoothstep(0.95, 0.05, hu - 0.55 * nubes(vec2(u * 0.6, v * 0.5)) - 0.12 * vet); s.c = mix(s.c, s.c * vec3(0.6, 0.61, 0.56), mo5); s.c *= mix(0.72, 1., smoothstep(-0.02, 0.2, hu)); s.c *= 1. - 0.16 * smoothstep(3.7, 4.4, hu - 0.5 * ruido(vec2(u * 3., 1.)));
+    vec2 gg = vec2(X.x < T5.x * 0.5 ? -1. : 1., X.y < T5.y * 0.5 ? -1. : 1.) * smoothstep(vec2(0.03), vec2(0.006), B5) * ce, on = vec2(ruido(g5 * 7.) - 0.5, ruido(g5 * 7. + 9.) - 0.5) * 0.5 + vec2(ruido(g5 * 26.) - 0.5, ruido(g5 * 26. + 9.) - 0.5) * 0.3 * smoothstep(0.03, 0.006, fb);
+    s.rel = vec3(0.5 + 0.17 * gg + on * pie + (vec2(a1, a2) - 0.5) * 0.12 * pie, 0.9); s.fuerza = 1.;
+    return s;
+  }
   // Hiladas de alto desigual, llagas a su aire y cada bloque con su tono: ocre, pardo o gris, con el mortero claro a la vista.
   vec3 K = tipo < 49.5 ? vec3(0.25, 0.4, 1.) : tipo < 50.5 ? vec3(0.4, 0.72, 0.85) : vec3(0.31, 0.52, 0.4);
   float dos = K.x * 2., par = floor(v / dos), alt = K.x * (0.82 + 0.36 * h21(vec2(par, 5.))), vv = v - par * dos, arriba = step(alt, vv);

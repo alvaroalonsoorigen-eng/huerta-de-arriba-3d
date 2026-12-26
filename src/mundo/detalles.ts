@@ -454,7 +454,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     // Juntas de las losas de hormigón.
     parte(eje, 4.5).forEach(({ p, u }) => cinta([[p[0] - u[1] * 2.28, p[1] + u[0] * 2.28], [p[0] + u[1] * 2.28, p[1] - u[0] * 2.28]], 0.025, FIRME + 0.012, MAT.liso, '#6f695e', 1));
     firme([[-91.4, -289.6], [-86.6, -296], [-83.6, -298.8], [-86.5, -300.4], [-93, -299.4], [-98.6, -298.4], [-98.6, -296.8], [-94, -294.6]], FIRME - 0.05, MAT.tierra, '#a58d6c', 1.5);
-    cinta([[-97.6, -297.6], [-103, -297], [-108.6, -297.4], [-112.6, -297.9]], 1.1, 0.07, MAT.tierra, '#988663', 1.2, 0.08);
+    for (const r of [[[-98.2, -297.2], [-104, -295.4], [-110, -293.6]], [[-98.2, -295.6], [-103.6, -293.8], [-109, -292]]] as P2[][]) cinta(r, 0.42, 0.05, MAT.tierra, '#8f8260', 1.2, 0.05);
   }
 
   parque(suelo, m, segs);
@@ -552,8 +552,6 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     // Las matas de alrededor van con las de follaje: MATAS_FIJAS, en Matas.tsx.
     for (let k = 0; k < 260; k++) { const x = -166 + 48 * azar(k * 3 + 5), z = 238 + 52 * azar(k * 7 + 3); if ((x < -141 || x > -127) && !enCalle(x, z)) junco(x, z, 0.12 + 0.18 * azar(k), ['#6d8244', '#83904f', '#5b7038'][k % 3]); }
   }
-  // Hierba suelta alrededor de la ermita y de los taludes del campo.
-  for (let k = 0; k < 700; k++) { const x = -128 + 40 * azar(k * 3 + 9), z = -297 + 22 * azar(k * 7 + 4); if (z > -296.6 - (x + 122) * 0.292 + 0.4 && Math.abs(x + 112) > 1.6 && !enCalle(x, z)) junco(x, z, 0.07 + 0.12 * azar(k), ['#6d8244', '#83904f', '#5b7038', '#8d8a52'][k % 4]); }
   // Praderas: tapan las sombras y los blancos de la foto aérea junto al río y al cementerio.
   // Las praderas del río, el cementerio y la ermita las pinta el propio terreno (aparejo.ts) según la foto aérea, sin mantos de borde recto.
 }

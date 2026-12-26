@@ -210,8 +210,8 @@ const HACER: Record<Porte, (O: Obra, r: () => number) => void> = {
 /** Modelo de un porte. `sem` cambia ramas y copa: la segunda variante evita que se repita el mismo dibujo. */
 export function modelo(p: Porte, sem = 0) { const O = new Obra(), r = semilla(101 + PORTES.indexOf(p) * 17 + sem * 7919); HACER[p](O, r); return O.geo(); }
 
-export type Forma = 'cesped' | 'hierba' | 'zarza' | 'carrizo';
-export const FORMAS: Forma[] = ['cesped', 'hierba', 'zarza', 'carrizo'];
+export type Forma = 'cesped' | 'hierba' | 'zarza' | 'carrizo' | 'brizna';
+export const FORMAS: Forma[] = ['cesped', 'hierba', 'zarza', 'carrizo', 'brizna'];
 /** Matas de 1 m de talla. Las láminas nacen del suelo, así que su eje es el pie y al alejarse se recogen hacia él. */
 export function mata(f: Forma): ReturnType<Obra['geo']> {
   const O = new Obra(), r = semilla(31 + FORMAS.indexOf(f) * 13), b = new Color('#fff');
@@ -227,7 +227,7 @@ export function mata(f: Forma): ReturnType<Obra['geo']> {
     return O.geo();
   }
   // Láminas estrechas que nacen de un pie común y se abren en abanico: de cerca no se ve ningún corte recto en el suelo.
-  const [n, w, h, abre, ce, cae] = f === 'cesped' ? [14, 0.42, 0.3, 0.6, HIERBA, 0.5] : f === 'hierba' ? [14, 0.4, 0.54, 0.26, HIERBA, 0.75] : [9, 0.3, 0.98, 0.3, CARRIZO, 0.16];
+  const [n, w, h, abre, ce, cae] = f === 'brizna' ? [6, 0.55, 0.52, 0.7, HIERBA, 0.22] : f === 'cesped' ? [14, 0.42, 0.3, 0.6, HIERBA, 0.5] : f === 'hierba' ? [14, 0.4, 0.54, 0.26, HIERBA, 0.75] : [9, 0.3, 0.98, 0.3, CARRIZO, 0.16];
   for (let k = 0; k < n; k++) {
     const a = k * 2.39996 + r() * 0.7, u = Math.sqrt((k + 0.2) / n), d = abre * u, l = V(Math.cos(a), 0, Math.sin(a)), g = a + (k % 2 ? 0 : 1.5708) + (r() - 0.5) * 1.2, s = (0.72 + r() * 0.5) * (1.12 - 0.36 * u);
     O.hoja(l.clone().multiplyScalar(d).setY(-0.05), V(Math.cos(g), 0.1, Math.sin(g)), l.clone().multiplyScalar(cae * u * (0.6 + r() * 0.8)).setY(1), w * (0.8 + r() * 0.4), h * s, ce, b.clone().multiplyScalar(0.82 + r() * 0.3), l.clone().multiplyScalar(0.35).setY(1).normalize(), k % 3 ? -1 : 1.5, 1);
