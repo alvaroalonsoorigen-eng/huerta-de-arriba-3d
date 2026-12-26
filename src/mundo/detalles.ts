@@ -381,6 +381,10 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     // Una sola acera de cemento con bordillo: dobla la esquina de la 26, entra en el callejón de la 28 y sigue por la leñera, la verja y la 32 (fotos del Catastro de 2015 y Street View de marzo de 2025).
     acera([[-62.99, -38.45], [-54.0, -34.15], [-53.55, -33.9], [-53.45, -33.3], [-53.6, -32.85], [-55.95, -28.1], [-56.35, -27.2], [-56.4, -26.45], [-56.15, -25.9], [-52.35, -20.55], [-51.9, -19.85], [-50.36, -18.2], [-48.75, -16.6], [-48.2, -15.9]],
       [[-63.32, -37.83], [-54.4, -33.5], [-57.9, -26.4], [-60.05, -22.55], [-58.95, -22.7], [-56.7, -24.85], [-52.8, -19.38], [-49, -16.05], [-48.85, -15.8]], '#8f8b81', MAT.hormigon, '#8b867b');
+    // Señal de la esquina de la 26: poste galvanizado y panel con pliegue, visto por detrás en Street View (marzo de 2025). La cara delantera no sale en ninguna foto y va lisa, sin texto.
+    { const x = -53.98, z = -33.12, P = hacia(x, z, [-63, -37.4]), y = suelo(x, z) + 0.3 + 1.98; palo(x, z, 2.8, 0.05, '#a7adb0');
+      m.con(MAT.metal, () => { P.caja(m, -0.03, 0.57, y, y + 0.5, 0.035, 0.05, '#c3c8c8'); });
+      m.con(MAT.metal, () => { P.caja(m, -0.03, 0.57, y, y + 0.03, 0.01, 0.035, '#b2b8ba'); P.caja(m, -0.03, 0.57, y + 0.47, y + 0.5, 0.01, 0.035, '#b2b8ba'); P.caja(m, -0.03, 0, y + 0.03, y + 0.47, 0.01, 0.035, '#b2b8ba'); P.caja(m, 0.54, 0.57, y + 0.03, y + 0.47, 0.01, 0.035, '#b2b8ba'); }); }
     // Calzada del ensanche: asfalto gastado hasta el bordillo. Antes era una explanada de tierra con hierba.
     firme([[-53.9, -34.1], [-53.6, -32.9], [-55.95, -28.1], [-56.4, -26.8], [-56.2, -25.95], [-52.4, -20.6], [-51.9, -19.9], [-50.36, -18.25], [-48.3, -16.3], [-46.6, -19], [-46.2, -22.4], [-47.6, -22.5], [-49, -26.5], [-49.5, -33.5], [-51.4, -36.4]], FIRME, MAT.asfalto, '#6d6a64', 1.5);
     // Franja de cemento pegada al bordillo de la 26 y tapa de registro del ensanche.

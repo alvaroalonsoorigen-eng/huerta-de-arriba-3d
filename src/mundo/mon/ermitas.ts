@@ -172,6 +172,8 @@ export function santaMaria(m: Malla, d: Malla, suelo: Suelo, segs: Segmento[]) {
       for (let r = 0; r < 4; r++) for (let k = r % 2; k < N; k += 2) { const t0 = -0.015 + ((T + 0.03) * k) / N, t1 = -0.015 + ((T + 0.03) * (k + 1)) / N, h0 = hb + 0.017 + r * 0.0245, h1 = h0 + 0.022, z = 0.011 + r * 0.0112, z0 = z + 0.015, z1 = z + 0.023; m.quad(q(t0, h0, z0), q(t1, h0, z0), q(t1, h1, z1), q(t0, h1, z1), K, P.dir(-uv, -0.2, ux)); m.quad(q(t0, h1, z), q(t1, h1, z), q(t1, h1, z1), q(t0, h1, z1), K, ARR); for (const [t, e] of [[t0, -1], [t1, 1]]) m.quad(q(t, h0, z - 0.004), q(t, h0, z0), q(t, h1, z1), q(t, h1, z), '#8b826f', P.dir(ux * e, 0, uv * e)); }
     }
   } });
+  // Fondo de piedra detrás de arquivoltas y columnas: de cerca no se ve y de lejos, sin las piezas menudas, tapa el hueco.
+  P.con(m, LABRADA, () => { const v = HO[3] - 0.006, r0 = R[3] + 0.002, r1 = R[0] + 0.01, N = 12, e = (a: number, r: number) => P.en(c + Math.cos(a) * r, HA + Math.sin(a) * r, v); for (let k = 0; k < N; k++) { const a0 = (Math.PI * k) / N, a1 = (Math.PI * (k + 1)) / N; m.quad(e(a0, r0), e(a1, r0), e(a1, r1), e(a0, r1), '#a59a86', P.n); } for (const g of [-1, 1]) m.quad(P.en(c + g * r0, -0.3, v), P.en(c + g * r1, -0.3, v), P.en(c + g * r1, HA, v), P.en(c + g * r0, HA, v), '#9d927f', P.n); });
   // Puerta de dos hojas rojas con cuarterones moldurados.
   {
     const v = PU, r = R[3] - 0.004, cab = (s: number) => HA + Math.sqrt(Math.max(0, r * r - (s - c) ** 2)), RJ = '#5e1215', RO = '#4a0e11', RC = '#681619', filas: [number, number, number][] = []; { let h = 0.1; for (let i = 0; h < 2.3; i++) { const t = i % 2 ? 0.25 : 0.17; filas.push([h, h + t, i]); h += t + 0.03; } }

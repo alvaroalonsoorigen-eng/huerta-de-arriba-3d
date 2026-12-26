@@ -170,7 +170,7 @@ function fichas(eds: Edificio[]): Fachada[] {
   });
 }
 
-const TIPO: Record<string, number> = { v: 37, s: 1, m: 2, r: 3, l: 8, L: 4, p: 6, b: 5, x: 3, q: 51, g: 53 };
+const TIPO: Record<string, number> = { v: 57, s: 1, m: 2, r: 3, l: 8, L: 4, p: 6, b: 5, x: 3, q: 51, g: 53 };
 
 type Ctx = {
   e: Edificio; f: Fachada; ale: number; vuelo: number; rnd: (k: string) => number;
@@ -619,7 +619,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         if (!dentro(x0, z0, anc) || !dentro(x1, z1, anc)) continue;
         teja(dm, [x0, ale + sube + 0.0, z0], [x1, ale + sube - 0.01, z1], 0.13, tj.copy(cTeja).multiplyScalar(0.85 + azar(e.id + sv) * 0.35), 5);
       } });
-      if (!ruina && rnd('ant') < 0.4) antena(dm, px + k.tx * 0.5, ale + sube, pz + k.tz * 0.5, rnd('an'));
+      if (!ruina && !e.id.startsWith('fincas-') && rnd('ant') < 0.4) antena(dm, px + k.tx * 0.5, ale + sube, pz + k.tz * 0.5, rnd('an'));
     }
   });
   // Los detalles de los monumentos van en la malla general para que la torre se vea desde lejos.
@@ -1239,6 +1239,7 @@ function chimeneaVista(m: Malla, x: number, z: number, y: number, tx: number, tz
   if (tipo === 0) m.con(MAT.hormigon, () => { c(0.27, -0.5, 1.0, '#a3957f'); for (let i = 0; i < 4; i++) { c(0.2, 1.0 + i * 0.14, 1.06 + i * 0.14, '#6d6457'); c(0.31, 1.06 + i * 0.14, 1.14 + i * 0.14, '#a3957f'); } });
   else if (tipo === 1) { m.con(MAT.hormigon, () => c(0.3, -0.5, 1.05, '#b5714f')); m.con(MAT.metal, () => { c(0.2, 1.05, 1.3, '#2e2f31'); c(0.4, 1.3, 1.36, '#2e2f31'); }); }
   else if (tipo === 2) { m.con(MAT.hormigon, () => c(0.24, -0.5, 0.35, '#b5714f')); m.con(MAT.metal, () => { c(0.12, 0.35, 1.25, '#9a9ea1'); c(0.22, 1.25, 1.33, '#b4b8ba'); }); }
+  else if (tipo === 4) m.con(MAT.hormigon, () => { c(0.24, -0.5, 0.42, '#b9b2a4'); for (let i = 0; i < 5; i++) { c(0.17, 0.42 + i * 0.12, 0.48 + i * 0.12, '#3f3d39'); c(0.29, 0.48 + i * 0.12, 0.54 + i * 0.12, '#8d8b84'); } });
   else m.con(MAT.plastico, () => { c(0.07, -0.3, 0.45, '#e8e8e4'); c(0.12, 0.45, 0.52, '#e8e8e4'); });
 }
 

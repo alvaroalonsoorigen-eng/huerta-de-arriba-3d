@@ -12,6 +12,8 @@ export type Parcelas = {
   /** Vaso de cuatro esquinas (`p`, borde del agua) con andén claro alrededor. */
   piscinas?: { p: number[]; anden: number }[];
   invernaderos: { p: number[]; alero: number; cumbrera: number }[];
+  /** Tejavana abierta: cuatro esquinas y el alto del tejado en el primer lado y en el de enfrente. */
+  cobertizos?: { p: number[]; altos: [number, number]; color: string }[];
   cancelas: { a: P2; b: P2; alto: number; hojas?: number; color?: string; pilares?: number; malla?: number; tela?: string; chapa?: number; dintel?: number }[];
 };
 /** Distancia de un punto al borde de un contorno. */
@@ -146,6 +148,17 @@ export function mallaParcelas(d: Datos, suelo: Suelo) {
       prisma(piezas, p[0], p[1], ux, uz, 0.04, 0.06, pie(p), ya, '#8d9296'); piezas.quad(t(p, -0.02, ya + 0.02), t(p, 0.02, ya + 0.02), t(o, 0.02, yc + 0.02), t(o, -0.02, yc + 0.02), '#8d9296', ARRIBA);
     } });
   }
+  // Tejavanas abiertas: chapa de seis centímetros con sus cuatro cantos, sobre postes que nacen del suelo.
+  for (const { p, altos, color } of q.cobertizos ?? []) piezas.con(MAT.metal, () => {
+    const r = pares(p), yb = Math.max(...r.map((a) => suelo(...a))), h = [altos[0], altos[0], altos[1], altos[1]].map((v) => yb + v), P = (k: number, b: number): V3 => [r[k][0], h[k] - b, r[k][1]];
+    const c: P2 = [r.reduce((t, a) => t + a[0], 0) / 4, r.reduce((t, a) => t + a[1], 0) / 4];
+    piezas.quad(P(0, 0), P(1, 0), P(2, 0), P(3, 0), color, ARRIBA); piezas.quad(P(0, 0.06), P(1, 0.06), P(2, 0.06), P(3, 0.06), color, [0, -1, 0]);
+    r.forEach((a, k) => { const b = r[(k + 1) % 4]; piezas.quad(P(k, 0.06), P((k + 1) % 4, 0.06), P((k + 1) % 4, 0), P(k, 0), color, [(a[0] + b[0]) / 2 - c[0], 0, (a[1] + b[1]) / 2 - c[1]]); });
+    r.forEach((a, k) => {
+      const l = Math.hypot(a[0] - c[0], a[1] - c[1]), t = 1 - 0.25 / l, x = c[0] + (a[0] - c[0]) * t, z = c[1] + (a[1] - c[1]) * t;
+      prisma(piezas, x, z, 1, 0, 0.1, 0.1, suelo(x, z) - 0.3, h[k] - 0.05, '#cfcdc6'); segmentos.push([x - 0.08, z, x + 0.08, z], [x, z - 0.08, x, z + 0.08]);
+    });
+  });
   // Cancelas de barrotes, de una o dos hojas, por encima del punto más alto del paso.
   for (const { a, b, alto, hojas = 2, color = NEGRO, pilares, malla, tela, chapa, dintel } of q.cancelas) piezas.con(MAT.metal, () => {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, en = (t: number): P2 => [a[0] + ux * t, a[1] + uz * t];

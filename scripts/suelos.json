@@ -89,15 +89,26 @@
   {"ref": "3230604", "t": "prado", "p": [-36.3, -130.1, -31.8, -129.7, -30.2, -138, -34.4, -138.3, -37.4, -138.1], "n": "Jardín: fotos aéreas del IGN de 2009 a 2023"},
   {"ref": "3230604", "t": "patio", "p": [-36.1, -129.7, -31.5, -129.2, -32.4, -124.9, -36, -125.2], "n": "Solera de hormigón: fotos aéreas del IGN de 2009 y 2012", "sobre": 0.05},
   {"ref": "patio interior de 32306", "t": "prado", "p": [-53.6, -133.2, -49.4, -134.8, -49.4, -122.9, -50.6, -122.7, -50.9, -127.3, -53.9, -127.4], "n": "Hierba del patio interior: fotos aéreas del IGN de 2009 a 2023"},
-  {"ref": "3330804", "t": "huerto", "p": [32, -88.4, 37.6, -88, 36.9, -85.2, 32, -85.2], "n": "Coles junto al muro norte: foto del Catastro de 2015", "eje": [1, 0.02]}
+  {"ref": "3330804", "t": "huerto", "p": [32, -88.4, 37.6, -88, 36.9, -85.2, 32, -85.2], "n": "Coles junto al muro norte: foto del Catastro de 2015", "eje": [1, 0.02]},
+  {"ref": "frente al parque", "t": "patio", "p": [-76.9, 47.3, -73.6, 47.0, -71.6, 49.3, -74.9, 53.7, -78.4, 52.4], "n": "Solera detrás de la cancela negra: se ve en la foto aérea del IGN"},
+  {"ref": "finca 409", "t": "huerto", "p": [-11.6, -350.6, -5.2, -351.6, -4.2, -341, -11.5, -340.6], "eje": [0, 1], "n": "Se ve en la foto aérea del IGN"},
+  {"ref": "finca 7/1629", "t": "labrado", "p": [-297.4, -220.6, -291, -217.2, -277.8, -225.2, -284, -231.8], "eje": [0.85, -0.53], "n": "Se ve en la foto aérea del IGN"},
+  {"ref": "finca 7/1658", "t": "tierra", "p": [-257.4, -140.6, -251.6, -131.4, -245.8, -134.6, -251.4, -144.6], "n": "Se ve en la foto aérea del IGN"},
+  {"ref": "finca 14", "t": "huerto", "p": [-174.4, -231.5, -164.6, -227.3, -166.6, -222.6, -172.4, -224.6], "eje": [0.3, 0.95], "n": "Se ve en la foto aérea del IGN"},
+  {"ref": "finca 799", "t": "patio", "p": [-83.4, -196, -82.0, -196, -82.0, -180.4, -83.4, -180.4], "n": "Solera blanca de la piscina: foto aérea del IGN"},
+  {"ref": "finca 799", "t": "patio", "p": [-82.0, -184.2, -76.9, -184.2, -76.9, -180.4, -82.0, -180.4], "n": "Solera blanca de la piscina: foto aérea del IGN"},
+  {"ref": "prado de la carretera", "t": "labrado", "p": [-196.3, -48.2, -189.5, -52.9, -185, -45.9, -192, -40.1], "eje": [0.82, -0.57], "n": "Tierra labrada: se ve en la foto aérea del IGN"},
+  {"ref": "casa blanca de la carretera", "t": "prado", "p": [-143.8, -101.9, -136.4, -95, -131.8, -86.9, -138.6, -81.6, -154.6, -74.6, -160.7, -86.6], "n": "Hierba del recinto (Street View, marzo de 2025)"}
 ],
 
 "invernaderos": [
   {"ref": "3230801", "p": [-81.6, -81, -76.6, -81, -76.6, -78.2, -81.6, -78.2], "alero": 1.6, "cumbrera": 2.2, "n": "Planta de la foto aérea del IGN; altura estimada"},
-  {"ref": "huerto de la calle Mayor", "p": [52.3, 71.8, 58.2, 68.2, 60.6, 72.3, 55, 76], "alero": 1.7, "cumbrera": 2.5, "n": "Planta y cumbrera de la foto aérea del IGN; altura estimada"}
+  {"ref": "huerto de la calle Mayor", "p": [52.3, 71.8, 58.2, 68.2, 60.6, 72.3, 55, 76], "alero": 1.7, "cumbrera": 2.5, "n": "Planta y cumbrera de la foto aérea del IGN; altura estimada"},
+  {"ref": "finca 3/10", "p": [103, -186.4, 112.9, -184, 112.2, -180.6, 102.5, -182.6], "alero": 0.9, "cumbrera": 2.3, "n": "Túnel blanco (foto de Wikimedia Commons de julio de 2025 y foto aérea); altura estimada"}
 ],
 
 "piscinas": [
-  {"p": [84.7, 139.6, 88, 141.1, 86, 145.4, 82.7, 143.9], "anden": 0.5, "n": "Piscina: en todas las fotos aéreas del IGN de 2009 a 2023"}
+  {"p": [84.7, 139.6, 88, 141.1, 86, 145.4, 82.7, 143.9], "anden": 0.5, "n": "Piscina: en todas las fotos aéreas del IGN de 2009 a 2023"},
+  {"p": [-81.0, -193.4, -77.6, -193.4, -77.6, -185.2, -81.0, -185.2], "anden": 0.5, "n": "Piscina de la finca 799: foto aérea del IGN"}
 ]
 }

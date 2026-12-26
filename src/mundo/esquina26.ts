@@ -2,7 +2,7 @@
  *  Una sola cámara: los anchos llevan un margen de unos 40 cm y las alturas, de unos 20 cm. */
 import { azar } from '../datos';
 import { bajante, caja_ } from './carpinteria';
-import { tubo } from './mon/taller';
+import { tubo, voluta } from './mon/taller';
 import { type Malla, MAT, matiz } from './malla';
 import type { Pared } from './pared';
 import { blason, type ObraCasa } from './sebastianas';
@@ -32,7 +32,7 @@ export function casa26(m: Malla, d: Malla, P: Pared, o: ObraCasa) {
   aleroTeja(m, d, P, o, cerca(P, 0, E) ? 1 : 0, cerca(P, P.L, E) ? 1 : 0);
   // Sillares gastados de la esquina, solo en la parte baja: arriba los tapa la cal.
   const alFin = cerca(P, P.L, E), S = (u: number) => (alFin ? P.L - u : u), g = o.g(S(0.3));
-  m.con(MAT.piedra, () => { for (let k = 0, y = g - 0.2; y < g + 2.1; k++) { const h = 0.3 + 0.12 * azar(k * 3.3), w = ((k + (real ? 1 : 0)) % 2 ? 0.42 : 0.78) + 0.12 * azar(k * 7.7); P.caja(m, Math.min(S(0), S(w)), Math.max(S(0), S(w)), y + 0.008, y + h - 0.008, 0, 0.008, matiz(['#94897a', '#8b8172', '#9b907f', '#857b6c'][k % 4], azar(k * 5.1), 0.1).getStyle()); y += h; } });
+  m.con(MAT.piedra, () => { for (let k = 0, y = g - 0.2; y < g + 2.1; k++) { const h = 0.3 + 0.12 * azar(k * 3.3), w = ((k + (real ? 1 : 0)) % 2 ? 0.34 : 0.56) + 0.12 * azar(k * 7.7); P.caja(m, Math.min(S(0), S(w)), Math.max(S(0), S(w)), y + 0.008, y + h - 0.008, 0, 0.008, matiz(['#b8a582', '#ab9774', '#c0ae8d', '#a4906d'][k % 4], azar(k * 5.1), 0.08).getStyle()); y += h; } });
   const U = (u: number, y: number, v: number) => P.en(S(u), y, v), CAB = '#1c1b1a';
   const caja = (M: Malla, u0: number, u1: number, y0: number, y1: number, v0: number, v1: number, c: string) => P.caja(M, Math.min(S(u0), S(u1)), Math.max(S(u0), S(u1)), y0, y1, v0, v1, c);
   const hilo = (l: [number, number, number][], r = 0.012, c = CAB) => tubo(d, l.map(([u, y, v]) => U(u, y, v)), r, c, 5);
@@ -43,6 +43,11 @@ export function casa26(m: Malla, d: Malla, P: Pared, o: ObraCasa) {
     const b = (o.cortes ?? []).filter((q) => q.y0 > o.g(q.a) + 1.6).sort((p, q) => (q.y1 - q.y0) - (p.y1 - p.y0))[0];
     if (b) blason(m, d, (u, h, v) => P.en(P.L - u, h, v), P, P.L - (b.a + b.b) / 2, b.y1 + 0.06, 0, 1.25);
     d.con(MAT.plastico, () => { for (const k of [0, 1]) hilo([[1.12, o.g(S(1.1)) + 3.84 - k * 0.1, 0.19], [3.2, o.g(S(3)) + 3.62 - k * 0.1, 0.17], [5.6, o.g(S(5.6)) + 3.5 - k * 0.1, 0.14]], 0.004, '#4f9a7c'); });
+    // Forja de las rejas bajas: dos volutas enfrentadas en forma de corazón, arriba y abajo, y eses en el barrote de la derecha de la grande.
+    for (const q of (o.cortes ?? []).filter((q) => q.y0 < o.g(q.a) + 1.6)) { const u0 = Math.min(P.L - q.a, P.L - q.b), u1 = Math.max(P.L - q.a, P.L - q.b), c = (u0 + u1) / 2, h = q.y1 - q.y0, my = (q.y0 + q.y1) / 2, k = Math.min(1, h / 1.3), z = 0.105, N = '#1b1b1a';
+      const pieza = (l: P2[], r = 0.007) => tubo(d, l.map(([u, y]) => P.en(P.L - u, y, z)), r, N, 4), riz = (u: number, y: number, r: number, a: number, w: number) => pieza(voluta(u, y, r, 0.012, a, w, 12));
+      d.con(MAT.metal, () => { for (const s of [-1, 1]) { pieza([[c, my - 0.36 * k], [c + s * 0.05 * k, my - 0.2 * k], [c + s * 0.11 * k, my + 0.02 * k], [c + s * 0.125 * k, my + 0.16 * k], [c + s * 0.09 * k, my + 0.24 * k]]); riz(c + s * 0.065 * k, my + 0.2 * k, 0.055 * k, s > 0 ? 0.6 : 2.54, s * 1.2); riz(c + s * 0.045 * k, my - 0.3 * k, 0.04 * k, s > 0 ? 3.14 : 0, s * -1.1); }
+        if (u1 - u0 > 0.95) for (const s of [-1, 1]) { const u = u1 - 0.1, y = my + s * h * 0.3; pieza([[u + 0.05, y + 0.1], [u - 0.01, y + 0.04], [u + 0.01, y - 0.04], [u - 0.05, y - 0.1]]); riz(u + 0.025, y + 0.1, 0.028, 0, 1.1); riz(u - 0.025, y - 0.1, 0.028, 3.14, 1.1); } }); }
     d.con(MAT.metal, () => hilo([[5.6, o.g(S(5.6)) + 3.42, 0], [5.6, o.g(S(5.6)) + 3.42, 0.16]], 0.013, '#3a3836'));
     // Bajantes pardas: junto a la esquina y en el linde con el 28.
     for (const u of [0.42, P.L - 0.12]) bajante(m, P, S(u), o.g(S(u)) + 0.05, o.ale - 0.4, '#4a3a30');

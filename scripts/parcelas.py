@@ -16,6 +16,6 @@ def parte(p):
 nuevas = [(parte(c['p']), dict({k: v for k, v in c.items() if k not in ('p', 'n', 'ref')}, cierre=1)) for c in C.get('cierres', [])]
 d['tapias'], d['tapiaTipos'] = [p for p, _ in viejas + nuevas], [t for _, t in viejas + nuevas]
 limpia = lambda l: [{k: v for k, v in x.items() if k not in ('n', 'ref')} for x in l]
-d['parcelas'] = {'suelos': limpia(S.get('suelos', [])), 'invernaderos': limpia(S.get('invernaderos', [])), 'cancelas': limpia(C.get('cancelas', [])), 'piscinas': limpia(S.get('piscinas', []))}
+d['parcelas'] = {'suelos': limpia(S.get('suelos', [])), 'invernaderos': limpia(S.get('invernaderos', [])), 'cancelas': limpia(C.get('cancelas', [])), 'cobertizos': limpia(C.get('cobertizos', [])), 'piscinas': limpia(S.get('piscinas', []))}
 json.dump(d, open(J, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(f"{len(nuevas)} cierres, {len(d['parcelas']['cancelas'])} cancelas, {len(d['parcelas']['suelos'])} suelos y {len(d['parcelas']['invernaderos'])} invernaderos")
