@@ -378,7 +378,13 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     { const y = suelo(-34, -28.6), c = frente([-31.39, -25.17], [-34.33, -23.75]), N = frente([-34.83, -26.95], [-44.97, -22.26]); placaCalle(c, 1.6, y + 2.65, 'CALLE', 'REAL', 0.03, 0.62); farol(N, 0.45, y + 5.7, 0.32); farol(N, N.L - 0.5, suelo(-45.6, -23.4) + 5.7, 0.32); }
     // Acera estrecha con bordillo que rodea la cabecera de la iglesia, y la de la casa 32, donde está la señal de 3 m.
     acera([[-24.3, -26.1], [-30, -27.6], [-34.9, -28.75], [-45.5, -23.9], [-46.35, -23.2], [-46.4, -22.2], [-45.4, -19.9]], [[-25.2, -25], [-30.3, -22.8], [-31.2, -24.9], [-34.5, -23.6], [-34.6, -26.5], [-44.7, -22], [-44.1, -20.3]]);
-    acera([[-53.15, -19.8], [-48.75, -16.6], [-48.2, -15.9]], [[-52.75, -19.35], [-49, -16.05], [-48.85, -15.8]]);
+    // Una sola acera de cemento con bordillo: dobla la esquina de la 26, entra en el callejón de la 28 y sigue por la leñera, la verja y la 32 (fotos del Catastro de 2015 y Street View de marzo de 2025).
+    acera([[-62.99, -38.45], [-54.0, -34.15], [-53.55, -33.9], [-53.45, -33.3], [-53.6, -32.85], [-55.95, -28.1], [-56.35, -27.2], [-56.4, -26.45], [-56.15, -25.9], [-52.35, -20.55], [-51.9, -19.85], [-50.36, -18.2], [-48.75, -16.6], [-48.2, -15.9]],
+      [[-63.32, -37.83], [-54.4, -33.5], [-57.9, -26.4], [-60.05, -22.55], [-58.95, -22.7], [-56.7, -24.85], [-52.8, -19.38], [-49, -16.05], [-48.85, -15.8]], '#8f8b81', MAT.hormigon, '#8b867b');
+    // Calzada del ensanche: asfalto gastado hasta el bordillo. Antes era una explanada de tierra con hierba.
+    firme([[-53.9, -34.1], [-53.6, -32.9], [-55.95, -28.1], [-56.4, -26.8], [-56.2, -25.95], [-52.4, -20.6], [-51.9, -19.9], [-50.36, -18.25], [-48.3, -16.3], [-46.6, -19], [-46.2, -22.4], [-47.6, -22.5], [-49, -26.5], [-49.5, -33.5], [-51.4, -36.4]], FIRME, MAT.asfalto, '#6d6a64', 1.5);
+    // Franja de cemento pegada al bordillo de la 26 y tapa de registro del ensanche.
+    firme([[-53.55, -32.95], [-55.93, -28.1], [-56.36, -26.8], [-56.18, -26.0], [-55.62, -26.35], [-55.45, -27.9], [-53.1, -32.72]], FIRME + 0.014, MAT.hormigon, '#a39d91', 1.2); tapa(-51.8, -27.6);
     // Asfalto del cruce delante de la iglesia: tapa el triángulo de tierra que quedaba entre las dos calles.
     firme([[-49.5, -33.5], [-49, -26.5], [-47.6, -22.5], [-46.2, -22.4], [-45.4, -24], [-34.9, -28.8], [-30, -27.6], [-24.3, -26.1], [-21.4, -29.4], [-22.2, -29.5], [-30.4, -33.3], [-40, -34.5]], FIRME, MAT.asfalto, '#66645f', 1.5);
     cebra([-43, -25.8], [-43, -34], 3.6); raya([-47, -33.5], [-47, -27], 0.35);

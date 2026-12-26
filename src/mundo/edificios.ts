@@ -3,6 +3,7 @@ import { alturaSuelo, azar, caja, dentro, registrarSuelo, type Calle, type Datos
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
 import { PIEZAS, SUELTAS } from './casas';
+import { rincon26 } from './rincon26';
 import { caraPlaza, fichasPlaza } from './plazacasas';
 import { PIZARRA } from './kit';
 import { ACERAS, firme, INTACTAS, laminaPrevia } from './calles';
@@ -169,7 +170,7 @@ function fichas(eds: Edificio[]): Fachada[] {
   });
 }
 
-const TIPO: Record<string, number> = { s: 1, m: 2, r: 3, l: 8, L: 4, p: 6, b: 5, x: 3, q: 51, g: 53 };
+const TIPO: Record<string, number> = { v: 37, s: 1, m: 2, r: 3, l: 8, L: 4, p: 6, b: 5, x: 3, q: 51, g: 53 };
 
 type Ctx = {
   e: Edificio; f: Fachada; ale: number; vuelo: number; rnd: (k: string) => number;
@@ -282,6 +283,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
     const fija = FIJA(e.id), ref = fija ? e.id : e.id.split('_')[0], ruina = (e.estado === 'ruina' && f.e !== '') || f.e === 'ruina'; // e: '' en la ficha = la foto la muestra entera
     const [cx, cz] = centro(ext);
     const dm = detalle(cx, cz);
+    if (e.id === 'aerea-3229611') { rincon26(m, dm, suelo, segmentos); return; } // leñera, murete y verja de Sebastianas, dibujados aparte
     const base = e.h0 - 1.5;
     const ale = e.h1 + alero(e);
     const al = f.al === 'no' || f.pl ? '' : f.al ?? (f.m === 'b' || nave ? '' : rnd('al') < (f.m === 'r' ? 0.45 : 0.25) ? 'ladrillo' : rnd('al') > 0.65 ? 'madera' : '');
