@@ -18,7 +18,10 @@ import { fuente } from './mon/fuente';
 import { RAMPA17, rampa17 } from './tanda2';
 import { tubo } from './mon/taller';
 import { parque } from './parque';
+import { entradaPueblo } from './entradapueblo';
+import { orilla } from './orilla';
 import { PELDAÑOS } from './mon/plaza';
+import { suelosDiez } from './diez';
 
 export type P2 = [number, number];
 type Suelo = (x: number, z: number) => number;
@@ -355,7 +358,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
   {
     const cam: P2 = [-10.9, -16.2], borde: P2[] = [[-13.6, -25.3], [-14.2, -24.2], [-14.1, -22.8], [-13.2, -21.7], [-12.4, -20.9], [-10.7, -20.6], [-8.6, -20.4], [-5.4, -20.3], [-0.2, -21.3], [5.6, -23]], oeste: P2[] = [[-16.2, -11.8], [-15.6, -13.3], [-16.7, -15.9], [-18, -18.6], [-21.4, -22.9], [-24.3, -26.1]];
     firme([[-24.3, -26.1], [-21.4, -22.9], [-18, -18.6], [-16.7, -15.9], [-15.6, -13.3], [-16, -12], [-6.6, -15.75], [-4.8, -14.95], [-3.4, -12.3], [3.2, -15.4], [8.6, -18.2], [11.4, -22.4], [8.2, -26.2], [5.6, -23], [-0.2, -21.3], [-5.4, -20.3], [-10.7, -20.6], [-12.4, -20.9], [-14.1, -22.8], [-14.2, -24.2], [-13.6, -25.3], [-21.4, -29.4]], FIRME, MAT.asfalto, '#66645f', 1.5);
-    acera(borde, [[-12.6, -25.2], [-12.55, -24.6], [-12.3, -23.8], [-9, -22.8], [-5.6, -21.7], [-5, -23.8], [-4.4, -26.1], [0.4, -24.8], [5.1, -23.5]], '#8b867c', MAT.losa);
+    acera(borde, [[-12.6, -25.2], [-12.55, -24.6], [-12.3, -23.8], [-9, -22.8], [-5.6, -21.7], [-5, -23.8], [-4.4, -26.1], [0.4, -24.8], [5.1, -23.5]], '#706d66', MAT.hormigon, '#75736d');
     // Plazoleta asfaltada ante los números 5 y 7, abierta a la calle, y acera estrecha alrededor del número 3 (Street View, marzo de 2025).
     firme([[-21.4, -29.4], [-13.6, -25.3], [-12.4, -24.6], [-9.6, -26], [-9.4, -34.7], [-15.3, -36.4], [-19.5, -37.6], [-21.9, -30.6]], FIRME - 0.01, MAT.asfalto, '#5f5d59', 1.2);
     acera([[-30.4, -33.3], [-22.2, -29.3], [-21.15, -29.15], [-20.45, -29.8], [-18.07, -36.3]], [[-29.9, -34.3], [-21.9, -30.5], [-21.8, -30.55], [-21.7, -30.7], [-21.0, -32.7], [-20.93, -32.9], [-20.05, -35.4], [-19.95, -35.7], [-19.55, -36.9]]);
@@ -462,6 +465,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
   }
 
   parque(suelo, m, segs);
+  entradaPueblo(suelo, m, segs, { hacia, frente, texto, disco, poli, dorso, palo, cable, canto });
 
   // ================= 4. Plaza La Fuente =================
   {
@@ -529,7 +533,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     // Pie de fachada en la calle: la aérea vigente enseña el firme hasta la pared, y quedaban islas de tierra con esquinas.
     firme([[53.6, 18.8], [59.5, 22.9], [66, 21.2], [66.4, 23.8], [59.8, 25.6], [53, 20.8]], 0.165, MAT.hormigon, '#b3aea3', 1.5, false);
     firme([[68.4, 130.4], [73.9, 135.5], [70, 139.9], [66.3, 137], [66.6, 131]], 0.165, MAT.hormigon, '#b3aea3', 1.5, false);
-    firme([[6.7, 2.1], [18, -2.9], [18, 2.6], [10.2, 7.6], [8.2, 5.4], [7.3, 3.6]], 0.165, MAT.hormigon, '#9b7f72', 1.5, false);
+    suelosDiez({ firme, acera, cinta });
     // Delante del portón azul, solera a escuadra (fondo estimado: la aérea lo tiene en sombra).
     firme([[-50.6, -186.6], [-45.4, -189.2], [-46.1, -190.6], [-51.3, -188.1]], 0.165, MAT.hormigon, HOR, 1.5, false);
     // Ensanche de hormigón entre 3230206 y 3230901, hasta la tapia del huerto (foto aérea).
@@ -557,5 +561,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     for (let k = 0; k < 260; k++) { const x = -166 + 48 * azar(k * 3 + 5), z = 238 + 52 * azar(k * 7 + 3); if ((x < -141 || x > -127) && !enCalle(x, z)) junco(x, z, 0.12 + 0.18 * azar(k), ['#6d8244', '#83904f', '#5b7038'][k % 3]); }
   }
   // Praderas: tapan las sombras y los blancos de la foto aérea junto al río y al cementerio.
+  // La hierba invade un palmo el firme, con el borde irregular.
+  orilla(d, m, suelo);
   // Las praderas del río, el cementerio y la ermita las pinta el propio terreno (aparejo.ts) según la foto aérea, sin mantos de borde recto.
 }

@@ -12,6 +12,7 @@ import { cargarFina, comunes, materialMuros, type Materiales } from './aparejo';
 import type { Segmento } from './edificios';
 import { cargarCelda, malla, type Pieza, type Pueblo } from './cocido';
 import { Jugador } from './Jugador';
+import { Rejillas } from './Rejillas';
 import { Matas, deHuerta as matasHuerta } from './verde/Matas';
 import { PradoErmita } from './PradoErmita';
 
@@ -183,6 +184,7 @@ export function Mundo({ datos, mats, pueblo }: { datos: Datos; mats: Materiales;
       <primitive object={fijas} />
       <Detalles pueblo={pueblo} mat={fino} />
       <lineSegments geometry={cables}><lineBasicMaterial color="#2a2623" /></lineSegments>
+      <Rejillas lista={datos.rejillas} />
       <Arboles lista={arboles} suelo={suelo} />
       <Matas lista={pueblo.matas} traduce={matasHuerta} suelo={suelo} />
       <PradoErmita suelo={suelo} />

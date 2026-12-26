@@ -1,5 +1,6 @@
 {
  "volumenes": [
+  {"id": "002400300VM96C_part1", "p": [204.3, 189.6, 211, 194.8, 207.3, 199.6, 210.3, 201.8, 206, 207.8, 198.5, 202, 200.1, 199.9, 197.7, 198, 200.4, 194.6], "color": "#a2694f", "uso": "residencial", "plantas": 1, "h1": 8.4, "at": 2.7, "eje": [-0.6117, 0.7911], "ano": 1970, "quita": ["002400300VM96C_part2"], "fachada": {"m": "r", "c": "#e9e7e0", "k": "#6a4630", "kd": "#7a4a2a", "rc": "piedra", "q": 1, "zc": "piedra", "zh": 1.0, "zf": 1, "vu": 0.7, "pd": 0.45, "al": "madera", "sp": 1, "ap": 1, "frente": [198.5, 202, 206, 207.8], "h": "P@0.95:0.95::0.62:2.55 V@3.1:0.75::1.48:2.55 V@5.6:0.95::1.48:2.55 V@8.05:1.1::1.48:2.55", "pt": 0}, "n": "Contorno del Catastro completado con el tejado de la foto aérea del IGN; fachada de Street View (marzo de 2025), alturas estimadas"},
   {
    "id": "3130501VM9633S_part2",
    "p": [
@@ -494,9 +495,9 @@
    ],
    "alto": 2.8,
    "tipo": "piedra",
-   "color": "#cdbb8c",
+   "color": "#c6bda6",
    "remate": "nada",
-   "marco": 5,
+   "marco": 51,
    "porton": "no",
    "n": "Obra de Mayor sin cubierta (Street View, marzo de 2025), bloque amarillento. Trazado del Catastro; muro derecho, 2,8 m estimados en la foto"
   },
@@ -509,9 +510,9 @@
    ],
    "alto": 2.8,
    "tipo": "piedra",
-   "color": "#cdbb8c",
+   "color": "#c6bda6",
    "remate": "nada",
-   "marco": 5,
+   "marco": 51,
    "porton": "no",
    "n": "Obra de Mayor sin cubierta (Street View, marzo de 2025), bloque amarillento. Trazado del Catastro; muro izquierdo, primer escalón: altura estimada"
   },
@@ -522,13 +523,14 @@
     66.5,
     101.2
    ],
-   "alto": 3.15,
+   "alto": 2.8,
    "tipo": "piedra",
-   "color": "#cdbb8c",
+   "color": "#c6bda6",
    "remate": "nada",
-   "marco": 5,
+   "marco": 51,
    "porton": "no",
-   "n": "Obra de Mayor sin cubierta (Street View, marzo de 2025), bloque amarillento. Trazado del Catastro; muro izquierdo, segundo escalón: altura estimada"
+   "n": "Obra de Mayor sin cubierta (Street View, marzo de 2025), bloque amarillento. Trazado del Catastro; muro izquierdo, segundo escalón: altura estimada",
+   "zoc": 0.42
   },
   {
    "p": [
@@ -537,13 +539,28 @@
     68.6,
     99.9
    ],
-   "alto": 3.5,
+   "alto": 2.6,
    "tipo": "piedra",
-   "color": "#cdbb8c",
+   "color": "#c6bda6",
    "remate": "nada",
-   "marco": 5,
+   "marco": 51,
    "porton": "no",
-   "n": "Obra de Mayor sin cubierta (Street View, marzo de 2025), bloque amarillento. Trazado del Catastro; muro izquierdo contra la casa del fondo, unos 3,5 m: el pie no se ve en la foto"
+   "n": "Obra de Mayor sin cubierta (Street View, marzo de 2025), bloque amarillento. Trazado del Catastro; muro izquierdo contra la casa del fondo, unos 3,5 m: el pie no se ve en la foto",
+   "zoc": 0.42,
+   "huecos": [
+    [
+     0.32,
+     0.78,
+     1.5,
+     2.1
+    ],
+    [
+     0.36,
+     0.76,
+     0.72,
+     1.12
+    ]
+   ]
   },
   {
    "p": [

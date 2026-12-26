@@ -9,8 +9,9 @@ import type { Hueco } from './carpinteria';
 import { SEBASTIANAS } from './sebastianas';
 import { casa26, casa32 } from './esquina26';
 import { TANDA2 } from './tanda2';
+import { DIEZ } from './diez';
 
-type Obra = { g: (s: number) => number; ale: number; vuelo: number; segs: Segmento[]; cortes?: Hueco[] };
+type Obra = { techo?: (s: number) => number; g: (s: number) => number; ale: number; vuelo: number; segs: Segmento[]; cortes?: Hueco[] };
 const FORJA = '#1f1d1b', ZINC = '#8b9092', PARDO = '#4a382e', MUSGO = '#7f7c6c', HUELLA = '#8f8a78', SOLADO = '#7a5644';
 
 /** Barra recta entre dos puntos dados como [s, distancia a la pared, altura]. */
@@ -534,4 +535,4 @@ function ladrillo43(m: Malla, _d: Malla, P: Pared, o: Obra) {
 }
 
 /** Piezas sueltas sobre casas que sigue dibujando el motor común. */
-export const SUELTAS: typeof PIEZAS = { ...SEBASTIANAS, '3229609VM9632N_part1': casa26, '3229612VM9632N_part1': casa32, '3229612VM9632N_part2': casa32, ...TANDA2, '3229301VM9632N_part1': retranqueo5, '3427404VM9632N_part1': ladrillo43, '3229801VM9632N_part3': rampaConsultorio, '3328926VM9632N_part1': chale35, '3427406VM9632N_part3': balcon45, '3427401VM9632N_part2': terraza41, '3328922VM9632N_part1': trasera68, '3328922VM9632N_part2': frente68, '3329304VM9632N_part1': subida23, '3229202VM9632N_part1': escuela, '3329901VM9632N_part1': chapa13, '3330805VM9633S_part1': porton58, '001900600VM96C_part2': faja13, '3331809VM9633S_part1': buhardillas31, '3329808VM9632N_part1': galeria7, '3229201VM9632N_part1': escalones7, '3427403VM9632N_part3': escalera41, '3327502VM9632N_part1': porche10, '002400500VM96C_part1': tiras5, '3231703VM9633S_part1': chapa03, '3329310VM9632N_part1': franjas3, '3329810VM9632N_part1': franja10, '3427401VM9632N_part1': frente28, '3329804VM9632N_part1': cegados20, '3427402VM9632N_part1': frente30, '3328906VM9632N_part1': imposta20, '3328907VM9632N_part1': balaustrada22, '3328908VM9632N_part1': bancos24, '3428303VM9632N_part1': contra45, '001901400VM96C_part1': porche14 };
+export const SUELTAS: typeof PIEZAS = { ...SEBASTIANAS, '3229609VM9632N_part1': casa26, '3229612VM9632N_part1': casa32, '3229612VM9632N_part2': casa32, ...TANDA2, ...DIEZ, '3229301VM9632N_part1': retranqueo5, '3427404VM9632N_part1': ladrillo43, '3229801VM9632N_part3': rampaConsultorio, '3328926VM9632N_part1': chale35, '3427406VM9632N_part3': balcon45, '3427401VM9632N_part2': terraza41, '3328922VM9632N_part1': trasera68, '3328922VM9632N_part2': frente68, '3329304VM9632N_part1': subida23, '3229202VM9632N_part1': escuela, '3329901VM9632N_part1': chapa13, '3330805VM9633S_part1': porton58, '001900600VM96C_part2': faja13, '3331809VM9633S_part1': buhardillas31, '3329808VM9632N_part1': galeria7, '3229201VM9632N_part1': escalones7, '3427403VM9632N_part3': escalera41, '3327502VM9632N_part1': porche10, '002400500VM96C_part1': tiras5, '3231703VM9633S_part1': chapa03, '3329310VM9632N_part1': franjas3, '3329810VM9632N_part1': franja10, '3427401VM9632N_part1': frente28, '3329804VM9632N_part1': cegados20, '3427402VM9632N_part1': frente30, '3328906VM9632N_part1': imposta20, '3328907VM9632N_part1': balaustrada22, '3328908VM9632N_part1': bancos24, '3428303VM9632N_part1': contra45, '001901400VM96C_part1': porche14 };

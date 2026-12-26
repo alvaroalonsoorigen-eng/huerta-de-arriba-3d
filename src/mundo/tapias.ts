@@ -3,6 +3,7 @@ import { azar, caja, dentro, type Datos, type TipoTapia } from '../datos';
 import { prisma } from './piezas';
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { remateMusgo, telaVerde } from './tanda2';
+import { limpiaPanos, pano } from './rejilla';
 
 const PIEDRAS = ['#b49a72', '#a89070', '#b8a07a', '#a8957a', '#b09670'];
 const ENCALADO = '#ebe6dc', TEJA = '#9a5c46', MADERA = '#6a4a32';
@@ -10,7 +11,7 @@ const GRUESO = 0.5;
 
 export function mallaTapias(d: Datos, suelo: (x: number, z: number) => number) {
   const m = new Malla();
-  const segmentos: [number, number, number, number][] = [];
+  const segmentos: [number, number, number, number][] = []; limpiaPanos('tapias');
   // Esquina entre dos tapias distintas: la más alta se alarga medio grueso y cierra el rincón.
   const todas = d.tapias ?? [], talla = (n: number) => { const t = d.tapiaTipos?.[n] ?? {}; return (t.murete ?? t.alto ?? 0) + n * 1e-5; };
   const cierra = (n: number, x: number, z: number) => { const o = todas.flatMap((t, k) => (k !== n && [[t[0], t[1]], [t[t.length - 2], t[t.length - 1]]].some(([a, b]) => Math.hypot(a - x, b - z) < 0.25) ? [k] : [])); return o.length > 0 && o.every((k) => talla(k) < talla(n)); };
@@ -118,14 +119,30 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
     const ya = g0 + alto, yb = g1 + alto;
     const i0 = inglete(k), i1 = inglete(k + 1);
     const P = (p: [number, number], s: number, y: number): V3 => p === p0 && i0 ? [ax + i0[0] * s, y, az + i0[1] * s] : p === p1 && i1 ? [bx + i1[0] * s, y, bz + i1[1] * s] : [p[0] + nx * s, y, p[1] + nz * s];
+    /** Muro con huecos que lo atraviesan: el paño se parte alrededor, con sus jambas; el primero lleva dos tablas cruzadas y los demás, un fondo oscuro. */
+    const conHuecos = (H: [number, number, number, number][]) => {
+      const en = (a: number, s: number, y: number): V3 => a <= 0 ? P(p0, s, y) : a >= L ? P(p1, s, y) : [ax + ux * a + nx * s, y, az + uz * a + nz * s], xs = [...new Set([0, L, ...H.flatMap((q) => [q[0], q[1]])])].sort((a, b) => a - b), g = Math.min(g0, g1), pie = (a: number) => g0 + ((g1 - g0) * a) / L;
+      for (let i = 0; i + 1 < xs.length; i++) { const a = xs[i], b = xs[i + 1], c = (a + b) / 2, q = H.filter((o) => c > o[0] && c < o[1]).sort((o, w) => o[2] - w[2]), ys: [number, number][] = [[-0.6, -0.6], ...q.flatMap((o): [number, number][] => [[g + o[2] - pie(a), g + o[2] - pie(b)], [g + o[3] - pie(a), g + o[3] - pie(b)]]), [alto, alto]];
+        for (let k = 0; k + 1 < ys.length; k += 2) for (const s of [h, -h]) m.quad(en(a, s, pie(a) + ys[k][0]), en(b, s, pie(b) + ys[k][1]), en(b, s, pie(b) + ys[k + 1][1]), en(a, s, pie(a) + ys[k + 1][0]), cMuro, [nx * s, 0, nz * s]); }
+      const w = m.marco; m.marco = null;
+      H.forEach(([a, b, y0, y1], k) => { const c = '#a59d8a', e = (x: number, s: number, y: number) => en(x, s, g + y);
+        m.con(MAT.enfoscado, () => { m.quad(e(a, h, y0), e(a, -h, y0), e(a, -h, y1), e(a, h, y1), c, [ux, 0, uz]); m.quad(e(b, h, y0), e(b, -h, y0), e(b, -h, y1), e(b, h, y1), c, [-ux, 0, -uz]); m.quad(e(a, h, y0), e(b, h, y0), e(b, -h, y0), e(a, -h, y0), c, [0, 1, 0]); m.quad(e(a, h, y1), e(b, h, y1), e(b, -h, y1), e(a, -h, y1), c, [0, -1, 0]); });
+        m.con(MAT.madera, () => { if (k) { for (const s of [1, -1]) m.quad(e(a, 0, y0), e(b, 0, y0), e(b, 0, y1), e(a, 0, y1), '#3a2f28', [nx * s, 0, nz * s]); return; }
+          const tabla = (x0: number, z0: number, x1: number, z1: number, f: number) => { const l = Math.hypot(x1 - x0, z1 - z0), px = (-(z1 - z0) / l) * 0.03, py = ((x1 - x0) / l) * 0.03; for (const s of [1, -1]) m.quad(e(x0 - px, f + s * 0.01, z0 - py), e(x1 - px, f + s * 0.01, z1 - py), e(x1 + px, f + s * 0.01, z1 + py), e(x0 + px, f + s * 0.01, z0 + py), '#5b4638', [nx * s, 0, nz * s]); };
+          tabla(a, y1 - 0.05, b, y1 - 0.03, 0); tabla(a, y0 + 0.03, b, y0 + 0.03, 0); tabla(a + 0.03, y1 - 0.08, (a + b) / 2, y0 + 0.05, 0.03); tabla(b - 0.03, y1 - 0.08, (a + b) / 2, y0 + 0.05, -0.03); });
+      });
+      m.marco = w;
+    };
     if (alto > 0.05) {
       m.marco = marco ? { ox: ax, oz: az, ux, uz, tipo: marco, L } : null;
-      for (const s of [h, -h]) m.quad(P(p0, s, g0 - 0.6), P(p1, s, g1 - 0.6), P(p1, s, yb), P(p0, s, ya), cMuro, [nx * s, 0, nz * s]);
+      if (tt.huecos) conHuecos(tt.huecos);
+      else for (const s of [h, -h]) m.quad(P(p0, s, g0 - 0.6), P(p1, s, g1 - 0.6), P(p1, s, yb), P(p0, s, ya), cMuro, [nx * s, 0, nz * s]);
       // Los testeros llevan el mismo aparejo: antes acababan en un canto liso.
       if (m.marco) m.marco = { ...m.marco, ux: nx, uz: nz, L: grueso };
       if (k === 0) m.quad(P(p0, h, g0 - 0.6), P(p0, -h, g0 - 0.6), P(p0, -h, ya), P(p0, h, ya), cMuro, [-ux, 0, -uz]);
       if (k === pts.length - 2) m.quad(P(p1, -h, g1 - 0.6), P(p1, h, g1 - 0.6), P(p1, h, yb), P(p1, -h, yb), cMuro, [ux, 0, uz]);
       m.marco = null;
+      if (tt.zoc) m.con(MAT.hormigon, () => { for (const s of [h + 0.02, -h - 0.02]) { const z = Math.sign(s); m.quad(P(p0, s, g0 - 0.6), P(p1, s, g1 - 0.6), P(p1, s, g1 + tt.zoc!), P(p0, s, g0 + tt.zoc!), '#a5a5a2', [nx * z, 0, nz * z]); m.quad(P(p0, s, g0 + tt.zoc!), P(p1, s, g1 + tt.zoc!), P(p1, z * h, g1 + tt.zoc!), P(p0, z * h, g0 + tt.zoc!), '#a5a5a2', [0, 1, 0]); } });
       if (remate === 'teja') {
         const v = h + 0.1, c = 0.22;
         for (const s of [1, -1]) m.quad(P(p0, s * v, ya - 0.06), P(p1, s * v, yb - 0.06), P(p1, 0, yb + c), P(p0, 0, ya + c), cRem, [nx * s, 1, nz * s]);
@@ -170,11 +187,14 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
       } else if (tt.tubos) {
         for (const hh of [0.16, reja.h - 0.06]) larguero(0.05, hh, hh + 0.05, reja.color);
       } else if (reja.malla) {
-        larguero(0.05, H + 0.15, H + 0.2, GRIS);
+        if (tt.floja || tt.opaca || tt.brezo !== undefined) larguero(0.05, H + 0.15, H + 0.2, GRIS); else larguero(0.02, H + 0.17, H + 0.19, reja.color);
         if (tt.brezo !== undefined) brezo(L, L - Math.max(0, tt.brezo - (total - acum - L)), base0, base1, H, id + k, (a, g, y) => P([ax + ux * a, az + uz * a], g, y));
         if (tt.floja) telaVerde(m, L, base0, base1, H, reja.color, (a, g, y) => P([ax + ux * a, az + uz * a], g, y));
         else if (tt.opaca) m.con(MAT.tela, () => larguero(0.02, 0.05, H + 0.1, reja.color === GRIS ? '#2f5a3c' : reja.color));
-        else for (const hh of [0.35, 0.75, 1.15]) larguero(0.015, hh, hh + 0.015, '#9ea5a9');
+        else { // tela de rombos (Rejillas.tsx) y sus dos alambres tensores
+          pano('tapias', [ax, base0 + 0.03, az, bx, base1 + 0.03, bz, H + 0.14, reja.color === GRIS ? '#b4babd' : reja.color]);
+          for (const hh of [0.06, H * 0.55]) larguero(0.008, hh, hh + 0.008, reja.color === GRIS ? '#9ea5a9' : reja.color);
+        }
       } else {
         larguero(0.05, H - 0.05, H, reja.color);
         larguero(0.03, 0.08, 0.11, reja.color);

@@ -2,6 +2,7 @@
 import { Color, ShapeUtils, Vector2 } from 'three';
 import { azar, caja, dentro, pares, type Datos } from '../datos';
 import { Malla, MAT, matiz, type V3 } from './malla';
+import { limpiaPanos, pano } from './rejilla';
 import { prisma } from './piezas';
 
 type P2 = [number, number];
@@ -160,6 +161,7 @@ export function mallaParcelas(d: Datos, suelo: Suelo) {
     });
   });
   // Cancelas de barrotes, de una o dos hojas, por encima del punto más alto del paso.
+  limpiaPanos('cancelas');
   for (const { a, b, alto, hojas = 2, color = NEGRO, pilares, malla, tela, chapa, dintel } of q.cancelas) piezas.con(MAT.metal, () => {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, en = (t: number): P2 => [a[0] + ux * t, a[1] + uz * t];
     const y = Math.max(...[0, 0.25, 0.5, 0.75, 1].map((t) => suelo(...en(t * L)))) + 0.06;
@@ -167,10 +169,11 @@ export function mallaParcelas(d: Datos, suelo: Suelo) {
     if (pilares) piezas.con(MAT.piedra, () => { for (const t of [-0.17, L + 0.17]) { const p = en(t); prisma(piezas, ...p, ux, uz, 0.36, 0.5, suelo(...p) - 0.3, y + alto + 0.1, '#9a917f'); prisma(piezas, ...p, ux, uz, 0.46, 0.6, y + alto + 0.1, y + alto + 0.2, '#b3aa98'); } });
     for (const [t0, t1] of hojas === 1 ? [[0.12, L - 0.12]] : [[0.12, L / 2 - 0.015], [L / 2 + 0.015, L - 0.12]]) {
       const m = en((t0 + t1) / 2), l = t1 - t0, n = Math.max(2, Math.round(l / 0.13));
-      for (const [h, g] of [[0, 0.05], ...(malla ? Array.from({ length: 6 }, (_, i) => [(alto * (i + 1)) / 7, 0.012]) : [[0.35, 0.03]]), [alto - 0.05, 0.05]]) prisma(piezas, ...m, ux, uz, l, 0.04, y + h, y + h + g, color);
+      for (const [h, g] of [[0, 0.05], ...(malla ? [[alto * (chapa ?? 0), 0.045]] : [[0.35, 0.03]]), [alto - 0.05, 0.05]]) prisma(piezas, ...m, ux, uz, l, 0.04, y + h, y + h + g, color);
       if (chapa) prisma(piezas, ...m, ux, uz, l, 0.012, y + 0.03, y + alto * chapa, color);
       if (tela) { prisma(piezas, ...m, ux, uz, l, 0.012, y + 0.05, y + alto * 0.45, color); piezas.con(MAT.tela, () => prisma(piezas, ...m, ux, uz, l - 0.04, 0.025, y + alto * 0.45, y + alto - 0.03, tela)); }
-      for (let k = 0; k <= n; k++) prisma(piezas, ...en(t0 + (l * k) / n), ux, uz, k % n ? 0.018 : 0.04, k % n ? 0.018 : 0.04, y, y + alto, color);
+      if (malla) { const p = en(t0), o = en(t1), h = alto * (chapa ?? 0); pano('cancelas', [p[0], y + h, p[1], o[0], y + h, o[1], alto - h - 0.03, color]); }
+      for (let k = 0; k <= n; k += malla ? n : 1) prisma(piezas, ...en(t0 + (l * k) / n), ux, uz, k % n ? 0.018 : 0.04, k % n ? 0.018 : 0.04, y, y + alto, color);
     }
     // Hueco de tapia con cerco de cemento: jambas, dintel hasta la altura del muro y su teja.
     if (dintel) {

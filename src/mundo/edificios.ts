@@ -3,6 +3,7 @@ import { alturaSuelo, azar, caja, dentro, registrarSuelo, type Calle, type Datos
 import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
 import { PIEZAS, SUELTAS } from './casas';
+import { aleroTeja } from './diez';
 import { rincon26 } from './rincon26';
 import { caraPlaza, fichasPlaza } from './plazacasas';
 import { PIZARRA } from './kit';
@@ -287,7 +288,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
     const base = e.h0 - 1.5;
     const ale = e.h1 + alero(e);
     const al = f.al === 'no' || f.pl ? '' : f.al ?? (f.m === 'b' || nave ? '' : rnd('al') < (f.m === 'r' ? 0.45 : 0.25) ? 'ladrillo' : rnd('al') > 0.65 ? 'madera' : '');
-    const vuelo = f.vu ?? (nave ? 0.25 : al === 'madera' ? 0.62 : al === 'ladrillo' ? 0.32 : VUELO);
+    const vuelo = f.vu ?? (nave ? 0.25 : al === 'madera' ? 0.62 : al === 'ladrillo' || al === 'teja' ? 0.32 : VUELO);
     // Canto del tejado: tablero y teja, unos 9 cm. Con 18 parecía una viga lisa.
     const CANTO = fija || nave || f.pl ? CANTO_ALERO : 0.09;
     let principal = -1;
@@ -401,7 +402,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         const gP = (sv: number) => suelo(p[0] + ux * sv + uz * 0.6, p[1] + uz * sv - ux * 0.6), propia = anillo === ext && !medianera && caraPlaza(e.id, m, dm, P, { g: gP, techo: (sv) => alto(p[0] + ux * sv, p[1] + uz * sv), ale, cortes: ctx.cortes, pisar: (h) => pisar(P, h, gP, ale - 0.12) });
         if (propia) anota(dm, P, ctx, gP);
         else if (!aMedida && conFachada && !(a === principal && decorada)) fachada(dm, P, ctx, a === principal);
-        if (anillo === ext) (PIEZAS[e.id] ?? SUELTAS[e.id])?.(m, dm, P, { g: (sv) => suelo(p[0] + ux * sv + uz * 0.6, p[1] + uz * sv - ux * 0.6), ale, vuelo, segs: segmentos, cortes: ctx.cortes });
+        if (anillo === ext) (PIEZAS[e.id] ?? SUELTAS[e.id])?.(m, dm, P, { techo: (sv) => alto(p[0] + ux * sv, p[1] + uz * sv), g: (sv) => suelo(p[0] + ux * sv + uz * 0.6, p[1] + uz * sv - ux * 0.6), ale, vuelo, segs: segmentos, cortes: ctx.cortes });
         if (conFachada && !propia && !aMedida && !(decorada && a === principal) && L > 2.2 && !nave) {
           // Placas solares vistas en la foto aérea, apoyadas en el faldón.
     for (const [x0, z0, x1, z1] of f.sol ?? []) dm.con(MAT.placa, () => {
@@ -891,7 +892,7 @@ function puertaCasa(m: Malla, P: Pared, s: number, g: number, c: Ctx, arco: bool
   }
   if (c.f.up) { h.y0 += c.f.up; h.y1 = Math.min(h.y1 + c.f.up, c.ale - 0.12); }
   c.cortes.push(h);
-  const rc = c.f.rc ? (c.f.rc === 'piedra' ? SILLAR_CLARO : c.f.rc) : c.piedra ? SILLAR_CLARO : '';
+  const rc = c.f.sr ? '' : c.f.rc ? (c.f.rc === 'piedra' ? SILLAR_CLARO : c.f.rc) : c.piedra ? SILLAR_CLARO : '';
   if (rc && c.f.ap) dovelas(m, P, h, rc); else if (rc) recercado(m, P, h, 0.17, rc, true);
   const tp = c.f.pt ?? (c.f.e === 'mal' ? 1 : k < 0.45 ? 0 : k < 0.62 ? 1 : k < 0.85 ? 2 : c.f.h && !FIJA(c.e.id) ? 1 : 3);
   puertaR(c.mm, m, P, h, tp, c.puerta, rc ? new Color(rc) : c.pared.clone(), P.x + s * 3, c.f.kc, c.f.km);
@@ -1203,6 +1204,7 @@ function mirador_(m: Malla, P: Pared, s: number, y: number, c: Ctx) {
 }
 
 function cornisa(m: Malla, P: Pared, ale: number, tipo: string, vuelo: number, pendiente: number, t: number) {
+  if (tipo === 'teja') { aleroTeja(m, P, () => ale, 0.13, t); return; }
   const L = P.L;
   m.mat = tipo === 'madera' ? MAT.madera : MAT.enfoscado;
   if (tipo === 'madera') {

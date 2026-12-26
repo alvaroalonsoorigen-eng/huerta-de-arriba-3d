@@ -12,9 +12,11 @@ export function firme(c: Calle): { color: string; sobre: number; mat: number } {
   const n = c.nombre ?? '', f = PUEBLO.firmes.find(([r]) => r.test(n));
   if (f) return { ...f[1], mat: MAT[f[1].mat] };
   // El asfalto de las calles menores pasa por debajo del hormigón: la junta sigue el borde de la calle que cruza y no queda un corte recto encima.
+  if (c.firme === 'concrete') return { color: '#a69984', sobre: 0.12, mat: MAT.hormigon };
   if (c.firme === 'asphalt') return { color: '#6f6d6a', sobre: 0.1, mat: MAT.asfalto };
   if (c.tipo === 'primary' || c.tipo === 'tertiary') return { color: '#6f6d6a', sobre: 0.15, mat: MAT.asfalto };
   if (c.tipo === 'residential' || c.tipo === 'living_street' || c.tipo === 'pedestrian' || c.tipo === 'unclassified') return { color: '#b3aea3', sobre: 0.13, mat: MAT.hormigon };
+  // Caminos con losa de hormigón vista en la foto aérea: por debajo de la calzada, para que la junta siga el borde del asfalto.
   if (c.tipo === 'service') return { color: '#a39985', sobre: 0.11, mat: MAT.hormigon };
   return { color: '#bfa780', sobre: 0.09, mat: MAT.tierra };
 }

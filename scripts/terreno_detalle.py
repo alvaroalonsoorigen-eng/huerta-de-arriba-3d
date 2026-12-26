@@ -76,6 +76,8 @@ for cj in range((NZ - 1) // 4):
                 H[f] = h + (0.16 * nubes(x, z) * paso_(0, 2, q) * paso_(0, 1.2, abs(n - h)) if q > 0 else 0)
 json.dump({'x0': X0, 'z0': Z0, 'paso': FN, 'nx': NX, 'nz': NZ, 'v': [round(H[(i, j)] * 100) if (i, j) in H else None for j in range(NZ) for i in range(NX)]}, open(R + '/src/mundo/campo.json', 'w'), separators=(',', ':'))
 print('taludes del campo:', len(H), 'puntos; berma', [round(berma(x), 1) for x in (-300, -270, -240, -210)])
+# Entrada del sudeste: la casa 002400300 se asienta en llano; con la ladera sin rebajar, la pared de atrás quedaba en un metro.
+for x, z in [(x, z) for x in (200, 205, 210) for z in (190, 195, 200, 205)]: k = round((z - c['z0']) / P) * c['nx'] + round((x - c['x0']) / P); v[k] = min(v[k], 86)
 struct.pack_into('<%dh' % len(v), b, c['offset'], *v); open(B, 'wb').write(b)
 # Relieve original de la zona del río: lo usan el tablero del puente y el nivel del agua.
 i0, i1, j0, j1 = [round((q - o) / P) for q, o in ((-130, c['x0']), (65, c['x0']), (55, c['z0']), (210, c['z0']))]

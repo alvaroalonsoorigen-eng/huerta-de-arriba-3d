@@ -6,11 +6,13 @@ import { detalles } from './detalles';
 import { mallaCobertizos, mallaTerraza } from './terrazas';
 import { mallaPorches } from './terrazas2';
 import { mallaRepaso } from './repaso26';
+import { mallaMuro41 } from './muro41';
+import { huerto35 } from './diez';
 import { plaza } from './mon/plaza';
 import { plazaExtra } from './plazacasas';
 
 export function mallaPropia(d: Datos, suelo: (x: number, z: number) => number, m: Malla, segs: Segmento[]) {
   detalles(suelo, m, segs, d); mallaTerraza(m, segs); mallaCobertizos(m, segs, suelo);
-  mallaPorches(m, segs, suelo); mallaRepaso(m, segs, suelo);
-  plaza(d, m, segs); plazaExtra(d, m, segs);
+  mallaPorches(m, segs, suelo); mallaRepaso(m, segs, suelo); mallaMuro41(m, segs, suelo);
+  huerto35(m, suelo); plaza(d, m, segs); plazaExtra(d, m, segs);
 }

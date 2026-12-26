@@ -1,5 +1,9 @@
 {
 "suelos": [
+  {"ref": "entrada: jardín de 002400300", "t": "prado", "p": [197.2, 202.2, 197.1, 205.3, 197.8, 207.8, 198.4, 209.1, 199.2, 211.2, 200.6, 213.5, 202.6, 215.2, 204.9, 216.3, 206.9, 216.9, 208.6, 216.1, 209.4, 214.6, 211, 209.5, 211.4, 203, 206, 207.8, 198.5, 202, 198.1, 201.7], "n": "Hierba en Street View (marzo de 2025); contorno por la foto aérea del IGN"},
+  {"ref": "entrada: terraza de Carretera 45", "t": "prado", "p": [123.75, 169.7, 122.75, 167.3, 125.4, 163.7, 129, 159.4, 131.5, 161, 134.8, 165, 138.8, 170, 142, 174, 143.4, 177.5, 143.1, 179.7], "n": "Hierba en Street View (marzo de 2025); contorno por la foto aérea del IGN"},
+  {"ref": "entrada: cuneta entre la carretera y el camino", "t": "prado", "p": [194.9, 208.5, 192.6, 205, 187, 200.8, 180, 195.6, 172, 190, 163, 184, 152, 176.5, 143.5, 170, 139.5, 178.5, 150, 184.7, 162, 190.6, 175, 197, 183, 200.4, 189, 204, 193, 207.4], "n": "Hierba en Street View (marzo de 2025); contorno por la foto aérea del IGN"},
+  {"ref": "entrada: talud del muro de piedra", "t": "prado", "p": [216.7, 226, 216.8, 222.5, 218.6, 217, 220.5, 211, 221.2, 203, 226, 203, 228, 216, 226, 230, 222, 240, 218, 242, 214.6, 236.6, 215.6, 231], "n": "Hierba en Street View (marzo de 2025); contorno por la foto aérea del IGN"},
   {"ref": "3328514", "t": "prado", "p": [36.5, 51.3, 31.6, 54.5, 29.6, 55.9, 24, 59.6, 19.8, 53.1, 20.3, 52.8, 30.4, 46.4, 32.5, 45], "n": "Se ve en la foto aérea del IGN"},
   {"ref": "3328517", "t": "prado", "p": [36.5, 42.1, 41.3, 48.2, 40.9, 48.4, 36.5, 51.3, 32.5, 45, 30.2, 41.7, 26.7, 44, 23.3, 39.1, 24.6, 38.2, 28.8, 35.3, 32.3, 40.3, 35.2, 38.3], "n": "Se ve en la foto aérea del IGN"},
   {"ref": "3330808", "t": "prado", "p": [8.8, -70.5, 9.6, -88.4, 16.4, -88.3, 15.9, -73.4, 10.8, -70.5], "n": "Se ve en la foto aérea del IGN"},

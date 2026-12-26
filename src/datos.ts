@@ -14,7 +14,7 @@ export type Fachada = {
   /** ca: tejado a cuatro aguas; 1 sobre la propia planta o el rectángulo común de una casa partida. av: 1 si las ventanas acaban en arco. */
   ca?: 1 | number[]; av?: number;
   m: string; c: string; k: string; b?: number; arco?: number; z?: number; e?: string; frente?: number[]; h?: string;
-  zc?: string; pb?: number; pj?: number; rc?: string; q?: number; al?: string; bc?: number; mi?: number; ch?: number;
+  /** 1: puertas sin recercado; las piedras del hueco las pone la casa. */ sr?: number; zc?: string; pb?: number; pj?: number; rc?: string; q?: number; al?: string; bc?: number; mi?: number; ch?: number;
   rj?: number; po?: string; pu?: string; te?: number; mp?: number;
   /** ej: 1 si la nave respeta el caballete de «eje». */
   gw?: number; gh?: number; ej?: number;
@@ -49,12 +49,16 @@ type Json = {
   /** 1 si los muros son solo los vistos en Street View: sin contenciones automáticas. */
   soloVistos?: number;
   marquesinas?: number[][];
+  /** Paños de tela metálica, apuntados al cocinar. */
+  rejillas?: import('./mundo/rejilla').Pano[];
   mobiliario?: { t: string; x: number; z: number; r?: number }[];
   attribution: { texto: string; fuentes: { nombre: string; licencia: string; url: string }[] };
 };
 export type TipoTapia = {
   tipo?: 'piedra' | 'encalada' | 'sillar' | 'tapial' | 'poyete' | 'verja' | 'barandilla' | 'jardin' | 'malla' | 'terraza';
   alto?: number; color?: string; teja?: boolean; opaca?: boolean; murete?: number;
+  /** Zócalo de hormigón y huecos [desde, hasta, abajo, arriba] en metros desde el primer vértice y el suelo; el primero lleva tablas cruzadas. */
+  zoc?: number; huecos?: [number, number, number, number][];
   porton?: 'no' | 'madera' | 'verde' | 'gris' | 'arco'; porton_en?: [number, number]; porton_w?: number; porton_h?: number;
  reja_color?: string; reja_h?: number; /** Color de la malla o tela puesta por detrás de los barrotes. */ tela?: string; /** 1: en vez de tablas, dos barras finas. */ tubos?: number; /** Malla con brezo sobre el muro: metros del final que quedan sin brezo. */ brezo?: number;
   /** Aparejo (el mismo número que en las fachadas) y remate, cuando se han visto en la calle. */

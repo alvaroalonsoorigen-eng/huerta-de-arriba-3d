@@ -62,5 +62,10 @@ for c in por[1089721910]:
 # Ancho de la curva medido en la aérea del IGN (4 a 4,8 m).
 LEJOS = [(c['p'][k], c['p'][k + 2]) for c in por[1089721910] for k in range(0, len(c['p']), 3) if c['p'][k + 2] > 247]
 reparte(1089721910, *([(None, LEJOS + CURVA[:1])] if LEJOS else []), (4.4, CURVA), (4.2, RECTA))
+# >> entrada del sudeste caminos
+# El camino paralelo y la calleja de la casa 002400300 son de hormigón. Eje medido en la aérea vigente del IGN.
+for c in por[162191145]: traza(c, [(198.6, 215.2), (197.7, 212.2), (196.9, 209), (195.4, 205.5), (193.2, 202.8), (190.6, 200.6), (187.7, 198.7), (184.8, 196.5), (181.8, 194.3), (178.8, 192.2), (175.1, 189.7), (170.2, 186.2), (165.3, 182.7), (160.5, 179.2), (155.5, 176), (150.5, 172.7), (145.5, 169), (140.7, 165), (135.5, 160.7), (130.1, 156.4), (126.9, 152.8), (124.6, 151)]); c['firme'] = 'concrete'
+for c in por[788955590]: traza(c, [(206.6, 224.4), (209.8, 222.4), (213.3, 219.6), (214.7, 217.2), (215.9, 214.1), (217.6, 211.2), (218.2, 205), (218.6, 201.5), (218.6, 197.5), (217.9, 192), (216.7, 188.6), (216, 184.5), (216.3, 180), (217.9, 175.1)]); c['firme'] = 'concrete'
+# << entrada del sudeste
 json.dump(d, open(P, 'w'), ensure_ascii=False, separators=(',', ':'))
 print('ejes:', len(C), 'tramos de calle; trece calles colocadas según la foto aérea')

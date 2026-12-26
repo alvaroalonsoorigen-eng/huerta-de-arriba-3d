@@ -12,6 +12,7 @@ let total = 0; const guarda = (n, b) => { const z = gzipSync(b, { level: 9 }); t
 console.log('base', (guarda('base.letux', base) / 1048576).toFixed(2), 'MB y aparte', (guarda('lejana.letux', lejana) / 1048576).toFixed(2), 'MB'); let mayor = 0; for (const c of celdas) mayor = Math.max(mayor, guarda(c.nombre, c.datos));
 const { casco, entorno, colorCasco, tapias, tapiaTipos, solares, mobiliario, parcelas, ...web } = d;
 web.edificios = d.edificios.map(({ id, p, plantas, uso, especial }) => ({ id, p, plantas, uso, especial, h0: 0, h1: 0, color: null }));
+web.rejillas = (await s.ssrLoadModule('/src/mundo/rejilla.ts')).panos(); console.log(web.rejillas.length, 'paños de tela metálica');
 writeFileSync(S + 'pueblo.json', JSON.stringify(web));
 console.log(`total ${(total / 1048576).toFixed(1)} MB en ${celdas.length + 2} archivos (el mayor, ${(mayor / 1024).toFixed(0)} KB), ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 process.exit(0);
