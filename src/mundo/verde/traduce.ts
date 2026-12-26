@@ -22,14 +22,14 @@ export const deLetux = (l: Fila[], plaza = PLAZA_L): Arbol[] => [...plaza.map(([
 const MOYUELA: Regla[] = [['frutal', 1.8], ['generico', 2.7], ['chopo', 7.5], ['cipres', 7.2], ['encina', 2.8], ['arbusto', 1], ['chopo', 7.4], ['frutal', 2.6]], TONO_M: [number, number, number][] = [nada, [1.02, 1.08, 1.32], [0.76, 0.82, 0.86], [1.14, 1.04, 0.8]];
 export const deMoyuela = (l: Fila[]): Arbol[] => l.map(([x, z, r, t, h, c]) => ({ x, z, r, h: h || r * MOYUELA[t][1]!, porte: MOYUELA[t][0], tono: TONO_M[c ?? 0] }));
 
-/** Verde casi negro del árbol del cementerio. */
-const OSCURO: [number, number, number] = [0.5, 0.64, 0.6];
+/** Verde azulado y oscuro de la pícea del cementerio. */
+const PICEA: [number, number, number] = [0.7, 0.6, 0.74];
 /** Huerta: [x, z, talla, especie, factor de altura (no metros; falta en casi todos)]. Se convierte con el radio y la altura que tenía cada modelo de antes: [porte, radio por talla, tono, altura por talla]. */
-const HUERTA: [Porte, number, [number, number, number], number][] = [['frutal', 0.85, nada, 1.94], ['generico', 1.48, nada, 4.4], ['chopo', 1.08, nada, 7.6], ['cipres', 0.8, nada, 7.1], ['encina', 1.4, nada, 2.85], ['abeto', 0.95, nada, 3.95], ['podado', 1.17, nada, 2.6], ['frutal', 0.85, ROJIZO, 1.94], ['generico', 1.55, nada, 3.6], ['encina', 1, OSCURO, 1]];
+const HUERTA: [Porte, number, [number, number, number], number][] = [['frutal', 0.85, nada, 1.94], ['generico', 1.48, nada, 4.4], ['chopo', 1.08, nada, 7.6], ['cipres', 0.8, nada, 7.1], ['encina', 1.4, nada, 2.85], ['abeto', 0.95, nada, 3.95], ['podado', 1.17, nada, 2.6], ['frutal', 0.85, ROJIZO, 1.94], ['generico', 1.55, nada, 3.6], ['abeto', 1, PICEA, 1]];
 /** `platanos` es PLATANOS, de mon/plaza; los dos abetos iban escritos en Arboles.tsx. Ninguno está en `arboles`. */
-/** El del cementerio: sitio por cruce de la foto del Catastro (2015) con la aérea; copa ovalada y oscura de unos 6 m, 8,7 m de alto. La especie no se distingue. */
-const ABETOS_H: Fila[] = [[-143.4, 278.4, 2.85, 9, 3.05]];
-export const deHuerta = (l: Fila[], platanos: readonly (readonly number[])[]): Arbol[] => [...platanos.map(([x, z]) => [x, z, 1.6, 6]), ...ABETOS_H, ...sin(l, platanos as Fila[])].map(([x, z, s, t, f]) => { const [porte, kr, tono, kh] = HUERTA[t]; return { x, z, r: s * kr, h: s * kh * (f || 0.95 + 0.1 * Math.abs(Math.sin(x * 12.9 + z * 78.2))), porte, tono }; });
+/** La pícea del cementerio: sitio, talla y altura por cruce de dos vistas de Street View (marzo de 2025) con la aérea. Unos 12 m, con la copa desde unos 4 m; el tronco limpio lo pone cementerio.ts. */
+const ABETOS_H: Fila[] = [[-142.9, 276.3, 4.4, 9, 7.9 / 4.4, 4.3]];
+export const deHuerta = (l: Fila[], platanos: readonly (readonly number[])[]): Arbol[] => [...platanos.map(([x, z]) => [x, z, 1.6, 6]), ...ABETOS_H, ...sin(l, platanos as Fila[])].map(([x, z, s, t, f, sube]) => { const [porte, kr, tono, kh] = HUERTA[t]; return { x, z, sube, r: s * kr, h: s * kh * (f || 0.95 + 0.1 * Math.abs(Math.sin(x * 12.9 + z * 78.2))), porte, tono }; });
 
 /** Inventario de S/rep2/verde/<pueblo>.json: {x, z, copa_m (diámetro), alto_m, tipo}. Sin altura, la proporción corriente del porte. */
 const PROPORCION: Record<Porte, number> = { chopo: 5.5, platano: 2.1, podado: 2.1, cipres: 8, pino: 2.5, encina: 1.9, frutal: 2, generico: 2.4, olivo: 1.9, abeto: 3.7, arbusto: 1.2, cedro: 3.5 };

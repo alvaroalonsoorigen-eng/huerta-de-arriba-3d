@@ -165,7 +165,7 @@ const HACER: Record<Porte, (O: Obra, r: () => number) => void> = {
     ramaje(O, (q) => (q.c.x > 0.4 ? V(0.36, 1.05, 0.12) : a.clone()), R.slice(1), 0.075, c, false, r, 0.1, 4); follaje(O, { racimos: R, centro: V(0, 1.7, 0), celda: MENUDA, verde: '#97a08a', ramos: 290, tam: 0.35 }, r);
   },
   abeto(O, r) {
-    tronco(O, 8.2, 0.17, 0.03, new Color('#77624f'), false, r, 0.03, 7); const c = new Color('#6b8160'), P = 13;
+    tronco(O, 8.2, 0.055, 0.025, new Color('#9a938a'), false, r, 0.03, 7); const c = new Color('#6b8160'), P = 13;
     const piso = (p: number) => { const t = p / P; return { t, y: 0.75 + 7.7 * Math.pow(t, 0.94), R: 2.3 * Math.pow(1 - t, 0.86) * (0.9 + r() * 0.2) }; }, L = Array.from({ length: P }, (_, p) => piso(p));
     // Corazón oscuro en faldas: cierra la copa y marca los pisos aunque la hoja sea pequeña.
     const y: number[] = [], q: number[] = []; for (const e of L) { y.push(e.y - e.R * 0.2, e.y + 0.34); q.push(e.R * 0.52, e.R * 0.38); } y.push(8.75); q.push(0.02);

@@ -545,6 +545,8 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
   // ================= 6. Cementerio =================
   {
     cementerio(m, suelo, segs, firme, junco); abeto(...ARBOL_CEMENTERIO);
+    // Badén de hormigón que cruza el camino al salir de las casas (Street View, marzo de 2025).
+    firme([[-89.52, 141.92], [-86.08, 143.26], [-86.48, 144.28], [-89.92, 142.94]], 0.185, MAT.hormigon, '#a09b91', 1, false);
     // Las matas de alrededor van con las de follaje: MATAS_FIJAS, en Matas.tsx.
     for (let k = 0; k < 260; k++) { const x = -166 + 48 * azar(k * 3 + 5), z = 238 + 52 * azar(k * 7 + 3); if ((x < -141 || x > -127) && !(x > -158.2 && z > 265.6 && z < 286.6 && x < -140) && !enCalle(x, z)) junco(x, z, 0.12 + 0.18 * azar(k), ['#6d8244', '#83904f', '#5b7038'][k % 3]); }
   }
