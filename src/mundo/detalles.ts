@@ -20,6 +20,7 @@ import { tubo } from './mon/taller';
 import { parque } from './parque';
 import { entradaPueblo } from './entradapueblo';
 import { orilla } from './orilla';
+import { ARBOL_CEMENTERIO, cementerio } from './cementerio';
 import { PELDAÑOS } from './mon/plaza';
 import { suelosDiez } from './diez';
 
@@ -543,22 +544,9 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
 
   // ================= 6. Cementerio =================
   {
-    const N: P2[] = [[-156.9, 266], [-140.3, 266.7], [-141, 283.2], [-157.5, 282.5]], PI = '#a08a68', G = 0.5;
-    firme([[-139.8, 264.6], [-135.4, 255], [-131.6, 255.4], [-131.8, 260.4], [-128, 264.6], [-128.6, 276], [-133.5, 277.6], [-140, 275.4]], 0.18, MAT.asfalto, '#5a5957', 1.5);
-    firme(N.map(([x, z]): P2 => [x + (x < -149 ? 0.4 : -0.4), z + (z < 275 ? 0.4 : -0.4)]), 0.05, MAT.hierba, '#696d49', 1.5);
-    const S0 = 8.9, tramo = (a: P2, b: P2, hueco: boolean) => { const P = frente(a, b); if (P.nx * (a[0] + b[0] + 298) + P.nz * (a[1] + b[1] - 549) < 0) { P.nx = -P.nx; P.nz = -P.nz; } const gr = (q: number) => { const e = P.en(q, 0, 0); return suelo(e[0], e[2]); }, g0 = gr(0), g1 = gr(P.L), gm = gr(P.L / 2), top = (q: number) => { const t = q / P.L; return (t < 0.5 ? g0 + (gm - g0) * t * 2 : gm + (g1 - gm) * (t - 0.5) * 2) + 2.2; }, n = Math.round(P.L / 0.9); for (let k = 0; k < n; k++) { const s0 = (P.L * k) / n, s1 = (P.L * (k + 1)) / n; if (hueco && s1 > S0 - 0.6 && s0 < S0 + 0.6) continue; const g = gr((s0 + s1) / 2), t0 = top(s0), t1 = top(s1); for (const [d, q] of [[0, 1], [-G, -1]]) { const [ox, , oz] = P.en(0, 0, d); m.marco = { ox, oz, ux: P.ux, uz: P.uz, tipo: 2, L: P.L, g }; m.con(MAT.piedra, () => m.quad(P.en(s0, g - 1, d), P.en(s1, g - 1, d), P.en(s1, t1, d), P.en(s0, t0, d), PI, [P.nx * q, 0, P.nz * q])); m.marco = null; }
-      m.con(MAT.piedra, () => { const c = matiz('#6f6a5b', azar(k + a[0]), 0.12), u = s0 + 0.006, w = s1 - 0.006, h = 0.13; m.quad(P.en(u, t0 + h, 0.1), P.en(w, t1 + h, 0.1), P.en(w, t1 + h + 0.03, -G - 0.1), P.en(u, t0 + h + 0.03, -G - 0.1), c, ARRIBA); for (const [d, q] of [[0.1, 1], [-G - 0.1, -1]]) m.quad(P.en(u, t0, d), P.en(w, t1, d), P.en(w, t1 + h, d), P.en(u, t0 + h, d), c, [P.nx * q, 0, P.nz * q]); }); } if (hueco) { const e = P.en(S0 - 0.6, 0, -0.2), f = P.en(S0 + 0.6, 0, -0.2); segs.push([...a, e[0], e[2]], [f[0], f[2], ...b]); } else segs.push([...a, ...b]); return P; };
-    const P = tramo(N[1], N[2], true); tramo(N[0], N[1], false); tramo(N[2], N[3], false); tramo(N[3], N[0], false);
-    // Puerta con jambas de sillar, dintel y cruz.
-    { const [x, , z] = P.en(S0, 0, 0), g = suelo(x, z); for (const s of [-0.98, 0.58]) { caja(P, S0 + s, S0 + s + 0.4, g - 0.5, g + 2.75, -G - 0.06, 0.06, '#b19c79', MAT.piedra); caja(P, S0 + s - 0.06, S0 + s + 0.46, g + 2.75, g + 2.88, -G - 0.12, 0.12, '#9c8a6b', MAT.piedra); } caja(P, S0 - 0.6, S0 + 0.6, g + 2.3, g + 2.72, -G, 0.02, '#b19c79', MAT.piedra); for (const q of [-0.58, 0.54]) { caja(P, S0 + q, S0 + q + 0.04, g + 0.05, g + 2.25, -G - 0.62, -G - 0.02, '#2a2c2f', MAT.metal); }
-      caja(P, S0 - 0.2, S0 + 0.2, g + 2.72, g + 3, -0.4, -0.1, '#a8946f', MAT.piedra); caja(P, S0 - 0.06, S0 + 0.06, g + 3, g + 3.75, -0.31, -0.19, '#a8946f', MAT.piedra); caja(P, S0 - 0.24, S0 + 0.24, g + 3.38, g + 3.5, -0.31, -0.19, '#a8946f', MAT.piedra); }
-    // Sepulturas: el reparto sigue las manchas claras de la foto de satélite; son genéricas y sin nombres.
-    const U = frente(N[0], N[1]); for (let f = 0; f < 4; f++) for (let k = 0; k < 7; k++) { const s = 1.7 + k * 2, d = 1.8 + f * 3.5; if (azar(f * 9 + k) < 0.2 || (s > 8.6 && f === 1) || (s < 5 && f === 3)) continue; const x = N[0][0] + (N[1][0] - N[0][0]) * (s / U.L) + (N[3][0] - N[0][0]) * (d / 16.5), z = N[0][1] + (N[1][1] - N[0][1]) * (s / U.L) + (N[3][1] - N[0][1]) * (d / 16.5), g = suelo(x, z), Q = frente([x, z], [x + 1, z + 0.042]), c = ['#c9c5bb', '#9b9891', '#d5d0c4', '#777674'][(f * 3 + k) % 4]; caja(Q, -0.48, 0.48, g - 0.3, g + 0.22, -0.1, 1.95, '#b3ada0', MAT.piedra); caja(Q, -0.42, 0.42, g + 0.22, g + 0.32, -0.04, 1.88, c, MAT.piedra); if (azar(k * 5 + f) < 0.5) { caja(Q, -0.4, 0.4, g + 0.2, g + 1.05, -0.2, -0.08, c, MAT.piedra); } caja(Q, -0.045, 0.045, g - 0.2, g + 1.5, -0.18, -0.1, c, MAT.piedra); caja(Q, -0.2, 0.2, g + 1.18, g + 1.27, -0.18, -0.1, c, MAT.piedra); segs.push([x - 0.45, z, x + 0.45, z + 1.8]); }
-    abeto(-143.9, 275.3);
-    // Estacas de la cerca y matas junto al camino.
-    for (const [x, z] of [[-128, 251], [-126.6, 248], [-125.4, 245], [-138.6, 254], [-137.6, 251.4], [-136.8, 248.6]] as P2[]) palo(x, z, 1.15, 0.06, '#5a4638');
+    cementerio(m, suelo, segs, firme, junco); abeto(...ARBOL_CEMENTERIO);
     // Las matas de alrededor van con las de follaje: MATAS_FIJAS, en Matas.tsx.
-    for (let k = 0; k < 260; k++) { const x = -166 + 48 * azar(k * 3 + 5), z = 238 + 52 * azar(k * 7 + 3); if ((x < -141 || x > -127) && !enCalle(x, z)) junco(x, z, 0.12 + 0.18 * azar(k), ['#6d8244', '#83904f', '#5b7038'][k % 3]); }
+    for (let k = 0; k < 260; k++) { const x = -166 + 48 * azar(k * 3 + 5), z = 238 + 52 * azar(k * 7 + 3); if ((x < -141 || x > -127) && !(x > -158.2 && z > 265.6 && z < 286.6 && x < -140) && !enCalle(x, z)) junco(x, z, 0.12 + 0.18 * azar(k), ['#6d8244', '#83904f', '#5b7038'][k % 3]); }
   }
   // Praderas: tapan las sombras y los blancos de la foto aérea junto al río y al cementerio.
   // La hierba invade un palmo el firme, con el borde irregular.

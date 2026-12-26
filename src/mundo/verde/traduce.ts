@@ -22,10 +22,13 @@ export const deLetux = (l: Fila[], plaza = PLAZA_L): Arbol[] => [...plaza.map(([
 const MOYUELA: Regla[] = [['frutal', 1.8], ['generico', 2.7], ['chopo', 7.5], ['cipres', 7.2], ['encina', 2.8], ['arbusto', 1], ['chopo', 7.4], ['frutal', 2.6]], TONO_M: [number, number, number][] = [nada, [1.02, 1.08, 1.32], [0.76, 0.82, 0.86], [1.14, 1.04, 0.8]];
 export const deMoyuela = (l: Fila[]): Arbol[] => l.map(([x, z, r, t, h, c]) => ({ x, z, r, h: h || r * MOYUELA[t][1]!, porte: MOYUELA[t][0], tono: TONO_M[c ?? 0] }));
 
+/** Verde casi negro del árbol del cementerio. */
+const OSCURO: [number, number, number] = [0.5, 0.64, 0.6];
 /** Huerta: [x, z, talla, especie, factor de altura (no metros; falta en casi todos)]. Se convierte con el radio y la altura que tenía cada modelo de antes: [porte, radio por talla, tono, altura por talla]. */
-const HUERTA: [Porte, number, [number, number, number], number][] = [['frutal', 0.85, nada, 1.94], ['generico', 1.48, nada, 4.4], ['chopo', 1.08, nada, 7.6], ['cipres', 0.8, nada, 7.1], ['encina', 1.4, nada, 2.85], ['abeto', 0.95, nada, 3.95], ['podado', 1.17, nada, 2.6], ['frutal', 0.85, ROJIZO, 1.94], ['generico', 1.55, nada, 3.6]];
+const HUERTA: [Porte, number, [number, number, number], number][] = [['frutal', 0.85, nada, 1.94], ['generico', 1.48, nada, 4.4], ['chopo', 1.08, nada, 7.6], ['cipres', 0.8, nada, 7.1], ['encina', 1.4, nada, 2.85], ['abeto', 0.95, nada, 3.95], ['podado', 1.17, nada, 2.6], ['frutal', 0.85, ROJIZO, 1.94], ['generico', 1.55, nada, 3.6], ['encina', 1, OSCURO, 1]];
 /** `platanos` es PLATANOS, de mon/plaza; los dos abetos iban escritos en Arboles.tsx. Ninguno está en `arboles`. */
-const ABETOS_H: Fila[] = [[-143.9, 275.3, 2.5, 5]];
+/** El del cementerio: sitio por cruce de la foto del Catastro (2015) con la aérea; copa ovalada y oscura de unos 6 m, 8,7 m de alto. La especie no se distingue. */
+const ABETOS_H: Fila[] = [[-143.4, 278.4, 2.85, 9, 3.05]];
 export const deHuerta = (l: Fila[], platanos: readonly (readonly number[])[]): Arbol[] => [...platanos.map(([x, z]) => [x, z, 1.6, 6]), ...ABETOS_H, ...sin(l, platanos as Fila[])].map(([x, z, s, t, f]) => { const [porte, kr, tono, kh] = HUERTA[t]; return { x, z, r: s * kr, h: s * kh * (f || 0.95 + 0.1 * Math.abs(Math.sin(x * 12.9 + z * 78.2))), porte, tono }; });
 
 /** Inventario de S/rep2/verde/<pueblo>.json: {x, z, copa_m (diámetro), alto_m, tipo}. Sin altura, la proporción corriente del porte. */

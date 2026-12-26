@@ -25,7 +25,7 @@ export const PUEBLO: {
     { nombre: 'Puente Jarrín', que: 'Cruce y río Tejero', x: -44.6, z: 88.6, yaw: -145, pitch: -6 },
     { nombre: 'Ermita de Santa María', que: 'Portada románica', x: -109.5, z: -286, yaw: 16, pitch: 4 },
     { nombre: 'Plaza La Fuente', que: 'La fuente de tres caños', x: -51.6, z: -95.4, yaw: -56, pitch: -1 },
-    { nombre: 'Cementerio', que: 'Final del camino', x: -131.5, z: 262, yaw: 125, pitch: 2 },
+    { nombre: 'Cementerio', que: 'Final del camino', x: -134, z: 257, yaw: 152, pitch: 2 },
     { nombre: 'Calle Real', que: 'Hacia la parte baja', x: 17, z: -12, yaw: -148, pitch: 5 },
     { nombre: 'Calle Mayor', que: 'Casas de piedra', x: 9, z: 41.5, yaw: -145, pitch: 5 },
     { nombre: 'Ermita San Vitores', que: 'Junto a la carretera', x: -207, z: -163, yaw: -144, pitch: 6 },
