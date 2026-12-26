@@ -3,6 +3,7 @@ import { azar } from '../datos';
 import { antena, bajante } from './carpinteria';
 import { hojas } from './piezas';
 import { Malla, MAT, matiz, type V3 } from './malla';
+import { maceta, mata } from './maceteros';
 import { Pared } from './pared';
 import type { Segmento } from './edificios';
 import type { Hueco } from './carpinteria';
@@ -58,7 +59,8 @@ function escaleraReal(m: Malla, d: Malla, P: Pared, o: Obra) {
   // Jardinera baja de piedra y ladrillo con un arbusto seco.
   m.con(MAT.piedra, () => { P.caja(m, S(2.6), S(1.2), g - 0.3, g + 0.36, 0.5, 0.66, '#a29a8b'); for (const u of [1.2, 2.45]) P.caja(m, S(u + 0.15), S(u), g - 0.3, g + 0.36, 0, 0.5, '#978f80'); });
   m.con(MAT.tierra, () => m.quad(P.en(S(2.5), g + 0.3, 0), P.en(S(1.3), g + 0.3, 0), P.en(S(1.3), g + 0.3, 0.52), P.en(S(2.5), g + 0.3, 0.52), '#5b4a38', [0, 1, 0]));
-  d.con(MAT.madera, () => { for (let k = 0; k < 16; k++) { const r = (i: number) => azar('seco' + k + i), u = 1.9 + (r(1) - 0.5) * 0.25, u1 = u + (r(2) - 0.5) * 0.7, y1 = g + 0.65 + r(3) * 0.35, f = 0.2 + r(4) * 0.12, f1 = f + r(5) * 0.18; barra(d, P, [S(u), f, g + 0.28], [S(u1), f1, y1], 0.009, '#5a4a3c'); barra(d, P, [S(u1), f1, y1], [S(u1 + (r(6) - 0.5) * 0.4), f1 + (r(7) - 0.4) * 0.15, y1 + 0.15 + r(8) * 0.3], 0.006, '#66554a'); } });
+  d.con(MAT.madera, () => { for (let k = 0; k < 22; k++) { const r = (i: number) => azar('seco' + k + i), u = 1.9 + (r(1) - 0.5) * 0.25, u1 = u + (r(2) - 0.5) * 0.7, y1 = g + 0.65 + r(3) * 0.35, f = 0.2 + r(4) * 0.12, f1 = f + r(5) * 0.18; barra(d, P, [S(u), f, g + 0.28], [S(u1), f1, y1], 0.009, '#5a4a3c'); barra(d, P, [S(u1), f1, y1], [S(u1 + (r(6) - 0.5) * 0.4), f1 + (r(7) - 0.4) * 0.15, y1 + 0.15 + r(8) * 0.3], 0.006, '#66554a'); } });
+  for (const [u, w] of [[1.62, 0.22], [2.12, 0.24]]) mata(m, d, P.en(S(u), g + 0.3, 0.26), [P.ux, P.uz], w, 0.2, { planta: 'seca', porte: 0.3, densidad: 1.6, sem: u * 9 });
   const p = (u: number, f: number): [number, number] => { const e = P.en(S(u), 0, f); return [e[0], e[2]]; }, c = [p(2.7, 0), p(2.7, F1), p(5, F1), p(5.1, 0.77), p(5.1, 0)];
   for (let k = 0; k + 1 < c.length; k++) o.segs.push([...c[k], ...c[k + 1]]);
 }
@@ -414,7 +416,7 @@ function bancos24(_m: Malla, d: Malla, P: Pared, o: Obra) {
 }
 
 /** Mayor 30: rueda de carro roja, banco, macetas y cortina de rayas en media puerta (Street View, marzo de 2025). */
-function frente30(_m: Malla, d: Malla, P: Pared, o: Obra) {
+function frente30(m: Malla, d: Malla, P: Pared, o: Obra) {
   if (!es(P, [75.3, 123.7], [71.8, 127.4])) return;
   const S = (u: number) => P.L - u, ROJO = '#a32a2c';
   d.con(MAT.madera, () => {
@@ -429,9 +431,8 @@ function frente30(_m: Malla, d: Malla, P: Pared, o: Obra) {
   const c = 3.4, R = 0.61, gp = o.g(S(c)), yr = gp + 2.33 - R + 0.03;
   d.con(MAT.tela, () => { const n = 8; for (let i = 0; i < n; i++) { const a = 0.03 + (R * 0.97 * i) / n, b = 0.03 + (R * 0.97 * (i + 1)) / n, h = (x: number) => yr + Math.sqrt(Math.max(0, R * R - x * x)) - 0.03, e = (x: number, y: number): V3 => P.en(S(c + x), y, 0.034); d.quad(e(a, gp + 0.08), e(b, gp + 0.08), e(b, h(b)), e(a, h(a)), i % 2 ? '#cdbf9c' : '#54382b', [P.nx, 0, P.nz]); } });
   // Macetas a la derecha de la puerta.
-  for (const [u, v, r, h] of [[4.42, 0.3, 0.15, 0.28], [4.72, 0.55, 0.17, 0.32], [4.98, 0.28, 0.14, 0.62]]) {
-    const g = o.g(S(u)); d.con(MAT.barro, () => barra(d, P, [S(u), v, g - 0.05], [S(u), v, g + h], r, '#9a5b41'));
-    d.con(MAT.hoja, () => hojas(d, 26, u * 7, 0.11, ['#55703a', '#6d7f45', '#4a5f33'], (a, b) => ({ p: P.en(S(u) + (a - 0.5) * 0.42, g + h + 0.03 + b * 0.32, v + (((a * 7) % 1) - 0.5) * 0.36), n: [P.nx, 0.6, P.nz] })));
+  for (const [u, v, r, h, k] of [[4.42, 0.3, 0.15, 0.28, 0], [4.72, 0.55, 0.17, 0.32, 1], [4.98, 0.28, 0.14, 0.62, 2]]) {
+    const p = P.en(S(u), o.g(S(u)), v); maceta(m, d, p, { r, h, c: ['#a85d40', '#9a5b41', '#8f4f38'][k], plato: k < 2 }, { planta: (['geranio', 'arbusto', 'largas'] as const)[k], flor: [], porte: [0.24, 0.32, 0.34][k], sem: k + 3 }); if (r > 0.15) o.segs.push([p[0] - r, p[2], p[0] + r, p[2]], [p[0], p[2] - r, p[0], p[2] + r]);
   }
 }
 

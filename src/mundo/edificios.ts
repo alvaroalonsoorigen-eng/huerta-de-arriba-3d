@@ -4,6 +4,7 @@ import { Malla, MAT, matiz, type V3 } from './malla';
 import { Pared } from './pared';
 import { PIEZAS, SUELTAS } from './casas';
 import { aleroTeja } from './diez';
+import { macetas } from './macetas';
 import { rincon26 } from './rincon26';
 import { caraPlaza, fichasPlaza } from './plazacasas';
 import { PIZARRA } from './kit';
@@ -403,6 +404,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
         if (propia) anota(dm, P, ctx, gP);
         else if (!aMedida && conFachada && !(a === principal && decorada)) fachada(dm, P, ctx, a === principal);
         if (anillo === ext) (PIEZAS[e.id] ?? SUELTAS[e.id])?.(m, dm, P, { techo: (sv) => alto(p[0] + ux * sv, p[1] + uz * sv), g: (sv) => suelo(p[0] + ux * sv + uz * 0.6, p[1] + uz * sv - ux * 0.6), ale, vuelo, segs: segmentos, cortes: ctx.cortes });
+        if (anillo === ext) macetas(e.id, P, m, dm, ctx.cortes, gP, segmentos);
         if (conFachada && !propia && !aMedida && !(decorada && a === principal) && L > 2.2 && !nave) {
           // Placas solares vistas en la foto aérea, apoyadas en el faldón.
     for (const [x0, z0, x1, z1] of f.sol ?? []) dm.con(MAT.placa, () => {

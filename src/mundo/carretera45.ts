@@ -5,6 +5,7 @@ import type { Segmento } from './edificios';
 import type { Util } from './entradapueblo';
 import { MURO45 } from './entradasuelo';
 import { plano } from './lamina';
+import { cuba } from './macetas';
 import { MAT, type Malla, matiz, type V3 } from './malla';
 import { Plano } from './mon/taller';
 import type { Pared } from './pared';
@@ -14,7 +15,7 @@ import { ShapeUtils, Vector2 } from 'three';
 type P2 = [number, number];
 const NEGRO = '#1d1f23', PIEDRA = '#7c7f7f', LOSA = '#8c6a55';
 
-export function carretera45(suelo: (x: number, z: number) => number, m: Malla, segs: Segmento[], { frente, hacia }: Util) {
+export function carretera45(suelo: (x: number, z: number) => number, m: Malla, segs: Segmento[], { frente }: Util) {
   const firme = (l: P2[], h: number, mat: number, c: string) => { for (const [i, j, k] of ShapeUtils.triangulateShape(l.map((p) => new Vector2(...p)), [])) plano('detalles', l[i], l[j], l[k], h, mat, c); };
   // Rampa de hormigón hasta el asfalto, con el borde quebrado, y solera del patio.
   firme([[113.1, 164.2], [118.6, 167.1], [123.9, 169.8], [123.6, 170.6], [121.2, 169.6], [120.2, 169.9], [119.4, 169.3], [118, 169.4], [116.6, 168.6], [115.2, 168.2], [113.6, 167.6], [112.2, 166.8], [112.1, 165.2]], 0.115, MAT.hormigon, '#a69984');
@@ -57,7 +58,6 @@ export function carretera45(suelo: (x: number, z: number) => number, m: Malla, s
   { const C: P2 = [122.65, 167.35], Q = frente([C[0], C[1]], [B[0] - 0.05, B[1] - 0.2]), g = suelo(122.4, 168.4) + 0.1; hoja(Q, 0.05, 0.95, g, g, 1.65, 0.6); obra(Q, () => Q.caja(m, 1, Q.L, g - 0.6, cima - 0.7, -0.15, 0.15, PIEDRA)); hoja(Q, 1.02, Q.L - 0.05, cima - 0.72, cima - 0.72, 1.35, 0); segs.push([...C, ...B]); }
   // Escalones de baldosa del patio, que suben hacia esa puerta, y macetón de barrica con su conífera.
   { const P = frente([118.7, 166.35], [122.5, 168.2]), n = 5, a = suelo(118.7, 166.35) + 0.12, b = suelo(122.5, 168.2) + 0.12; for (let k = 0; k < n; k++) { const h = a + ((b - a) * (k + 1)) / n, s = (P.L * k) / n; m.con(MAT.baldosa, () => P.caja(m, s, P.L, h - (b - a) / n - 0.05, h, -0.55, 0.55, matiz('#96624a', azar(k), 0.06).getStyle())); } }
-  { const [x, z] = [117.15, 165.75], g = suelo(x, z) + 0.12, P = hacia(x, z, [110, 170]); m.con(MAT.madera, () => { for (let k = 0; k < 10; k++) { const t = (k / 10) * 6.2832, u = ((k + 1) / 10) * 6.2832, q = (w: number, r: number, h: number): V3 => [x + Math.cos(w) * r, g + h, z + Math.sin(w) * r], N: V3 = [Math.cos((t + u) / 2), 0, Math.sin((t + u) / 2)]; m.quad(q(t, 0.27, 0), q(u, 0.27, 0), q(u, 0.33, 0.42), q(t, 0.33, 0.42), k % 2 ? '#6b4c38' : '#75553f', N); m.tri(q(t, 0.31, 0.38), q(u, 0.31, 0.38), [x, g + 0.38, z], '#4a3b2c', [0, 1, 0]); } }); void P;
-    for (const [h, r] of [[0.62, 0.27], [0.88, 0.22], [1.1, 0.14]]) arbusto(m, x, g + h, z, r, ['#4d5f2c', '#66773a', '#3d4f27']); segs.push([x - 0.3, z, x + 0.3, z], [x, z - 0.3, x, z + 0.3]); }
+  cuba(m, segs, 117.15, suelo(117.15, 165.75) + 0.12, 165.75);
   segs.push([...A, ...B]);
 }

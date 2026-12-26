@@ -11,8 +11,9 @@ export const CABLES: { a: V3; b: V3; flecha: number }[] = [];
 export const anotaCable = (a: V3, b: V3, flecha: number) => { CABLES.push({ a, b, flecha }); };
 
 /** Rellenos al pie de las fachadas (scripts/pie_firmes.py): ahí el borde del firme no baja al terreno. */
-const LLENO = (RELLENOS as { p: number[] }[]).map(({ p }) => { const x = p.filter((_, k) => !(k % 2)), z = p.filter((_, k) => k % 2); return { x, z, c: [Math.min(...x), Math.max(...x), Math.min(...z), Math.max(...z)] }; });
-export const enRelleno = (X: number, Z: number) => LLENO.some(({ x, z, c }) => { if (X < c[0] || X > c[1] || Z < c[2] || Z > c[3]) return false; let s = false; for (let i = 0, j = x.length - 1; i < x.length; j = i++) if (z[i] > Z !== z[j] > Z && X < ((x[j] - x[i]) * (Z - z[i])) / (z[j] - z[i]) + x[i]) s = !s; return s; });
+let lleno: { x: number[]; z: number[]; c: number[] }[] | null = null;
+const LLENO = () => (lleno ??= (RELLENOS as { p: number[] }[]).map(({ p }) => { const x = p.filter((_, k) => !(k % 2)), z = p.filter((_, k) => k % 2); return { x, z, c: [Math.min(...x), Math.max(...x), Math.min(...z), Math.max(...z)] }; }));
+export const enRelleno = (X: number, Z: number) => LLENO().some(({ x, z, c }) => { if (X < c[0] || X > c[1] || Z < c[2] || Z > c[3]) return false; let s = false; for (let i = 0, j = x.length - 1; i < x.length; j = i++) if (z[i] > Z !== z[j] > Z && X < ((x[j] - x[i]) * (Z - z[i])) / (z[j] - z[i]) + x[i]) s = !s; return s; });
 
 /** Remate de un firme: canto gastado y arcén de tierra que baja hasta meterse en el terreno.
  *  `arriba` es el borde del firme ya colocado; `fuera(k)`, hacia dónde cae; `salta(x, z)`, dónde no hace falta; `junto(x, z)`, dónde sigue otro firme y la caída va del mismo material. */
