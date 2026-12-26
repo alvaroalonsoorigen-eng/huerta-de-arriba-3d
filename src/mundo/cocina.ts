@@ -1,6 +1,7 @@
 // Construye el pueblo entero fuera del navegador (scripts/cocer.mjs) y lo guarda en trozos compactos.
 import type { BufferGeometry } from 'three';
-import { alturaSuelo, azar, suelosExtra, type Datos } from '../datos';
+import { alturaSuelo, azar, dentro, registrarSuelo, suelosExtra, type Datos } from '../datos';
+import { SOLERAS } from './vertice';
 import { mallaCalles } from './calles';
 import { HUECOS, mallaEdificios } from './edificios';
 import { mallaMobiliario } from './mobiliario';
@@ -69,6 +70,7 @@ export function cocer(d: Datos, aviso: (t: string) => void) {
   echa(anota(g(par.manto)), 'calle', 'todo'); echa(g(par.piezas), 'muros', 'reparte');
   ed.detalles.forEach((q) => echa(g(q.malla), 'fino', 'fino'));
   // Los suelos especiales (plaza, aceras, vasos) se guardan como una rejilla de alturas de 12 cm.
+  for (const { p, y } of [...SOLERAS].reverse()) { const xs = p.filter((_, k) => k % 2 === 0), zs = p.filter((_, k) => k % 2 === 1); registrarSuelo(d, { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), dentro: (x, z) => dentro(x, z, p), y: () => y }, true); }
   const suelos = suelosExtra(d).map((s) => {
     const paso = s.paso ?? 0.125, nx = Math.ceil((s.x1 - s.x0) / paso) + 1, nz = Math.ceil((s.z1 - s.z0) / paso) + 1, v = new Int16Array(nx * nz);
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = s.x0 + i * paso, z = s.z0 + j * paso; v[j * nx + i] = s.dentro(x, z) ? Math.round(s.y(x, z) * 200) : -32768; }

@@ -56,7 +56,13 @@ export async function cargarPueblo(): Promise<Pueblo> {
   const datos = { ...(i.datos as Datos), casco: { ...i.rejas[0], v: i.terreno[0] }, entorno: { ...i.rejas[1], v: i.terreno[1] } } as Datos;
   for (const { r, v } of i.suelos) {
     const en = (x: number, z: number) => v[Math.round((z - r.z0) / r.paso) * r.nx + Math.round((x - r.x0) / r.paso)];
-    registrarSuelo(datos, { x0: r.x0, z0: r.z0, x1: r.x0 + (r.nx - 1) * r.paso, z1: r.z0 + (r.nz - 1) * r.paso, dentro: (x, z) => en(x, z) > -32768, y: (x, z) => en(x, z) / 200 });
+    // Rejilla gruesa (el talud del campo): se sigue el mismo triángulo que se dibuja, no el punto más cercano.
+    const plano = (x: number, z: number): number | null => {
+      const u = (x - r.x0) / r.paso, w = (z - r.z0) / r.paso, i = Math.max(0, Math.min(Math.floor(u), r.nx - 2)), j = Math.max(0, Math.min(Math.floor(w), r.nz - 2)), fx = u - i, fz = w - j;
+      const k = j * r.nx + i, a = v[k], b = v[k + 1], c = v[k + r.nx], e = v[k + r.nx + 1]; if (Math.min(a, b, c, e) <= -32768) return null;
+      return (fx < fz ? a + (e - c) * fx + (c - a) * fz : a + (b - a) * fx + (e - b) * fz) / 200;
+    }, grueso = r.paso > 0.5;
+    registrarSuelo(datos, { x0: r.x0, z0: r.z0, x1: r.x0 + (r.nx - 1) * r.paso, z1: r.z0 + (r.nz - 1) * r.paso, dentro: grueso ? (x, z) => plano(x, z) !== null : (x, z) => en(x, z) > -32768, y: grueso ? (x, z) => plano(x, z)! : (x, z) => en(x, z) / 200 });
   }
   // Cada mata guarda cuánto se levanta del suelo; su cota se calcula aquí con el mismo suelo que se pisa.
   const enSuelo = (m: Float32Array) => { for (let k = 0; k < m.length; k += 4) { m[k + 1] = m[k + 1] / 2 + alturaSuelo(datos, m[k], m[k + 2]); m[k + 3] /= 20; } return m; }, matas = enSuelo(i.matas);

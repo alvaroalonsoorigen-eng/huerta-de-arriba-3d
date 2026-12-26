@@ -1,5 +1,5 @@
 import { Color, SRGBColorSpace } from 'three';
-import { SALTO_ENTORNO, azar, caja, cota, dentro, type Datos, type Rejilla, type Zona } from '../datos';
+import { ANCHO_BORDE, SALTO_ENTORNO, alturaTerreno, azar, caja, cota, dentro, type Datos, type Rejilla, type Zona } from '../datos';
 import { Malla, MAT, matiz, type V3 } from './malla';
 
 const SUELO: Record<string, string> = {
@@ -99,30 +99,18 @@ export function mallaCasco(d: Datos): Malla {
       if (B && E && C) m.triC(b, e, c, [B, E, C], ARRIBA); else m.tri(b, e, c, color(b, e, c, [k(i + 1, j), k(i + 1, j + 1), k(i, j + 1)]), ARRIBA);
     }
   }
-  const borde: V3[] = [];
-  for (let i = 0; i < r.nx; i++) borde.push(v(i, 0));
-  for (let j = 1; j < r.nz; j++) borde.push(v(r.nx - 1, j));
-  for (let i = r.nx - 2; i >= 0; i--) borde.push(v(i, r.nz - 1));
-  for (let j = r.nz - 2; j > 0; j--) borde.push(v(0, j));
-  const cx = r.x0 + ((r.nx - 1) * r.paso) / 2, cz = r.z0 + ((r.nz - 1) * r.paso) / 2;
-  for (let k = 0; k < borde.length; k++) {
-    const a = borde[k], b = borde[(k + 1) % borde.length];
-    const fuera: V3 = [(a[0] + b[0]) / 2 - cx, 0, (a[2] + b[2]) / 2 - cz];
-    m.quad(a, b, [b[0], b[1] - 12, b[2]], [a[0], a[1] - 12, a[2]], '#a08a68', fuera);
-  }
+  // Sin faldón en el borde: la franja de unión de mallaEntorno llega a los mismos puntos, y su cara vertical oscurecía la luz de alrededor.
   return m;
 }
 
 export function mallaEntorno(d: Datos): Malla {
   const r: Rejilla = d.entorno, c = d.casco, s = SALTO_ENTORNO, m = new Malla();
   m.mat = MAT.tierra;
-  const cx0 = c.x0 + 2, cx1 = c.x0 + (c.nx - 1) * c.paso - 2, cz0 = c.z0 + 2, cz1 = c.z0 + (c.nz - 1) * c.paso - 2;
-  const enCasco = (p: V3) => p[0] > cx0 && p[0] < cx1 && p[2] > cz0 && p[2] < cz1;
-  const v = (i: number, j: number): V3 => {
-    const p: V3 = [r.x0 + i * r.paso, cota(r, i, j), r.z0 + j * r.paso];
-    if (enCasco(p)) p[1] -= 4;
-    return p;
-  };
+  // Hueco para el terreno fino y su franja de unión, ajustado a las líneas de la rejilla lejana.
+  const L = r.paso * s, x0 = c.x0, x1 = c.x0 + (c.nx - 1) * c.paso, z0 = c.z0, z1 = c.z0 + (c.nz - 1) * c.paso;
+  const abajo = (v: number, o: number) => o + Math.floor((v - ANCHO_BORDE - o) / L) * L, arriba = (v: number, o: number) => o + Math.ceil((v + ANCHO_BORDE - o) / L) * L;
+  const X0 = abajo(x0, r.x0), X1 = arriba(x1, r.x0), Z0 = abajo(z0, r.z0), Z1 = arriba(z1, r.z0);
+  const v = (i: number, j: number): V3 => [r.x0 + i * r.paso, cota(r, i, j), r.z0 + j * r.paso];
   const CAMPOS = ['#cfb47c', '#c4a873', '#d6bf8d', '#b9a070', '#c8b486', '#a99a6c'];
   const MONTE = new Color('#7f7d56');
   const color = (a: V3, b: V3, e: V3) => {
@@ -137,10 +125,18 @@ export function mallaEntorno(d: Datos): Malla {
   for (let j = 0; j < nj; j++) {
     for (let i = 0; i < ni; i++) {
       const a = v(i * s, j * s), b = v((i + 1) * s, j * s), e = v(i * s, (j + 1) * s), f = v((i + 1) * s, (j + 1) * s);
-      if (enCasco(a) && enCasco(b) && enCasco(e) && enCasco(f)) continue;
+      if (a[0] >= X0 && f[0] <= X1 && a[2] >= Z0 && f[2] <= Z1) continue;
       m.tri(a, b, e, color(a, b, e), ARRIBA);
       m.tri(b, f, e, color(b, f, e), ARRIBA);
     }
+  }
+  // Franja de unión: en el borde, los mismos puntos que el terreno fino; en el otro extremo, los del lejano.
+  const PASOS = [0.06, 0.14, 0.23, 0.33, 0.44, 0.56, 0.7, 0.85, 1], corta = (n0: number, a: number, b: number, n1: number, n: number) => [...PASOS.map((t) => a + (n0 - a) * t).reverse(), ...Array.from({ length: n }, (_, k) => a + k * c.paso), ...PASOS.map((t) => b + (n1 - b) * t)];
+  const X = corta(X0, x0, x1, X1, c.nx), Z = corta(Z0, z0, z1, Z1, c.nz), q = (x: number, z: number): V3 => [x, alturaTerreno(d, x, z), z];
+  for (let j = 0; j + 1 < Z.length; j++) for (let i = 0; i + 1 < X.length; i++) {
+    if (X[i] >= x0 && X[i + 1] <= x1 && Z[j] >= z0 && Z[j + 1] <= z1) continue;
+    const a = q(X[i], Z[j]), b = q(X[i + 1], Z[j]), e = q(X[i], Z[j + 1]), f = q(X[i + 1], Z[j + 1]);
+    m.tri(a, b, e, color(a, b, e), ARRIBA); m.tri(b, f, e, color(b, f, e), ARRIBA);
   }
   return m;
 }

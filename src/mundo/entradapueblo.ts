@@ -109,7 +109,7 @@ export function entradaPueblo(suelo: (x: number, z: number) => number, m: Malla,
   // ---- Calle de Canales: postes finos y dos alambres sobre el muro de piedra seca, y poste de madera en la esquina ----
   { const l: P2[] = [[40.72, -71.4], [40.5, -66], [40.35, -61], [40.2, -55.8]], H = 1.3, pts: V3[] = []; for (let k = 0; k + 1 < l.length; k++) { const [a, b] = [l[k], l[k + 1]], n = 2; for (let i = k ? 1 : 0; i <= n; i++) { const x = a[0] + ((b[0] - a[0]) * i) / n + 0.16, z = a[1] + ((b[1] - a[1]) * i) / n; pts.push([x, suelo(x - 0.16, z) + H, z]); } }
     pts.forEach(([x, y, z], k) => T([[x, y - 0.3, z], [x + (azar(k * 9) - 0.5) * 0.08, y + 0.95, z]], 0.018, '#5b4a40', 4)); for (const h of [0.45, 0.85]) for (let k = 0; k + 1 < pts.length; k++) { const a = pts[k], b = pts[k + 1]; T([[a[0], a[1] + h, a[2]], [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + h - 0.04, (a[2] + b[2]) / 2], [b[0], b[1] + h, b[2]]], 0.005, '#6d6a66', 3); }
-    const x = 40.95, z = -71.9, y = suelo(x, z); m.con(MAT.madera, () => { tubo(m, [[x, y + 0.6, z], [x + 0.08, y + 3, z - 0.05]], 0.06, '#8a8072', 7, 0.045); tubo(m, [[x + 0.1, y + 1.7, z + 0.7], [x + 0.1, y + 3.1, z + 0.1]], 0.035, '#7d7466', 6); }); }
+    const x = 40.95, z = -71.9, y = suelo(x, z); m.con(MAT.madera, () => { tubo(m, [[x, y + 0.6, z], [x + 0.08, y + 3, z - 0.05]], 0.06, '#8a8072', 7, 0.045); tubo(m, [[x + 0.1, y - 0.1, z + 1.47], [x + 0.1, y + 3.1, z + 0.1]], 0.035, '#7d7466', 6); }); }
 }
 
 /** Cabaña de troncos frente a Carretera 9: zócalo de hormigón, teja a dos aguas y porche blanco en la esquina de la calle. Cubierta medida en la foto aérea, con 0,45 m de vuelo supuestos. */

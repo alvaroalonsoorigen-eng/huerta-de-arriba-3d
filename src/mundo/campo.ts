@@ -6,12 +6,12 @@ import C from './campo.json';
 
 const V = C.v as (number | null)[], cota = (i: number, j: number) => (i < 0 || j < 0 || i >= C.nx || j >= C.nz ? null : V[j * C.nx + i]);
 function altura(x: number, z: number): number | null {
-  const u = (x - C.x0) / C.paso, w = (z - C.z0) / C.paso, i = Math.floor(u), j = Math.floor(w), fx = u - i, fz = w - j, a = cota(i, j), b = cota(i + 1, j), c = cota(i, j + 1), e = cota(i + 1, j + 1);
+  const u = (x - C.x0) / C.paso, w = (z - C.z0) / C.paso, i = Math.min(Math.floor(u), C.nx - 2), j = Math.min(Math.floor(w), C.nz - 2), fx = u - i, fz = w - j, nodo = Number.isInteger(u) && Number.isInteger(w) ? cota(u, w) : null; if (nodo !== null) return nodo / 100; const a = cota(i, j), b = cota(i + 1, j), c = cota(i, j + 1), e = cota(i + 1, j + 1);
   if (a === null || b === null || c === null || e === null) return null;
   return ((a * (1 - fx) + b * fx) * (1 - fz) + (c * (1 - fx) + e * fx) * fz) / 100;
 }
 export function sueloCampo(d: Datos) {
-  const lim = 0.01; registrarSuelo(d, { x0: C.x0 + lim, z0: C.z0 + lim, x1: C.x0 + (C.nx - 1) * C.paso - lim, z1: C.z0 + (C.nz - 1) * C.paso - lim, dentro: (x, z) => altura(x, z) !== null, y: (x, z) => altura(x, z) ?? 0, paso: 1 });
+  registrarSuelo(d, { x0: C.x0, z0: C.z0, x1: C.x0 + (C.nx - 1) * C.paso, z1: C.z0 + (C.nz - 1) * C.paso, dentro: (x, z) => altura(x, z) !== null, y: (x, z) => altura(x, z) ?? 0, paso: C.paso });
 }
 /** Hormigón de la entrada (detalles.ts): debajo, la malla se hunde un palmo para no asomar en dientes por el borde. */
 const ENTRADA: [number, number][] = [[-316, 149], [-297, 148.6], [-303.5, 151], [-305.6, 158.6], [-312.6, 160.3], [-314.6, 158], [-314.9, 154], [-315.1, 151]];

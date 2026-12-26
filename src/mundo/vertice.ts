@@ -8,6 +8,8 @@ import { al as azar, cuadro, obra, type P2, Plano, tono, tubo } from './mon/obra
 const HI = '#26272a', OS = '#4a382e', REVOCO = 3, BLOQUE = 51, ARRIBA: V3 = [0, 1, 0];
 type Ventana = { a: number; b: number; h0: number; h1: number; hojas?: number; per?: number; c?: string; cp?: string };
 
+/** Soleras de esta casa que se pisan: contorno y cota. Las usa la cocina al final, para que nada de lo ya dibujado cambie. */
+export const SOLERAS: { p: number[]; y: number }[] = [];
 export function casaVertice(m: Malla, d: Malla, segs: Segmento[]) {
   const A: P2 = [-51, 82.3], B: P2 = [-48.5, 78.4], C: P2 = [-55.7, 73.8], D: P2 = [-58.8, 78.6];
   const y = Math.max(cotaOriginal(-49, 81), cotaOriginal(-47.6, 78.9), cotaOriginal(-50, 82.6)) + 0.12, O = obra(m, d);
@@ -62,6 +64,9 @@ export function casaVertice(m: Malla, d: Malla, segs: Segmento[]) {
   T(MAT.plastico, () => { for (const s of [0.5, 0.95]) { CA.caja(d, s, s + 0.38, 1.26, 1.62, 0, 0.09, '#dededa'); CA.rect(d, s + 0.08, s + 0.3, 1.38, 1.53, 0.096, '#5d6163'); } CA.caja(d, 0.42, 0.55, 2.98, 3.13, 0, 0.05, '#c9c5bb'); });
   // Terraza llena de tierra y solera, tapia con pilares hacia la calle y escalón de la puerta con su barandilla.
   const V = 2.6, S0 = 0.72, S1 = 8.42, HM = '#867f70';
+  { const r = (P: Plano, q: P2[], h: number) => SOLERAS.push({ p: q.flatMap(([s, v]) => { const e = P.en(s, 0, v); return [e[0], e[2]]; }), y: y + h }); SOLERAS.length = 0;
+    r(CA, [[1.95, 0], [3.95, 0], [3.95, 1], [1.95, 1]], P0 - 0.02); for (let k = 0; k < 3; k++) r(CA, [[1.95 - 0.28 * (k + 1), 0], [1.95 - 0.28 * k, 0], [1.95 - 0.28 * k, 1], [1.95 - 0.28 * (k + 1), 1]], P0 - 0.02 - 0.17 * (k + 1));
+    r(CA, [[S0, 0], [S1, 0], [S1, V], [S0, V]], TZ); r(PU, [[4.66, 0], [4.66, 1.16], [6.1, 1.16], [7.2, 0.1], [7.2, -0.7], [4.66, -0.7]], -0.03); }
   M(MAT.hormigon, () => { CA.caja(m, S0, S1, -1.9, TZ, 0, V, HM); CA.caja(m, S0, S1, TZ, 0.7, V - 0.17, V + 0.012, '#7f7868'); m.quad(CA.en(S0, TZ, V - 0.17), CA.en(S1, TZ, V - 0.17), CA.en(S1, 0.7, V - 0.17), CA.en(S0, 0.7, V - 0.17), '#7b7465', CA.dir(0, 0, -1)); });
   for (const s of [S0, 2.35, 5.4, S1 - 0.36]) { CA.con(m, BLOQUE, () => bulto(CA, m, s, s + 0.36, TZ - 1.4, 1.26, V - 0.27, V + 0.06, '#8b8578')); T(MAT.hormigon, () => CA.caja(d, s - 0.015, s + 0.375, 1.26, 1.29, V - 0.28, V + 0.07, '#7a7866')); }
   { const G = new Plano([CA.en(S1, 0, 0)[0], CA.en(S1, 0, 0)[2]], [CA.en(S1, 0, V)[0], CA.en(S1, 0, V)[2]], y, y - 1.3), Q = G.n[0] * CA.u[0] + G.n[2] * CA.u[2] > 0 ? G : new Plano([CA.en(S1, 0, V)[0], CA.en(S1, 0, V)[2]], [CA.en(S1, 0, 0)[0], CA.en(S1, 0, 0)[2]], y, y - 1.3);
