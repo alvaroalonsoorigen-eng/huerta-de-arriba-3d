@@ -11,6 +11,7 @@ import { PIZARRA } from './kit';
 import { ACERAS, firme, INTACTAS, laminaPrevia } from './calles';
 import { limpia, plano } from './lamina';
 import { esMonumento, mallaMonumentos } from './monumentos';
+import { SITIOS } from './numeros';
 import { antena, arcoRebajado, pintarForja, elegirCochera, balconR, cables, contador, placa, portonR, puertaR, recercado, reja, teja, ventanaR, type Hueco } from './carpinteria';
 
 /** Casas hechas a mano: levantan ellas mismas su fachada principal. */
@@ -178,7 +179,7 @@ type Ctx = {
   e: Edificio; f: Fachada; ale: number; vuelo: number; rnd: (k: string) => number;
   suelo: (x: number, z: number) => number; carp: Color; puerta: Color; piedra: boolean; alfeizar: string;
   hueco: { s0: number; s1: number; y: number; y0?: number } | null;
-  /** Puerta en arco: no recorta el muro, así que se apunta aquí para que el número de portal vaya a su lado. */
+  /** Puerta en arco: no recorta el muro, así que se apunta aquí para que el número de portal vaya en la clave, como en las fotos. */
   arco?: Hueco;
   mm: Malla; cortes: Hueco[]; cont: [number, number][]; pared: Color; paredAlta: Color; yAlta: number;
   /** Altura del tejado sobre un punto de la pared: tope de los huecos medidos en foto. */
@@ -427,7 +428,9 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
             contador(dm, P, sv, y, rnd('ct')); break;
           }
           if (a === principal && f.ac) aire(dm, P, gm + (f.ac === 2 ? ale - gm - 1.95 : (f.cb ?? 3.05) + 0.45));
-          if ((a === principal || lado?.f?.no) && f.no) placa(dm, P, ctx.arco ? [...ctx.cortes, ctx.arco] : ctx.cortes, f.no, gm, f.cb ? gm + f.cb : undefined, f.ap || f.na ? 0.05 : 0);
+          const st = SITIOS[e.id];
+          if (st === undefined && (a === principal || lado?.f?.no) && f.no) placa(dm, P, ctx.arco ? [...ctx.cortes, ctx.arco] : ctx.cortes, f.no, gm, f.cb ? gm + f.cb : undefined, f.ap || ctx.arco ? 0.05 : 0);
+          else if (st && f0.no && anillo === ext && (st.lado ? Math.hypot(p[0] - st.lado[0], p[1] - st.lado[1]) < 0.3 : a === principal)) placa(dm, P, ctx.arco ? [...ctx.cortes, ctx.arco] : ctx.cortes, f0.no, gm, undefined, f.ap || ctx.arco ? 0.05 : 0, st);
         }
         const hq = (ctx.hueco ?? (anillo === ext ? paso(p, q) : null)) as { s0: number; s1: number; y: number; y0?: number } | null;
         if (hq) {
@@ -866,7 +869,7 @@ function puertaCasa(m: Malla, P: Pared, s: number, g: number, c: Ctx, arco: bool
   if (arco) {
     const k = Math.max(0.68, Math.min(1, ancho / 2.5));
     const R = 0.85 * k, T = 1.25 * k, yr = g + 3.0 * (0.3 + 0.7 * k) - R, D = 9;
-    const sn = s + T + 0.55 < P.L ? s + T + 0.3 : s - T - 0.3; c.arco = { a: sn - 0.1, b: sn + 0.1, y0: g, y1: g + 1.75 }; if (c.f.na) c.arco = { a: s - 0.1, b: s + 0.1, y0: g, y1: yr + (R + T) / 2 - 0.26 };
+    c.arco = { a: s - 0.1, b: s + 0.1, y0: g, y1: yr + (R + T) / 2 - 0.26 };
     // Dovelas y jambas de sillar, cada pieza con su tono y su junta, y hoja de tablas de madera con clavos.
     m.con(MAT.piedra, () => {
       for (let i = 0; i < D; i++) { const a = (Math.PI * i) / D + 0.008, b = (Math.PI * (i + 1)) / D - 0.008, t = matiz(c.f.da ?? SILLAR_CLARO, azar(i * 7 + P.x), 0.08).getStyle(); for (let j = 0; j < 3; j++) { const u = a + ((b - a) * j) / 3, w = a + ((b - a) * (j + 1)) / 3, v = (r: number, q: number, d: number) => P.en(s + Math.cos(q) * r, yr + Math.sin(q) * r, d); m.quad(v(R, u, 0.05), v(T, u, 0.05), v(T, w, 0.05), v(R, w, 0.05), t, [P.nx, 0, P.nz]); m.quad(v(T, u, 0), v(T, u, 0.05), v(T, w, 0.05), v(T, w, 0), t, [P.ux * Math.cos(u), Math.sin(u), P.uz * Math.cos(u)]); m.quad(v(R, u, 0.01), v(R, u, 0.05), v(R, w, 0.05), v(R, w, 0.01), t, [-P.ux * Math.cos(u), -Math.sin(u), -P.uz * Math.cos(u)]); } }

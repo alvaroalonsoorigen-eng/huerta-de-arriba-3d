@@ -1,4 +1,5 @@
 import { Color } from 'three';
+import type { Sitio } from './numeros';
 import { azar } from '../datos';
 import { Malla, MAT, matiz, type V3 } from './malla';
 import type { Pared } from './pared';
@@ -248,20 +249,26 @@ export function antena(m: Malla, x: number, y: number, z: number, t: number) {
 
 // Siete segmentos por cifra: arriba, medio, abajo, izq. alta, der. alta, izq. baja, der. baja (vistos desde la calle).
 const CIFRAS = ['1011111', '0000101', '1110110', '1110101', '0101101', '1111001', '1111011', '1000101', '1111111', '1111101'];
-/** Placa esmaltada con el número de portal, junto a la puerta. */
-export function placa(m: Malla, P: Pared, cortes: Hueco[], n: number, g: number, yCable?: number, sale = 0) {
-  const pu = cortes.filter((h) => h.y0 < g + 0.5).sort((x, y) => (y.y1 - y.y0) - (x.y1 - x.y0))[0];
-  if (!pu) return;
-  // El tope de 2,72 m no puede meter la placa debajo del recercado de la puerta.
-  const s = (pu.a + pu.b) / 2, sobre = pu.y1 + 0.26, y0 = sobre - (g + 2.72) < 0.15 ? sobre : g + 2.72, t = String(n), w = 0.065 * t.length + 0.05;
-  // Si el mazo de cables pasa por delante, la placa sube justo por encima.
-  const y = yCable !== undefined && Math.abs(y0 - yCable) < 0.19 ? yCable + 0.19 : y0;
-  if (cortes.some((h) => h.a < s + w && h.b > s - w && h.y0 < y + 0.09 && h.y1 > y - 0.09)) return;
+/** Placa esmaltada con el número de portal: donde diga `sitio` o, sin él, sobre la puerta. */
+export function placa(m: Malla, P: Pared, cortes: Hueco[], n: number, g: number, yCable?: number, sale = 0, sitio?: Sitio) {
+  const puertas = cortes.filter((h) => h.y0 < g + (sitio ? 0.75 : 0.5)), pu = sitio?.cual !== undefined ? puertas.sort((x, y) => y.b - x.b)[sitio.cual] : puertas.sort((x, y) => (y.y1 - y.y0) - (x.y1 - x.y0))[0];
+  const t = String(n), w = 0.065 * t.length + 0.05; let s: number, y: number;
+  if (sitio?.en === 'pared') { s = P.L - sitio.a; y = g + sitio.b!; sale = sitio.sale ?? 0; }
+  else if (!pu) return;
+  else if (sitio) { const { en, a, b = 0 } = sitio; s = en === 'sobre' ? (pu.a + pu.b) / 2 - b : en === 'izq' ? pu.b + a : pu.a - a; y = pu.y1 + (en === 'sobre' ? a : b); sale = sitio.sale ?? sale; }
+  else {
+    // El tope de 2,72 m no puede meter la placa debajo del recercado de la puerta.
+    const sobre = pu.y1 + 0.26, y0 = sobre - (g + 2.72) < 0.15 ? sobre : g + 2.72; s = (pu.a + pu.b) / 2;
+    // Si el mazo de cables pasa por delante, la placa sube justo por encima.
+    y = yCable !== undefined && Math.abs(y0 - yCable) < 0.19 ? yCable + 0.19 : y0;
+    if (cortes.some((h) => h.a < s + w && h.b > s - w && h.y0 < y + 0.09 && h.y1 > y - 0.09)) return;
+  }
   m.con(MAT.plastico, () => {
-    P.caja(m, s - w / 2, s + w / 2, y - 0.075, y + 0.075, 0, sale + 0.012, '#23324f');
+    P.caja(m, s - w / 2, s + w / 2, y - 0.075, y + 0.075, 0, sale + 0.012, '#e6e8ea');
+    P.plano(m, s - w / 2 + 0.006, s + w / 2 - 0.006, y - 0.069, y + 0.069, sale + 0.014, '#26409a');
     [...t].forEach((c, i) => {
-      const x = s + ((t.length - 1) / 2 - i) * 0.065, q = CIFRAS[+c], a = 0.02, h = 0.045, r = 0.005, bl = '#f2f0ea';
-      const f = (s0: number, s1: number, y0: number, y1: number) => P.plano(m, s0, s1, y0, y1, sale + 0.016, bl);
+      const x = s + ((t.length - 1) / 2 - i) * 0.065 + (c === '1' ? 0.02 : 0), q = CIFRAS[+c], a = 0.02, h = 0.045, r = 0.0075, bl = '#f2f0ea';
+      const f = (s0: number, s1: number, y0: number, y1: number) => P.plano(m, s0, s1, y0, y1, sale + 0.017, bl);
       [y + h, y, y - h].forEach((yy, k) => { if (q[k] === '1') f(x - a - r, x + a + r, yy - r, yy + r); });
       if (q[3] === '1') f(x + a - r, x + a + r, y, y + h); if (q[4] === '1') f(x - a - r, x - a + r, y, y + h);
       if (q[5] === '1') f(x + a - r, x + a + r, y - h, y); if (q[6] === '1') f(x - a - r, x - a + r, y - h, y);

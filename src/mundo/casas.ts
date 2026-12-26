@@ -473,11 +473,11 @@ function chapa13(_m: Malla, d: Malla, P: Pared, o: Obra) {
   d.con(MAT.metal, () => { P.plano(d, 0, P.L, o.ale - 4, o.ale - 0.03, 0.02, '#dcd9cf'); for (let s = 0.06; s < P.L; s += 0.24) P.caja(d, s, s + 0.06, o.ale - 4, o.ale - 0.03, 0.02, 0.05, '#e6e3da'); });
 }
 
-/** Canales 58: viga de madera sobre el portón y jamba de ladrillo hueco (Street View, marzo de 2025). */
+/** Canales 58: viga de madera sobre el portón, baja y separada del alero, y jamba de ladrillo hueco (Street View, marzo de 2025; proporción de la puerta, foto del Catastro). */
 function porton58(m: Malla, d: Malla, P: Pared, o: Obra) {
   if (!es(P, [28.3, -69.8], [35.1, -75.8])) return;
-  const s = P.L - 6.6, g = o.g(s); d.con(MAT.madera, () => P.caja(d, s - 1.25, s + 1.15, g + 2.2, g + 2.42, -0.05, 0.05, '#6b5440'));
-  m.con(MAT.barro, () => { for (let k = 0; k < 8; k++) P.caja(m, s - 1.12, s - 0.86, g + k * 0.27 + 0.01, g + k * 0.27 + 0.26, 0, 0.02, matiz('#8f6250', azar(k + 5), 0.08).getStyle()); });
+  const s = P.L - 6.6, g = o.g(s); d.con(MAT.madera, () => P.caja(d, s - 1.25, s + 1.15, g + 1.77, g + 1.99, -0.05, 0.05, '#6b5440'));
+  m.con(MAT.barro, () => { for (let k = 0; k < 6; k++) P.caja(m, s - 1.12, s - 0.86, g + k * 0.27 + 0.01, g + k * 0.27 + 0.26, 0, 0.02, matiz('#8f6250', azar(k + 5), 0.08).getStyle()); });
 }
 
 /** Canales 23: puerta bajo el descansillo de la rampa, con paño de cuadros (Street View, marzo de 2025). */

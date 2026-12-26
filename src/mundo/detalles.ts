@@ -124,7 +124,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     m.con(MAT.plastico, () => { poli(P, f(0, 0), 0.03, NEGRO); poli(P, f(0.016, 0.06), 0.036, '#f3f2ee'); });
     m.con(MAT.metal, () => { const q = f(0, 0); q.forEach((p, i) => { const n = q[(i + 1) % q.length]; m.quad(P.en(p[0], p[1], 0.03), P.en(n[0], n[1], 0.03), P.en(n[0], n[1], 0), P.en(p[0], p[1], 0), '#8d9296'); }); const Q = new Pared(P.x, P.z, P.ux, P.uz, 1); Q.nx = -P.nx; Q.nz = -P.nz; poli(Q, q, 0, '#a5a9ab'); });
     // Zona útil, medida desde la cola; en las flechas a la izquierda va en espejo y el texto se alinea a la cola.
-    const q0 = -a + (emblema ? 0.3 : 0.12), q1 = a - 0.2 - (km ? 0.2 : 0.02), max = q1 - q0, linea = (t: string, yy: number, h: number) => { const n = anchoTexto(t, h, max); texto(P, t, izq ? -q0 - n : q0, yy, h, 0.041, NEGRO, false, max); };
+    const q0 = -a + (emblema ? 0.3 : 0.12), q1 = a - 0.2 - (km ? 0.2 : 0.02), max = q1 - q0, linea = (t: string, yy: number, h: number) => { const n = anchoTexto(t, h, max); texto(P, t, izq ? (emblema ? -q0 - n : -(q0 + q1 + n) / 2) : q0, yy, h, 0.041, NEGRO, false, max); };
     if (emblema) { const s = (-a + 0.17) * k, c = b + h0 + (via ? 0.2 : H / 2); m.con(MAT.plastico, () => { const e = (r: number): P2[] => [[s - 0.055 * r, c + 0.05 * r], [s - 0.055 * r, c - 0.03 * r], [s, c - 0.085 * r], [s + 0.055 * r, c - 0.03 * r], [s + 0.055 * r, c + 0.05 * r]]; poli(P, e(1), 0.04, '#7c3a2a'); poli(P, e(0.8), 0.043, '#d9a45a'); P.plano(m, s - 0.022, s + 0.022, c - 0.035, c + 0.025, 0.046, '#a8402f'); poli(P, [[s - 0.045, c + 0.06], [s + 0.045, c + 0.06], [s + 0.055, c + 0.1], [s + 0.02, c + 0.08], [s, c + 0.105], [s - 0.02, c + 0.08], [s - 0.055, c + 0.1]], 0.04, '#c98a3a'); }); }
     if (l2) { linea(l1, b + 0.225, 0.13); linea(l2, b + 0.085, 0.085); } else linea(l1, b + H / 2 - 0.065, 0.13);
     if (via) { const c = ((q0 + q1) / 2) * k; P.plano(m, c - 0.29, c + 0.29, b + 0.42, b + 0.54, 0.038, '#e6b422'); texto(P, via, c, b + 0.445, 0.07, 0.041, NEGRO); }
@@ -371,8 +371,8 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     { const P = frente([-12.3, -23.8], [-5.6, -21.7]), y = suelo(-9, -22.4) + FIRME + ALTO, c = P.L / 2; for (const [a, b] of [[0.1, c - 0.85], [c + 0.85, P.L - 0.1]]) { caja(P, a, b, y - 0.4, y + 0.36, 0, 0.42, '#857a68', MAT.piedra); const n = Math.max(2, Math.round((b - a) / 1.1)); for (let k = 0; k < n; k++) caja(P, a - 0.03 + ((b - a + 0.06) * k) / n + 0.006, a - 0.03 + ((b - a + 0.06) * (k + 1)) / n - 0.006, y + 0.36, y + 0.48, 0, 0.47, k % 2 ? '#77715c' : '#827a66', MAT.piedra); }
       m.con(MAT.hormigon, () => { const h = (s: number, d: number, e: number): V3 => { const [x, , z] = P.en(s, 0, d); return [x, suelo(x, z) + FIRME + e, z]; }; m.quad(h(c - 0.7, 0.05, ALTO + 0.14), h(c + 0.7, 0.05, ALTO + 0.14), h(c + 0.85, 1.75, ALTO + 0.02), h(c - 0.85, 1.75, ALTO + 0.02), '#a5a197', ARRIBA); for (const k of [-1, 1]) m.tri(h(c + 0.7 * k, 0.05, ALTO + 0.14), h(c + 0.7 * k, 0.05, 0), h(c + 0.85 * k, 1.75, ALTO + 0.02), '#959187', [P.ux * k, 0, P.uz * k]); }); }
     // Señales y papelera junto a la iglesia.
-    patas(-17.2, -13.4, cam, 1.3); direccion(-17.2, -13.4, cam, 0.8, 'HUERTA', 'DE ABAJO', '6', false, 'BU-V-8210');
-    { const x = -16.6, z = -11.9, P = hacia(x, z, cam), y = suelo(x, z) + 1.95; palo(x, z, 2.3); redonda(P, y, 0.3, '#2456a4'); m.con(MAT.plastico, () => poli(P, [[-0.19, y + 0.13], [-0.13, y + 0.19], [0.19, y - 0.13], [0.13, y - 0.19]], 0.058, '#c9242c')); const Q = hacia(-17, -12.3, cam); palo(-17, -12.3, 1.05, 0.05, '#5a4b40'); caja(Q, -0.17, 0.17, suelo(-17, -12.3) + 0.5, suelo(-17, -12.3) + 1.02, 0.03, 0.3, '#5e463a', MAT.metal); }
+    patas(-17.2, -13.4, cam, 1.3); direccion(-17.2, -13.4, cam, 0.8, 'HUERTA', 'DE ABAJO', '6', false, 'BU-V-8210', 1.45, false);
+    { const x = -16.6, z = -11.9, P = hacia(x, z, cam), y = suelo(x, z) + 1.95; palo(x, z, 2.3); redonda(P, y, 0.3, '#2456a4'); m.con(MAT.plastico, () => poli(P, [[-0.19, y + 0.13], [-0.13, y + 0.19], [0.19, y - 0.13], [0.13, y - 0.19]], 0.058, '#c9242c')); m.con(MAT.plastico, () => { poli(P, [[-0.15, y - 0.145], [-0.09, y - 0.19], [-0.09, y - 0.1]], 0.062, '#f2f2ee'); P.plano(m, -0.09, 0.05, y - 0.16, y - 0.13, 0.062, '#f2f2ee'); }); const Q = hacia(-17, -12.3, cam); palo(-17, -12.3, 1.05, 0.05, '#5a4b40'); caja(Q, -0.17, 0.17, suelo(-17, -12.3) + 0.5, suelo(-17, -12.3) + 1.02, 0.03, 0.3, '#5e463a', MAT.metal); }
     paso(-3.35, -12.2, cam);
     // Muro este de la iglesia: farol y placa (el musgo del zócalo, en mon/iglesia.ts).
     { const P = frente([-17.4, -11], [-21, -19.8]), y = suelo(-19.4, -15.6), s = 4.75; P.nx = Math.abs(P.nx); P.nz = -Math.abs(P.nz); farol(P, s, y + 5.7);
@@ -425,6 +425,16 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
       rampa17(m, ACERAS, P, suelo, FIRME, top); }
     // Placa de la calle en el número 8 y señal de Logroño ante el 15.
     { const P = frente([27, 8.4], [21.6, 0.1]); placaCalle(P, P.L - 0.55, suelo(21.9, -0.2) + 2.9, 'CALLE', 'REAL', 0.05, 0.62); }
+    // Las otras siete placas de calle que se ven en las fotos de fachada del Catastro (26-2-2015). Medidas estimadas.
+    for (const [izq, der, sv, alto, l1, l2, w] of [
+      [[-62.8, -144.7], [-61, -133.8], 0.45, 2.9, 'CALLE', 'HUERTAS', 0.62],
+      [[-54.3, -64.6], [-48.7, -65], 5.3, 3.2, 'CALLE', 'SAN PEDRO', 0.62],
+      [[-79.3, -90.4], [-72.2, -93.1], 0.42, 3, 'CALLE', 'SAN JUAN', 0.62],
+      [[58.6, 49.1], [61.1, 53.3], 4.5, 3.1, 'CALLE', 'REAL', 0.62],
+      [[22.6, -34], [12.5, -31.7], 9.75, 2.75, 'CALLE', 'SAN PEDRO', 0.62],
+      [[-94.9, -133.1], [-92.5, -127], 0.4, 4.1, 'CALLE', 'CALLEJA', 0.62],
+      [[101.1, 155.2], [109.6, 161.1], 9.75, 3.3, 'CARRETERA', 'NEILA', 0.82],
+    ] as [P2, P2, number, number, string, string, number][]) { const P = frente(izq, der), [x, , z] = P.en(sv, 0, 0.6); placaCalle(P, sv, suelo(x, z) + alto, l1, l2, 0.03, w); }
     { const c: P2 = [3.2, -20.7]; patas(13.1, -22.8, c, 1.35); direccion(13.1, -22.8, c, 0.95, 'LOGROÑO', '', '', true, '', 1.45, false); }
   }
 
