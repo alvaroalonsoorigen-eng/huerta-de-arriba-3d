@@ -16,7 +16,8 @@
    "t": [
     "La iglesia parroquial reúne dos épocas. Del templo románico conserva el ábside, de planta cuadrada, y la bóveda de cañón. El resto es neoclásico, de 1729.",
     "Dentro, la pieza principal es el retablo mayor, neoclásico y con algunos rasgos barrocos. San Martín es el patrón de la parroquia y su fiesta es el 11 de noviembre."
-   ]
+   ],
+   "corto": "Iglesia"
   },
   {
    "id": "ermita-de-santa-maria",
@@ -26,7 +27,8 @@
    "tipo": "Church",
    "t": [
     "Está a las afueras del pueblo, en lo alto de un prado. Conserva una portada de arco de medio punto, de aire románico. En el paseo en 3D puedes subir por su camino y ponerte delante, junto a los bancos."
-   ]
+   ],
+   "corto": "Santa María"
   },
   {
    "id": "ermita-de-san-vitores",
@@ -36,7 +38,8 @@
    "tipo": "Church",
    "t": [
     "El Ayuntamiento la incluye entre los lugares de interés del municipio como ermita románica. Está junto a la carretera y lleva el nombre del santo patrón del pueblo, al que se dedican las fiestas de agosto. Hoy se conserva la fachada de piedra, y detrás se abre una plaza al aire libre, con bancos y un altar."
-   ]
+   ],
+   "corto": "San Vitores"
   },
   {
    "id": "ayuntamiento-y-calle-real",
@@ -46,7 +49,8 @@
    "tipo": "CityHall",
    "t": [
     "La casa consistorial está en la calle Real, a unos pasos de la iglesia. Se reconoce por el soportal de tres arcos y la escalinata."
-   ]
+   ],
+   "corto": "Ayuntamiento"
   },
   {
    "id": "puente-jarrin-y-rio-tejero",
@@ -56,7 +60,8 @@
    "tipo": "TouristAttraction",
    "t": [
     "El puente cruza el Tejero a la entrada del pueblo. El río nace en el propio término municipal y su agua sigue por el Pedroso, el Arlanza y el Pisuerga hasta llegar al Duero."
-   ]
+   ],
+   "corto": "Puente Jarrín"
   },
   {
    "id": "plaza-la-fuente",
@@ -66,7 +71,8 @@
    "tipo": "TouristAttraction",
    "t": [
     "En esta plaza está la fuente de tres caños. En el paseo en 3D te deja justo delante."
-   ]
+   ],
+   "corto": "La Fuente"
   },
   {
    "id": "calle-mayor",
@@ -76,7 +82,8 @@
    "tipo": "TouristAttraction",
    "t": [
     "Junto con la calle Sebastianas, es un buen sitio para ver las casas de piedra. Huerta de Arriba fue tierra de ovejas trashumantes, las que cambiaban de pastos con la estación, y de ahí vino buena parte de su prosperidad."
-   ]
+   ],
+   "corto": "Calle Mayor"
   },
   {
    "id": "calle-sebastianas",
@@ -86,7 +93,8 @@
    "tipo": "TouristAttraction",
    "t": [
     "Sube desde la carretera hacia la iglesia. A su lado está el parque infantil, con su verja y sus árboles podados. Es una de las zonas más detalladas del paseo en 3D."
-   ]
+   ],
+   "corto": "Sebastianas"
   },
   {
    "id": "campo-de-futbol",
@@ -96,7 +104,8 @@
    "tipo": "SportsActivityLocation",
    "t": [
     "Es de hierba y está a las afueras. El Ayuntamiento mostró cómo avanzaba la obra en diciembre de 2022. En el paseo en 3D se puede pisar el césped."
-   ]
+   ],
+   "corto": "Campo de fútbol"
   },
   {
    "id": "virgen-de-vega",
@@ -229,5 +238,24 @@
   "https://es.wikipedia.org/wiki/Huerta_de_Arriba",
   "https://www.wikidata.org/wiki/Q1765226",
   "https://www.huertadearriba.es/"
- ]
+ ],
+ "datos": [
+  [
+   "Habitantes",
+   "120"
+  ],
+  [
+   "Altitud",
+   "1.205 m"
+  ],
+  [
+   "Fiestas",
+   "26 a 28 de agosto"
+  ],
+  [
+   "Desde Burgos",
+   "84 km"
+  ]
+ ],
+ "comarca": "Sierra de la Demanda, Burgos"
 }
