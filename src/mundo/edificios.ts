@@ -323,10 +323,13 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
     const dist = (x: number, z: number) => x * k.tx + z * k.tz - k.centro;
     const largo = caja?.map(([x, z]) => z * k.tx - x * k.tz) ?? [0], cl = (Math.max(...largo) + Math.min(...largo)) / 2, sl = (Math.max(...largo) - Math.min(...largo)) / 2;
     /** Distancia a cada uno de los cuatro bordes: manda la menor. */
-    const aguas = (caja ? (caja.length === 4 ? (() => { // Lados del rectángulo tal como son: si la esquina no es recta, el alero sigue la pared.
+    const lados = (caja ? (caja.length === 4 ? (() => { // Lados del rectángulo tal como son: si la esquina no es recta, el alero sigue la pared.
       const mx = caja.reduce((a, p) => a + p[0], 0) / 4, mz = caja.reduce((a, p) => a + p[1], 0) / 4;
       return caja.map((p, i) => { const q = caja[(i + 1) % 4], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; let nx = -(q[1] - p[1]) / l, nz = (q[0] - p[0]) / l; if ((mx - p[0]) * nx + (mz - p[1]) * nz < 0) { nx = -nx; nz = -nz; } const e_ = Math.abs(nx * k.tx + nz * k.tz) < 0.7 ? f.cf ?? 1 : 1; return (x: number, z: number) => ((x - p[0]) * nx + (z - p[1]) * nz) * e_; });
-    })() : [1, -1].flatMap((s) => [(x: number, z: number) => k.semi - s * dist(x, z), (x: number, z: number) => (sl - s * (z * k.tx - x * k.tz - cl)) * (f.cf ?? 1)])) : null)?.filter((_, i) => !f.cp?.includes(i)) ?? null; // «cp»: lados de «ca» que acaban en piñón, sin faldón
+    })() : [1, -1].flatMap((s) => [(x: number, z: number) => k.semi - s * dist(x, z), (x: number, z: number) => (sl - s * (z * k.tx - x * k.tz - cl)) * (f.cf ?? 1)])) : null) ?? null;
+    const g0 = f.tp && lados?.[f.tp[0]], [, dc, cc] = f.tp ?? [0, 0, 0];
+    // «cp»: lados de «ca» que acaban en piñón, sin faldón. «tp»: la cumbre, a esa distancia del alero; detrás casi no cae.
+    const aguas = lados && [...lados.filter((_, i) => !f.cp?.includes(i)), ...(g0 ? [(x: number, z: number) => dc - (g0(x, z) - dc) * cc] : [])];
     const alto = aguas ? (x: number, z: number) => ale + (sube / k.semi) * Math.min(...aguas.map((g) => g(x, z))) : (x: number, z: number) => ale + sube * (1 - Math.abs(dist(x, z)) / k.semi);
     /** Parte un tramo donde el tejado cambia de faldón. */
     const quiebros = (p: P2, q: P2): P2[][] => {
@@ -1250,6 +1253,10 @@ function chimeneaVista(m: Malla, x: number, z: number, y: number, tx: number, tz
   else if (tipo === 5) { m.con(MAT.hormigon, () => c(0.27, -0.7, 0.95, '#8f3328')); m.con(MAT.metal, () => { c(0.17, 0.95, 1.1, '#232425'); c(0.38, 1.1, 1.17, '#232425'); }); } // roja con sombrerete negro
   else if (tipo === 6) { m.con(MAT.hormigon, () => c(0.3, -0.5, 1.75, '#a9654b')); m.con(MAT.metal, () => { c(0.12, 1.75, 2.55, '#8d959b'); c(0.26, 2.55, 2.64, '#2e2f31'); }); }
   else if (tipo === 7) { m.con(MAT.hormigon, () => c(0.3, -0.5, 1.45, '#a9654b')); m.con(MAT.metal, () => { c(0.2, 1.45, 1.62, '#2e2f31'); c(0.42, 1.62, 1.7, '#2e2f31'); }); }
+  else if (tipo === 8) m.con(MAT.metal, () => { c(0.085, -0.3, 1.85, '#2b2928'); c(0.12, 1.85, 1.9, '#2b2928'); }) // tubo negro alto
+  else if (tipo === 9) m.con(MAT.metal, () => { c(0.075, -0.3, 1.0, '#9da3a6'); c(0.05, 1.0, 1.08, '#5a5e60'); c(0.13, 1.08, 1.13, '#a9afb2'); }) // tubo de acero
+  else if (tipo === 10) m.con(MAT.piedra, () => { c(0.27, -0.5, 0.75, '#a08f76'); for (let k = 0; k < 5; k++) c(0.24 - k * 0.045, 0.75 + k * 0.11, 0.86 + k * 0.11, '#8d7d67'); }) // remate apuntado de piedra
+  else if (tipo === 11) { m.con(MAT.hormigon, () => c(0.38, -0.7, 1.25, '#8f3328')); m.con(MAT.metal, () => { c(0.24, 1.25, 1.42, '#232425'); c(0.5, 1.42, 1.49, '#232425'); }); } // la roja grande
   else m.con(MAT.plastico, () => { c(0.07, -0.3, 0.45, '#e8e8e4'); c(0.12, 0.45, 0.52, '#e8e8e4'); });
 }
 
