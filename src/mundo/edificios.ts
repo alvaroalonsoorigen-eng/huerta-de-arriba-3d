@@ -1247,6 +1247,9 @@ function chimeneaVista(m: Malla, x: number, z: number, y: number, tx: number, tz
   else if (tipo === 1) { m.con(MAT.hormigon, () => c(0.3, -0.5, 1.05, '#b5714f')); m.con(MAT.metal, () => { c(0.2, 1.05, 1.3, '#2e2f31'); c(0.4, 1.3, 1.36, '#2e2f31'); }); }
   else if (tipo === 2) { m.con(MAT.hormigon, () => c(0.24, -0.5, 0.35, '#b5714f')); m.con(MAT.metal, () => { c(0.12, 0.35, 1.25, '#9a9ea1'); c(0.22, 1.25, 1.33, '#b4b8ba'); }); }
   else if (tipo === 4) m.con(MAT.hormigon, () => { c(0.24, -0.5, 0.42, '#b9b2a4'); for (let i = 0; i < 5; i++) { c(0.17, 0.42 + i * 0.12, 0.48 + i * 0.12, '#3f3d39'); c(0.29, 0.48 + i * 0.12, 0.54 + i * 0.12, '#8d8b84'); } });
+  else if (tipo === 5) { m.con(MAT.hormigon, () => c(0.27, -0.7, 0.95, '#8f3328')); m.con(MAT.metal, () => { c(0.17, 0.95, 1.1, '#232425'); c(0.38, 1.1, 1.17, '#232425'); }); } // roja con sombrerete negro
+  else if (tipo === 6) { m.con(MAT.hormigon, () => c(0.3, -0.5, 1.75, '#a9654b')); m.con(MAT.metal, () => { c(0.12, 1.75, 2.55, '#8d959b'); c(0.26, 2.55, 2.64, '#2e2f31'); }); }
+  else if (tipo === 7) { m.con(MAT.hormigon, () => c(0.3, -0.5, 1.45, '#a9654b')); m.con(MAT.metal, () => { c(0.2, 1.45, 1.62, '#2e2f31'); c(0.42, 1.62, 1.7, '#2e2f31'); }); }
   else m.con(MAT.plastico, () => { c(0.07, -0.3, 0.45, '#e8e8e4'); c(0.12, 0.45, 0.52, '#e8e8e4'); });
 }
 

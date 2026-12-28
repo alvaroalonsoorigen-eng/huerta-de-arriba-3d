@@ -56,7 +56,7 @@ type Json = {
 };
 export type TipoTapia = {
   tipo?: 'piedra' | 'encalada' | 'sillar' | 'tapial' | 'poyete' | 'verja' | 'barandilla' | 'jardin' | 'malla' | 'terraza';
-  alto?: number; color?: string; teja?: boolean; opaca?: boolean; murete?: number;
+  alto?: number; color?: string; cr?: string; teja?: boolean; opaca?: boolean; murete?: number;
   /** Zócalo de hormigón y huecos [desde, hasta, abajo, arriba] en metros desde el primer vértice y el suelo; el primero lleva tablas cruzadas. */
   zoc?: number; huecos?: [number, number, number, number][];
   porton?: 'no' | 'madera' | 'verde' | 'gris' | 'arco'; porton_en?: [number, number]; porton_w?: number; porton_h?: number;

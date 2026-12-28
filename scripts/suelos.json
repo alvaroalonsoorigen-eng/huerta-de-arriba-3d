@@ -84,7 +84,7 @@
   {"ref": "huerto de La Calleja", "t": "huerto", "p": [-123.1, -114.4, -118.1, -114.4, -118.1, -109.3, -123.1, -109.1], "n": "Huerto con bancales: fotos aéreas del IGN de 2009, 2020 y 2023", "eje": [1, 0.05]},
   {"ref": "prado de La Calleja", "t": "prado", "p": [-95.9, -128.6, -93.4, -128.4, -80.6, -92.2, -90, -93.4, -98, -94.8, -112.5, -97.4, -113.4, -101.8, -108.8, -105.7, -97.9, -124.5], "n": "Hierba: fotos aéreas del IGN de 2020 y 2023"},
   {"ref": "3229502", "t": "prado", "p": [-51.4, -44.6, -55.1, -45.1, -52.6, -60.2, -49.3, -60.6], "n": "Franja verde pegada a la casa: fotos aéreas del IGN de 2009 a 2023 y linde del Catastro", "sobre": 0.17, "roto": 1},
-  {"ref": "3228501", "t": "prado", "p": [-58.7, 48.5, -52.7, 45.4, -50.9, 48.7, -46.3, 56.8, -46, 59.6, -50.1, 61.8, -52.2, 61.2, -62.3, 50.6], "n": "Huerto de hierba: fotos aéreas del IGN de 2009 a 2023"},
+  {"ref": "3228501", "t": "prado", "p": [-64, 46.8, -60.9, 45.1, -58.8, 48.5, -52.7, 45.4, -50.9, 48.7, -46, 57.9, -51.4, 60.3, -61.5, 49.4], "n": "Huerto de hierba: fotos aéreas del IGN de 2009 a 2023"},
   {"ref": "09176A00701699", "t": "tierra", "p": [-101.6, 45.6, -98.2, 41.6, -88.4, 46.2, -91.9, 53.2, -101.3, 48.2], "n": "Tierra removida: foto aérea del IGN de 2023"},
   {"ref": "3427403", "t": "prado", "p": [84.8, 131.8, 105.7, 141.5, 104.2, 144.1, 102.7, 143.2, 101.5, 144.6, 93, 140.3, 89, 146.1, 89.2, 148.4, 75.6, 141.2, 77.2, 139.7, 81.1, 135.6], "n": "Césped del jardín: fotos aéreas del IGN de 2009 a 2023", "sobre": 0.16},
   {"ref": "3328909", "t": "solar", "p": [50.4, 134.1, 59, 126.6, 59, 138.8], "n": "Suelo claro: foto aérea del IGN de 2023"},

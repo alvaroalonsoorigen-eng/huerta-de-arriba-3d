@@ -72,6 +72,7 @@ function tapia(m: Malla, suelo: (x: number, z: number) => number, pts: [number, 
   if (remate === 'teja') matiz(TEJA, azar(id + 't'), 0.08, cRem);
   else if (remate === 'piedras') matiz('#8f8068', azar(id + 't'), 0.05, cRem);
   else cRem.copy(cMuro).offsetHSL(0, -0.03, 0.06);
+  if (tt.cr) cRem.set(tt.cr); // color propio de la losa, visto en foto
   let porton = -1;
   const pc = tt.porton && tt.porton !== 'no' ? PORTONES[tt.porton] : MADERA;
   if (tt.porton && tt.porton !== 'no' && total > 2.2) {

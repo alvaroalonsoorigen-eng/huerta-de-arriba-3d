@@ -1,5 +1,6 @@
 /** Los cuatro puntos en máximo detalle: cruce del Puente Jarrín, calle Real, camino de la ermita y plaza La Fuente.
  *  Situado con Street View (marzo de 2025), fotos de visitantes y ortofoto del IGN. Todo está medido a ojo sobre esas imágenes. */
+import { jardin58 } from './trasera58';
 import { ACERAS, firme as firmeCalle, SANTA_MARIA } from './calles';
 import { Color, ShapeUtils, SRGBColorSpace, Vector2 } from 'three';
 import { alturaTerreno, azar, type Datos } from '../datos';
@@ -253,7 +254,8 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     for (let k = 0; k < 60; k++) { const x = -31.4 + 4 * azar(k * 3 + 2), z = 77 + 2.8 * azar(k * 7 + 5); if (dentroDe(x, z, [[-31.4, 77.2], [-29.4, 79.8], [-27.7, 79.1], [-29.3, 76.6]])) junco(x, z, 0.1 + 0.14 * azar(k), ['#5b7038', '#83904f'][k % 2], suelo(x, z) + FIRME + 0.05); }
     firme([[-29.3, 80.2], [-26, 83.2], [-25.4, 82.7], [-27.2, 79.4]], FIRME + 0.02, MAT.hormigon, '#a8a194', 1);
     // Acera de cemento oscuro al pie del medianil del 47, con su bordillo.
-    acera([[-57, 56.6], [-51.55, 62.85], [-46.15, 71.05], [-45.6, 71]], [[-55.4, 55.4], [-50.1, 61.9], [-44.7, 70.1], [-44.6, 70.05]], '#77736b');
+    firme([[-45.7, 58.15], [-51.35, 60.5], [-50.3, 61.75], [-46.1, 59.75], [-41.9, 57.6], [-41.7, 56.2]], FIRME, MAT.hormigon, '#8d887e', 1, false); // callejón abierto entre la tapia y la casa rosada
+    acera([[-62.2, 51.05], [-57, 56.6], [-51.55, 62.85], [-46.15, 71.05], [-45.6, 71]], [[-61.0, 49.95], [-55.8, 55.65], [-50.1, 61.9], [-44.7, 70.1], [-44.6, 70.05]], '#77736b');
     acera([[-45.6, 71], [-40.3, 68.4], [-36.7, 66.3], [-30.95, 63.4]], [[-44.7, 70.1], [-39.9, 67.6], [-36.4, 65.6], [-31.1, 62.9]]);
     // Puente sobre el Tejero.
     for (const [a, b] of [[[-50.9, 89.7], [-45.5, 84.9]], [[-38.5, 91.6], [-44.3, 95.4]]] as [P2, P2][]) {
@@ -285,8 +287,9 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     paso(-43.4, 70.6, [-41, 84]); paso(-51.6, 90, [-46, 91]); paso(-56.2, 100.3, cam);
     // Flecha a Huerta de Abajo pegada a la esquina del 47, resalto, y panel visto solo por detrás.
     patas(-46, 69.4, [-54.4, 74.9], 1.95); direccion(-46, 69.4, [-54.4, 74.9], 1.5, 'HUERTA', 'DE ABAJO', '', true);
-    { const x = -56.6, z = 56.2, P = hacia(x, z, [-51, 66]), y = suelo(x, z) + 1.95; palo(x, z, 2.7); m.con(MAT.plastico, () => { dorso(P, [[-0.42, y], [0.42, y], [0, y + 0.73]]); poli(P, [[-0.42, y], [0.42, y], [0, y + 0.73]], 0.045, '#c9242c'); poli(P, [[-0.28, y + 0.085], [0.28, y + 0.085], [0, y + 0.57]], 0.05, '#f3f2ee'); poli(P, [[-0.17, y + 0.13], [0.17, y + 0.13], [0.07, y + 0.21], [0, y + 0.235], [-0.07, y + 0.21]], 0.054, NEGRO); }); }
+    { const x = -56.1, z = 55.85, P = hacia(x, z, [-51, 66]), y = suelo(x, z) + 1.95; palo(x, z, 2.7); m.con(MAT.plastico, () => { dorso(P, [[-0.42, y], [0.42, y], [0, y + 0.73]]); poli(P, [[-0.42, y], [0.42, y], [0, y + 0.73]], 0.045, '#c9242c'); poli(P, [[-0.28, y + 0.085], [0.28, y + 0.085], [0, y + 0.57]], 0.05, '#f3f2ee'); poli(P, [[-0.17, y + 0.13], [0.17, y + 0.13], [0.07, y + 0.21], [0, y + 0.235], [-0.07, y + 0.21]], 0.054, NEGRO); }); }
     { const x = -54.6, z = 71.4, P = hacia(x, z, [-44, 78]), y = suelo(x, z) + 1.85; palo(x, z, 2.5, 0.08); caja(P, -0.3, 0.3, y, y + 0.6, -0.09, -0.05, '#a9adaf', MAT.metal); for (const h of [0.15, 0.42]) caja(P, -0.3, 0.3, y + h, y + h + 0.04, -0.05, -0.03, '#8e9396', MAT.metal); }
+    jardin58(m, suelo, segs, FIRME);
     brazo(frente([-50.1, 61.9], [-44.7, 70.1]), 0.5, suelo(-51, 62.6) + 6.1);
     { const x = -36.2, z = 90.1, P = hacia(x, z, [-44, 92.2]), y = suelo(x, z) + 2.15; palo(x, z, 2.5); m.con(MAT.plastico, () => { const o = (e: number): P2[] => Array.from({ length: 8 }, (_, k) => [Math.cos((k + 0.5) * Math.PI / 4) * e, y + Math.sin((k + 0.5) * Math.PI / 4) * e]); dorso(P, o(0.34)); poli(P, o(0.34), 0.045, '#f1efea'); poli(P, o(0.31), 0.05, '#c3242b'); }); texto(P, 'STOP', 0, y - 0.09, 0.18, 0.055, '#f4f2ee'); }
     { const x = -30.95, z = 76.45; palo(x, z, 3.1); const P = hacia(x, z, cam), y = suelo(x, z); m.con(MAT.plastico, () => { dorso(P, [[-0.45, y + 2.35], [0.45, y + 2.35], [0, y + 3.13]]); poli(P, [[-0.45, y + 2.35], [0.45, y + 2.35], [0, y + 3.13]], 0.045, '#c9242c'); poli(P, [[-0.3, y + 2.44], [0.3, y + 2.44], [0, y + 2.96]], 0.05, '#f3f2ee'); for (const k of [-1, 1]) poli(P, [[k * 0.13, y + 2.48], [k * 0.09, y + 2.48], [k * 0.05, y + 2.62], [k * 0.05, y + 2.76], [k * 0.08, y + 2.76], [k * 0.08, y + 2.63]], 0.054, NEGRO); });
@@ -345,7 +348,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     firme([[-130.49, -36.42], [-128.46, -34.14], [-125.86, -36.16], [-126.06, -39.85]], FIRME - 0.012, MAT.hormigon, '#a8a194', 1, false);
     // Boca de la rampa del parque: la rigola pasa de largo, asfalto a un lado y el cemento de la rampa al otro (aéreas de 2020 y 2023). Antes la punta de la rampa asomaba suelta en la calzada.
     firme([[-73.4, 41.3], [-65.4, 52.4], [-63.1, 50.8], [-71.25, 39.5]], FIRME - 0.006, MAT.asfalto, '#6f6d6a', 1, false);
-    firme([[-70.84, 39.18], [-62.75, 50.5], [-62, 48.6], [-64.2, 42.9], [-65.1, 41], [-68.68, 37.5]], FIRME - 0.006, MAT.hormigon, '#b3aea3', 1, false);
+    firme([[-70.84, 39.18], [-62.75, 50.5], [-61.5, 49.4], [-64.05, 46.75], [-60.8, 45], [-64.2, 42.9], [-65.1, 41], [-68.68, 37.5]], FIRME - 0.006, MAT.hormigon, '#b3aea3', 1, false);
     firme([[-71.25, 39.5], [-63.1, 50.8], [-62.75, 50.5], [-70.84, 39.18]], FIRME + 0.012, MAT.hormigon, '#c3bfb4', 1, false);
     // Carretera junto a la residencia y las escuelas: rigola clara al borde del asfalto y acera de cemento hasta las verjas (fotos del Catastro de 3229201 a 3229203 y aéreas del IGN de 2020 y 2023).
     for (const r of [[[-128.4, -34.25], [-108.92, -9.11], [-89.93, 15.39], [-71.25, 39.5], [-70.84, 39.18], [-89.52, 15.07], [-108.51, -9.43], [-127.99, -34.57]], [[-153.73, -68.3], [-145.39, -57.06], [-131.57, -38.42], [-131.16, -38.73], [-144.97, -57.37], [-153.31, -68.61]]] as P2[][]) firme(r, FIRME + 0.012, MAT.hormigon, '#c3bfb4', 1, false);
