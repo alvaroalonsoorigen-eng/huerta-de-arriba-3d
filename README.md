@@ -1,8 +1,10 @@
-# Huerta de Arriba 3D
+# Huerta de Arriba en 3D (Huerta de Arriba 3D)
 
 Paseo virtual en 3D por Huerta de Arriba (Sierra de la Demanda, Burgos), desde el navegador del móvil o del ordenador.
 
 **Pruébalo:** https://alvaroalonsoorigen-eng.github.io/huerta-de-arriba-3d/
+
+**Guía:** [qué ver en Huerta de Arriba](https://alvaroalonsoorigen-eng.github.io/huerta-de-arriba-3d/que-ver-en-huerta-de-arriba/)
 
 ![Ayuntamiento de Huerta de Arriba en 3D](public/og.jpg)
 

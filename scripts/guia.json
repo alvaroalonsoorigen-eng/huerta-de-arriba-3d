@@ -151,8 +151,12 @@
    "El Ayuntamiento sitúa en 1045 el primer manuscrito que la menciona, con el nombre de Orta Superiora. Hay restos mucho más antiguos: en 1927 aparecieron armas, herramientas y adornos de la Edad del Bronce, de entre los años 1000 y 900 antes de Cristo."
   ],
   [
-   "¿Se puede visitar Huerta de Arriba por internet?",
-   "Sí. Huerta de Arriba 3D permite recorrer sus calles a pie y verlas desde el aire, gratis y sin instalar nada."
+   "¿Cómo se ve Huerta de Arriba en 3D?",
+   "Entra en Huerta de Arriba 3D desde el navegador y pulsa «Entrar en el pueblo». Puedes andar por las calles, mirar alrededor, ver el pueblo desde el aire y elegir dónde bajar. Es gratis y no hay que instalar nada."
+  ],
+  [
+   "¿Qué se puede visitar en el paseo virtual?",
+   "La iglesia de San Martín Obispo, las ermitas de Santa María y San Vitores, el Ayuntamiento y la calle Real, el Puente Jarrín y el río Tejero, la plaza La Fuente, las calles Mayor y Sebastianas, el campo de fútbol y el cementerio."
   ],
   [
    "¿Es una web oficial?",
@@ -257,5 +261,55 @@
    "84 km"
   ]
  ],
- "comarca": "Sierra de la Demanda, Burgos"
+ "comarca": "Sierra de la Demanda, Burgos",
+ "autor": {
+  "@type": "Person",
+  "@id": "https://alvaroalonsoorigen-eng.github.io/#alvaro-alonso",
+  "name": "Álvaro Alonso Candial",
+  "url": "https://www.linkedin.com/in/alvaroalonso227",
+  "sameAs": [
+   "https://www.linkedin.com/in/alvaroalonso227",
+   "https://github.com/alvaroalonsoorigen-eng"
+  ]
+ },
+ "seo": {
+  "titulo": "Huerta de Arriba en 3D: paseo virtual por el pueblo (Burgos)",
+  "h1": "Huerta de Arriba en 3D: un paseo virtual por el pueblo, en Burgos",
+  "descripcion": "Huerta de Arriba en 3D: pasea a pie por el pueblo desde el móvil o el ordenador y visita la iglesia, el Ayuntamiento y las ermitas. Gratis y sin instalar.",
+  "publicado": "2026-12-24"
+ },
+ "proyecto": {
+  "id": "huerta-de-arriba-en-3d",
+  "h": "Huerta de Arriba en 3D: así es el paseo virtual",
+  "t": [
+   "Huerta de Arriba 3D es un paseo virtual gratuito por Huerta de Arriba (Burgos). Se recorre a pie, a la altura de los ojos, o se ve desde el aire, en el navegador del móvil o del ordenador y sin instalar nada.",
+   "Las plantas de los edificios son las del Catastro, y las alturas y el relieve salen del Instituto Geográfico Nacional. Los materiales, colores, puertas y ventanas se han leído en fotos del Catastro y en vistas de calle de 2025. Los lados que no salen en ninguna imagen se dejan sin huecos."
+  ],
+  "ficha": [
+   [
+    "Qué es",
+    "Recreación en 3D del pueblo, para recorrer a pie"
+   ],
+   [
+    "Precio",
+    "Gratis, sin registro"
+   ],
+   [
+    "Funciona en",
+    "Navegador de móvil, tableta y ordenador"
+   ],
+   [
+    "Publicado",
+    "24 de diciembre de 2026"
+   ],
+   [
+    "Autor",
+    "Álvaro Alonso Candial"
+   ],
+   [
+    "Datos",
+    "Catastro, Instituto Geográfico Nacional y OpenStreetMap"
+   ]
+  ]
+ }
 }
