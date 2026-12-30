@@ -43,7 +43,7 @@ export function puestos(d: Datos): number[][] {
   // Entre caballones no crecen matojos: la tierra está trabajada.
   const labor = (d.parcelas?.suelos ?? []).filter((s) => s.t === 'huerto' || s.t === 'labrado').map((s) => s.p);
   const out: number[][] = [];
-  const paso = 2.5, limpio: number[][] = [[-338, 140, -212, 226], [-161, 253, -126, 286], [-64, 66, -26, 99], [-215, -171, -196, -151]];
+  const paso = 2.5, limpio: number[][] = [[-338, 140, -212, 226], [-161, 253, -126, 286], [-64, 66, -26, 99], [-215, -171, -196, -151], [-128.5, -167.5, -110.8, -151.4]];
   for (let z = r.z0 + 1; z < r.z0 + (r.nz - 2) * r.paso; z += paso) for (let x = r.x0 + 1; x < r.x0 + (r.nx - 2) * r.paso; x += paso) {
     if (limpio.some(([a, b, c, e]) => x > a && x < c && z > b && z < e)) continue;
     const jx = x + (azar(x * 7.1 + z) - 0.5) * paso, jz = z + (azar(x + z * 3.3) - 0.5) * paso;

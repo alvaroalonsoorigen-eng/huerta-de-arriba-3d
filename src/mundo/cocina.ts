@@ -2,6 +2,7 @@
 import type { BufferGeometry } from 'three';
 import { alturaSuelo, azar, dentro, registrarSuelo, suelosExtra, type Datos } from '../datos';
 import { SOLERAS } from './vertice';
+import { sueloCalleja2 } from './calleja2';
 import { mallaCalles } from './calles';
 import { HUECOS, mallaEdificios } from './edificios';
 import { mallaMobiliario } from './mobiliario';
@@ -22,7 +23,7 @@ export const LADO = 96, FINO = 32;
 
 
 export function cocer(d: Datos, aviso: (t: string) => void) {
-  suelosPropios(d); sueloCampo(d);
+  suelosPropios(d); sueloCampo(d); sueloCalleja2(d);
   const suelo = (x: number, z: number) => alturaSuelo(d, x, z);
   mallaUrbano(d, suelo); // primera pasada: deja apuntadas las aceras para que los umbrales queden por encima
   const ed = mallaEdificios(d.edificios, suelo, d), tap = mallaTapias(d, suelo), urb = mallaUrbano(d, suelo), mob = mallaMobiliario(d, suelo), par = mallaParcelas(d, suelo);

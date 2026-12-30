@@ -11,6 +11,7 @@ import { PIZARRA } from './kit';
 import { ACERAS, firme, INTACTAS, laminaPrevia } from './calles';
 import { limpia, plano } from './lamina';
 import { esMonumento, mallaMonumentos } from './monumentos';
+import { esCalleja2 } from './calleja2';
 import { SITIOS } from './numeros';
 import { antena, arcoRebajado, pintarForja, elegirCochera, balconR, cables, contador, placa, portonR, puertaR, recercado, reja, teja, ventanaR, type Hueco } from './carpinteria';
 
@@ -271,7 +272,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
   PASOS.push(...pasos);
   const paso = cortePaso;
   eds.forEach((e, idx) => {
-    if (esMonumento(e.id)) return;
+    if (esMonumento(e.id) || esCalleja2(e.id)) return;
     const ext = pares(e.p);
     if (ext.length < 3) return;
     const huecos = (e.huecos ?? []).map(pares).filter((h) => h.length >= 3);
