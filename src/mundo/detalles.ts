@@ -257,9 +257,9 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     firme([[-29.3, 80.2], [-26, 83.2], [-25.4, 82.7], [-27.2, 79.4]], FIRME + 0.02, MAT.hormigon, '#a8a194', 1);
     // Acera de cemento oscuro al pie del medianil del 47, con su bordillo.
     firme([[-45.7, 58.1], [-51.55, 60.4], [-51.9, 60.6], [-50.75, 61.95], [-50.1, 61.9], [-46.1, 59.78], [-41.9, 57.6], [-38, 55.6], [-38, 54.25], [-41.7, 56.15]], FIRME + 0.006, MAT.hormigon, '#6f6b62', 1, false); // callejón abierto entre la tapia y la casa rosada
-    acera([[-62.2, 51.05], [-57, 56.6], [-51.55, 62.85], [-46.15, 71.05], [-45.6, 71]], [[-61.0, 49.95], [-55.8, 55.65], [-50.1, 61.9], [-44.7, 70.1], [-44.6, 70.05]], '#77736b');
+    acera([[-62.2, 51.05], [-57, 56.6], [-51.55, 62.85], [-46.15, 71.05], [-45.6, 71]], [[-61.0, 49.95], [-55.8, 55.65], [-50.1, 61.9], [-43.1, 69.26], [-43, 69.2]], '#77736b');
     // Una sola acera que dobla la esquina del 21 sin cortarse.
-    acera([[-45.6, 71], [-40.3, 68.4], [-36.7, 66.3], [-30.8, 63.3], [-30.3, 62.98], [-30.17, 62.68], [-35.91, 54.16], [-35.86, 54.1], [-31.2, 51.8]], [[-44.7, 70.1], [-39.9, 67.6], [-36.4, 65.6], [-31.2, 62.95], [-31.11, 62.9], [-31.13, 62.85], [-36.6, 54.8], [-37.3, 53.85], [-31.6, 51]]);
+    acera([[-45.6, 71], [-40.3, 68.4], [-36.7, 66.3], [-30.8, 63.3], [-30.3, 62.98], [-30.17, 62.68], [-35.91, 54.16], [-35.86, 54.1], [-31.2, 51.8]], [[-43.1, 69.26], [-39.9, 67.6], [-36.4, 65.6], [-31.2, 62.95], [-31.11, 62.9], [-31.13, 62.85], [-36.6, 54.8], [-37.3, 53.85], [-31.6, 51]]);
     // Puente sobre el Tejero.
     for (const [a, b] of [[[-50.9, 89.7], [-45.5, 84.9]], [[-38.5, 91.6], [-44.3, 95.4]]] as [P2, P2][]) {
       barandilla([a, b], '#a4acb0', 1, 0, 0.13);
@@ -293,7 +293,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     { const x = -56.1, z = 55.85, P = hacia(x, z, [-51, 66]), y = suelo(x, z) + 1.95; palo(x, z, 2.7); m.con(MAT.plastico, () => { dorso(P, [[-0.42, y], [0.42, y], [0, y + 0.73]]); poli(P, [[-0.42, y], [0.42, y], [0, y + 0.73]], 0.045, '#c9242c'); poli(P, [[-0.28, y + 0.085], [0.28, y + 0.085], [0, y + 0.57]], 0.05, '#f3f2ee'); poli(P, [[-0.17, y + 0.13], [0.17, y + 0.13], [0.07, y + 0.21], [0, y + 0.235], [-0.07, y + 0.21]], 0.054, NEGRO); }); }
     { const x = -54.6, z = 71.4, P = hacia(x, z, [-44, 78]), y = suelo(x, z) + 1.85; palo(x, z, 2.5, 0.08); caja(P, -0.3, 0.3, y, y + 0.6, -0.09, -0.05, '#a9adaf', MAT.metal); for (const h of [0.15, 0.42]) caja(P, -0.3, 0.3, y + h, y + h + 0.04, -0.05, -0.03, '#8e9396', MAT.metal); }
     jardin58(m, suelo, segs, FIRME); entorno58(m, suelo, segs, FIRME);
-    brazo(frente([-50.1, 61.9], [-44.7, 70.1]), 0.5, suelo(-51, 62.6) + 6.1);
+    brazo(frente([-50.1, 61.9], [-43.1, 69.26]), 0.5, suelo(-51, 62.6) + 5.35);
     { const x = -36.2, z = 90.1, P = hacia(x, z, [-44, 92.2]), y = suelo(x, z) + 2.15; palo(x, z, 2.5); m.con(MAT.plastico, () => { const o = (e: number): P2[] => Array.from({ length: 8 }, (_, k) => [Math.cos((k + 0.5) * Math.PI / 4) * e, y + Math.sin((k + 0.5) * Math.PI / 4) * e]); dorso(P, o(0.34)); poli(P, o(0.34), 0.045, '#f1efea'); poli(P, o(0.31), 0.05, '#c3242b'); }); texto(P, 'STOP', 0, y - 0.09, 0.18, 0.055, '#f4f2ee'); }
     { const x = -30.95, z = 76.45; palo(x, z, 3.1); const P = hacia(x, z, cam), y = suelo(x, z); m.con(MAT.plastico, () => { dorso(P, [[-0.45, y + 2.35], [0.45, y + 2.35], [0, y + 3.13]]); poli(P, [[-0.45, y + 2.35], [0.45, y + 2.35], [0, y + 3.13]], 0.045, '#c9242c'); poli(P, [[-0.3, y + 2.44], [0.3, y + 2.44], [0, y + 2.96]], 0.05, '#f3f2ee'); for (const k of [-1, 1]) poli(P, [[k * 0.13, y + 2.48], [k * 0.09, y + 2.48], [k * 0.05, y + 2.62], [k * 0.05, y + 2.76], [k * 0.08, y + 2.76], [k * 0.08, y + 2.63]], 0.054, NEGRO); });
       redonda(P, y + 1.98, 0.31, '#f3f2ee'); m.con(MAT.plastico, () => { P.plano(m, -0.17, 0.05, y + 1.94, y + 2.07, 0.058, NEGRO); P.plano(m, 0.07, 0.15, y + 1.94, y + 2.03, 0.058, NEGRO); disco(P, -0.1, y + 1.92, 0.028, 0.06, NEGRO, 10); disco(P, 0.1, y + 1.92, 0.028, 0.06, NEGRO, 10); }); }
@@ -304,7 +304,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     farola(-8.9, 92.4, [-14, 88], 8, false); farola(-51.2, 99.7, [-49, 93], 7.5, true); farola(-70.4, 102.8, [-68, 97], 7, false); farola(-3.4, 95.6, [-8, 92], 7.5, true);
     // Tendidos vistos en Street View: entre los dos postes, del poste a la casa blanca y de la casa de la escalera a la del 47.
     { const W: V3 = [-51.2, suelo(-51.2, 99.7) + 7.2, 99.7], E: V3 = [-8.9, suelo(-8.9, 92.4) + 7.7, 92.4], y1 = suelo(-40.5, 69), y2 = cotaOriginal(-47.4, 80.8) + 6.15, y3 = suelo(-51, 62.6);
-      cable(W, E, 1.1); for (const k of [0, 1]) cable([E[0], E[1] - k * 0.25, E[2]], [-39.92, y1 + 5.7 - k * 0.2, 67.62], 0.7 + k * 0.15); const F = frente([-50.1, 61.9], [-44.7, 70.1]);
+      cable(W, E, 1.1); for (const k of [0, 1]) cable([E[0], E[1] - k * 0.25, E[2]], [-39.92, y1 + 5.2 - k * 0.2, 67.62], 0.7 + k * 0.15); const F = frente([-50.1, 61.9], [-43.1, 69.26]);
       for (const k of [0, 1, 2]) cable([-48.44, y2 - k * 0.12, 78.42], F.en(1.7 + k * 0.1, y3 + 5.75 - k * 0.1, 0.03), 0.22 + k * 0.05, 0.013); }
     // Frontón verde: frontis y pared izquierda. Situado con la foto aérea; la altura es estimada.
     { const y = suelo(-62, 138); for (const [a, b] of [[[-69.5, 133.5], [-63.2, 125.4]], [[-52, 151.6], [-69.5, 133.5]]] as [P2, P2][]) { const P = frente(a, b); m.con(MAT.enfoscado, () => { P.caja(m, 0, P.L, y - 1.5, y + 8, -0.5, 0, '#3f7a52'); P.caja(m, -0.05, P.L + 0.05, y + 8, y + 8.12, -0.55, 0.05, '#8d9a8c'); }); segs.push([...a, ...b]); } }
