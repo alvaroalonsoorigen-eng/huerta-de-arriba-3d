@@ -1,6 +1,7 @@
 /** Entrada de Huerta por la carretera del sudeste, casita de madera frente a Carretera 9 y alambrada del muro de la calle de Canales.
  *  Planta de la foto aérea del IGN (PNOA); formas, colores y textos de Street View (marzo de 2025). Alturas estimadas en esas fotos.
  *  Lo que no se lee en la foto no se dibuja: el texto de los tres carteles del muro de piedra queda en blanco. */
+import { senales } from './senales';
 import { ShapeUtils, Vector2 } from 'three';
 import { azar } from '../datos';
 import type { Segmento } from './edificios';
@@ -24,7 +25,7 @@ export type Util = {
 const ARRIBA: V3 = [0, 1, 0], NEGRO = '#1f2226', GRIS = '#a3a8ab', ROJO = '#b8302c', BLANCO = '#f1f0ea', PARDO = '#a69984';
 
 export function entradaPueblo(suelo: (x: number, z: number) => number, m: Malla, segs: Segmento[], u: Util) {
-  const { hacia, frente, texto, disco, poli, dorso, palo, cable } = u;
+  const { hacia, frente, texto, poli, dorso, palo, cable } = u;
   const T = (l: V3[], r: number, c: string, n = 6) => m.con(MAT.metal, () => tubo(m, l, r, c, n));
   const cruz = (x: number, z: number, r = 0.12) => segs.push([x - r, z, x + r, z], [x, z - r, x, z + r]);
 
@@ -74,11 +75,8 @@ export function entradaPueblo(suelo: (x: number, z: number) => number, m: Malla,
   cartel(205.55, 215.35, [203.4, 223.5], 1.5, ROJO, [-0.42, 0.42], false);
   cartel(208.7, 241.4, [204.3, 224], 1.2, NEGRO, [0.02], true);
   /** Triángulo de peligro. Solo lleva dibujo cuando se lee en la foto. */
-  const triangulo = (x: number, z: number, h: P2, alto: number, peaton: boolean) => {
-    palo(x, z, alto + 0.55); const P = hacia(x, z, h), g = suelo(x, z) + alto, t = (r: number): P2[] => [[-0.39 * r, g + 0.225 - 0.225 * r], [0.39 * r, g + 0.225 - 0.225 * r], [0, g + 0.225 + 0.45 * r]];
-    m.con(MAT.plastico, () => { dorso(P, t(1)); poli(P, t(1), 0.05, ROJO); poli(P, t(0.76), 0.054, BLANCO); if (!peaton) return;
-      disco(P, 0.01, g + 0.4, 0.028, 0.058, NEGRO, 10); for (const q of [[[-0.03, 0.365], [0.04, 0.365], [0.03, 0.24], [-0.03, 0.24]], [[-0.03, 0.25], [0.005, 0.25], [-0.07, 0.1], [-0.105, 0.1]], [[0, 0.25], [0.03, 0.25], [0.1, 0.1], [0.065, 0.1]], [[0.03, 0.36], [0.1, 0.27], [0.085, 0.255], [0.02, 0.32]], [[-0.03, 0.36], [-0.1, 0.28], [-0.085, 0.265], [-0.02, 0.32]]] as P2[][]) poli(P, q.map(([a, b]): P2 => [a, g + b]), 0.058, NEGRO); });
-  };
+  const { peligro, peatones } = senales({ m, suelo, palo, hacia, dorso });
+  const triangulo = (x: number, z: number, h: P2, alto: number, peaton: boolean) => { palo(x, z, alto + 0.6); const P = hacia(x, z, h), g = suelo(x, z) + alto; if (peaton) peatones(P, g, 0.39); else peligro(P, g, 0.39); };
   triangulo(195.1, 209.3, [203.7, 224], 1.45, true); triangulo(154.0, 192.6, [109.1, 167], 1.35, false);
   // Hito amarillo y negro de la cuneta.
   { const x = 185.4, z = 199.2, y = suelo(x, z); m.con(MAT.plastico, () => { for (const [a, b, c] of [[-0.2, 0.5, '#d9a62c'], [0.5, 0.68, NEGRO], [0.68, 0.85, '#d9a62c']] as [number, number, string][]) tubo(m, [[x, y + a, z], [x, y + b, z]], 0.055, c, 8); }); cruz(x, z, 0.06); }

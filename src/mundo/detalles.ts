@@ -22,6 +22,7 @@ import { RAMPA17, rampa17 } from './tanda2';
 import { LABRADA, Plano, tono, tubo } from './mon/taller';
 import { parque } from './parque';
 import { entradaPueblo } from './entradapueblo';
+import { senales } from './senales';
 import { orilla } from './orilla';
 import { ARBOL_CEMENTERIO, cementerio } from './cementerio';
 import { PELDAÑOS } from './mon/plaza';
@@ -134,22 +135,9 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     if (km) texto(P, km, (a - 0.29) * k, b + (via ? 0.2 : H / 2) - 0.065, 0.13, 0.041, NEGRO);
   };
   const patas = (x: number, z: number, cam: P2, h: number, s = 0.45) => { const P = hacia(x, z, cam); for (const q of [-s, s]) { const [a, , b] = P.en(q, 0, -0.075); palo(a, b, h, 0.07); } };
-  /** Contorno con las esquinas redondeadas. */
-  const romo = (q: P2[], r: number, n = 5): P2[] => q.flatMap((v, k) => { const a = q[(k + q.length - 1) % q.length], b = q[(k + 1) % q.length], la = Math.hypot(a[0] - v[0], a[1] - v[1]), lb = Math.hypot(b[0] - v[0], b[1] - v[1]), A: P2 = [v[0] + ((a[0] - v[0]) / la) * r, v[1] + ((a[1] - v[1]) / la) * r], B: P2 = [v[0] + ((b[0] - v[0]) / lb) * r, v[1] + ((b[1] - v[1]) / lb) * r]; return Array.from({ length: n + 1 }, (_, i): P2 => { const t = i / n, u = 1 - t; return [u * u * A[0] + 2 * u * t * v[0] + t * t * B[0], u * u * A[1] + 2 * u * t * v[1] + t * t * B[1]]; }); });
-  /** Chapa de señal: dorso gris, canto doblado y dos abrazaderas al poste. */
-  const chapa = (P: Pared, q: P2[], y0: number, y1: number) => { dorso(P, q, 0.034); m.con(MAT.metal, () => { q.forEach((a, k) => { const b = q[(k + 1) % q.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = (b[1] - a[1]) / l, v = -(b[0] - a[0]) / l; m.quad(P.en(a[0], a[1], 0.034), P.en(b[0], b[1], 0.034), P.en(b[0], b[1], 0.05), P.en(a[0], a[1], 0.05), '#b9bdbf', [P.ux * u, v, P.uz * u]); }); for (const y of [y0, y1]) { P.caja(m, -0.055, 0.055, y - 0.018, y + 0.018, -0.045, 0.034, '#8b9093'); for (const s of [-0.045, 0.045]) P.caja(m, s - 0.007, s + 0.007, y - 0.007, y + 0.007, -0.055, -0.045, '#5f6467'); } }); };
-  /** Señal azul de paso de peatones (S-13), copiada de la de la esquina del 17: borde blanco, triángulo, peatón, cebra y franja azul. */
-  const paso = (x: number, z: number, cam: P2, h = 2.3) => { palo(x, z, h + 0.27); const P = hacia(x, z, cam), y = suelo(x, z) + h, f = (l: P2[]): P2[] => l.map(([a, b]) => [(a - 298) * 0.00138, y + (333 - b) * 0.00138]), cu = (r: number): P2[] => [[-r, y - r], [r, y - r], [r, y + r], [-r, y + r]], T = '#17171a';
-    chapa(P, romo(cu(0.3), 0.035), y - 0.17, y + 0.17);
-    m.con(MAT.plastico, () => { poli(P, romo(cu(0.3), 0.035), 0.05, '#eeeeea'); poli(P, romo(cu(0.275), 0.022), 0.054, '#1f4fb4'); poli(P, [[-0.275, y - 0.2], [0.275, y - 0.2], [0.275, y - 0.186], [0.012, y + 0.29], [-0.012, y + 0.29], [-0.275, y - 0.186]], 0.058, '#eeeeea');
-      disco(P, 0.002, y + 0.177, 0.027, 0.062, T, 16);
-      // Peatón de una pieza: brazo atrás, brazo adelante y zancada abierta.
-      poli(P, romo(f([[286, 236], [318, 236], [342, 258], [361, 284], [360, 319], [346, 319], [343, 293], [324, 278], [322, 325], [336, 362], [352, 418], [332, 422], [316, 380], [300, 350], [284, 384], [262, 424], [242, 416], [262, 376], [280, 330], [282, 284], [240, 326], [228, 316], [262, 272]]), 0.006, 2), 0.062, T);
-      for (const [a, b, w] of [[177, 152, 12], [213, 197, 13], [262, 240, 16], [287, 275, 14], [318, 324, 14], [343, 358, 16], [391, 404, 13], [427, 449, 12]]) poli(P, f([[a - w / 2, 394], [a + w / 2, 394], [b + w / 2, 460], [b - w / 2, 460]]), 0.062, T); }); };
-  /** Triángulo de peligro: chapa de puntas redondeadas, orla roja y fondo blanco. */
-  const peligro = (P: Pared, y: number, a: number) => { const H = a * 1.732, t = (e: number): P2[] => [[-a + e * 1.732, y + e], [a - e * 1.732, y + e], [0, y + H - 2 * e]]; chapa(P, romo(t(0), 0.06), y + 0.1, y + H * 0.55); m.con(MAT.plastico, () => { poli(P, romo(t(0), 0.06), 0.05, '#eeeeea'); poli(P, romo(t(0.008), 0.055), 0.054, '#c8202e'); poli(P, romo(t(0.075), 0.02), 0.058, '#f1f1ed'); }); };
   /** Reverso gris de chapa: se ve por detrás en cualquier señal. */
   const dorso = (P: Pared, q: P2[], d = 0.036) => m.con(MAT.metal, () => { const Q = { ...P, nx: -P.nx, nz: -P.nz, en: (a: number, b: number, e: number) => P.en(a, b, e) } as Pared; poli(Q, q, d, '#a5a9ab'); });
+  const { paso, peligro, resalto } = senales({ m, suelo, palo, hacia, dorso, segs });
   const redonda = (P: Pared, y: number, r: number, fondo: string) => m.con(MAT.plastico, () => { dorso(P, Array.from({ length: 24 }, (_, k): P2 => [Math.cos((k / 24) * Math.PI * 2) * r, y + Math.sin((k / 24) * Math.PI * 2) * r])); disco(P, 0, y, r, 0.05, '#c9242c'); disco(P, 0, y, r * 0.8, 0.054, fondo); });
   /** Barandilla de barrotes con pilastras de hormigón. */
   const barandilla = (l: P2[], c: string, h = 1, pil = 0, pasoB = 0.13) => { for (let k = 0; k + 1 < l.length; k++) { const P = frente(l[k], l[k + 1]), g = (s: number) => { const [x, , z] = P.en(s, 0, 0); return suelo(x, z) + FIRME + (pil ? 0.18 : 0); }, n = Math.max(1, Math.round(P.L / 2.6));
@@ -300,11 +288,11 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     patas(-46.1, 78.95, cam, 1.86, 0.4); direccion(-46.1, 78.95, cam, 1.42, 'TOLBAÑOS', 'DE ARRIBA', '4', true); direccion(-46.1, 78.95, cam, 0.95, 'TOLBAÑOS', 'DE ABAJO', '7', true);
     patas(-37.7, 92.9, cam, 1.86, 0.4); direccion(-37.7, 92.9, cam, 1.42, 'TOLBAÑOS', 'DE ARRIBA', '4', false); direccion(-37.7, 92.9, cam, 0.95, 'TOLBAÑOS', 'DE ABAJO', '7', false);
     { const P = hacia(-36.35, 93.1, cam), [x, , z] = P.en(0, 0, -0.09); palo(x, z, 1.84, 0.085); } direccion(-36.35, 93.1, cam, 1.42, 'NEILA', '', '', true, '', 0.98);
-    paso(-43.35, 69.9, [-41, 84]); paso(-51.6, 90, [-46, 91]); paso(-56.2, 100.3, cam);
+    paso(-43.35, 69.9, [-41, 84]); paso(-51.6, 90, [-46, 91]); paso(-56.2, 100.3, cam); paso(61.6, 146.6, [70.43, 151.29], 2.45);
     // Flecha a Huerta de Abajo pegada a la esquina del 47, resalto, y panel visto solo por detrás.
     patas(-44.9, 68.5, [-54.4, 74.9], 1.95); direccion(-44.9, 68.5, [-54.4, 74.9], 1.5, 'HUERTA', 'DE ABAJO', '', true);
     // Resalto (P-15a) al fondo de la fachada del 17.
-    { const x = -56.1, z = 55.85, P = hacia(x, z, [-51, 66]), y = suelo(x, z) + 1.95; palo(x, z, 2.6); peligro(P, y, 0.42); m.con(MAT.plastico, () => poli(P, [[-0.19, y + 0.122], [0.19, y + 0.122], [0.19, y + 0.178], [0.105, y + 0.178], ...Array.from({ length: 11 }, (_, k): P2 => { const t = ((k + 1) / 12) * Math.PI; return [0.105 * Math.cos(t), y + 0.178 + 0.062 * Math.sin(t)]; }), [-0.105, y + 0.178], [-0.19, y + 0.178]], 0.062, '#17171a')); }
+    { const x = -56.1, z = 55.85, P = hacia(x, z, [-51, 66]), y = suelo(x, z) + 1.95; palo(x, z, 2.6); resalto(P, y, 0.42); }
     { const x = -54.6, z = 71.4, P = hacia(x, z, [-44, 78]), y = suelo(x, z) + 1.85; palo(x, z, 2.5, 0.08); caja(P, -0.3, 0.3, y, y + 0.6, -0.09, -0.05, '#a9adaf', MAT.metal); for (const h of [0.15, 0.42]) caja(P, -0.3, 0.3, y + h, y + h + 0.04, -0.05, -0.03, '#8e9396', MAT.metal); }
     jardin58(m, suelo, segs, FIRME); entorno58(m, suelo, segs, FIRME);
     brazo(frente([-50.1, 61.9], [-42.83, 69.12]), 0.5, suelo(-51, 62.6) + 5.35);
