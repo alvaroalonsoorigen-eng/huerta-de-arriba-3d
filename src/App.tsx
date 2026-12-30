@@ -27,6 +27,7 @@ export default function App() {
   }, [intento]);
   return (
     <>
+      {dentro && !error && !URL_.has('foto') && <Cargando />}
       {error && dentro && <Fallo reintentar={reintentar} />}
       {datos && mats && pueblo && (
         <Canvas shadows="soft" frameloop={dentro ? 'always' : 'demand'} dpr={[1, TACTIL ? 1.25 : 1.5]} camera={{ fov: TACTIL ? 72 : 68, near: 0.1, far: 9000 }}
@@ -43,6 +44,13 @@ export default function App() {
       <Entrada reintentar={reintentar} />
     </>
   );
+}
+
+/** Al entrar directo a un lugar, cuánto falta; se quita con la primera imagen. */
+function Cargando() {
+  const [parte, setParte] = useState(0), [puesto, setPuesto] = useState(false);
+  useEffect(() => { const f = () => setPuesto(true), d = avance.oye(setParte); addEventListener('pintado', f); const t = setTimeout(f, 40000); return () => { clearTimeout(t); d(); removeEventListener('pintado', f); }; }, []);
+  return puesto || document.querySelector('canvas') ? null : <div className="llegando" role="status">Cargando el pueblo… {parte} %</div>;
 }
 
 /** Si se corta la descarga cuando ya se está dentro (enlace directo a un lugar): aviso y botón, en vez de una pantalla vacía. */

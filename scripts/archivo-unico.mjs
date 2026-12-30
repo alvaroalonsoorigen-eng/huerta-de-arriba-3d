@@ -14,7 +14,7 @@ const mats = readdirSync(new URL('public/mat/512/', raiz)).map((f) => {
 }).join('\n');
 const cocido = readdirSync(new URL('public/cocido/', raiz)).filter((f) => f.endsWith('.letux')).map((f) => `<script type="text/plain" id="coc-${f.replace(/\W/g, '-')}">${lee('public/cocido/' + f).toString('base64')}</script>`).join('\n');
 let html = lee('dist/index.html', 'utf8').replace(/<script type="module"[^>]*><\/script>/, '').replace(/<link rel="stylesheet"[^>]*>/, () => `<style>${css}</style>`);
-html = html.replace(/<link rel="(manifest|icon|apple-touch-icon)"[^>]*>\s*/g, '').replace('</head>', () => `<link rel="icon" href="${b64('public/favicon-48.png', 'image/png')}" /></head>`);
+html = html.replace(/<link rel="(manifest|icon|apple-touch-icon|preload|modulepreload)"[^>]*>\s*/g, '').replace('</head>', () => `<link rel="icon" href="${b64('public/favicon-48.png', 'image/png')}" /></head>`);
 // La guía es otra página de la web: en un archivo suelto el enlace no llevaría a ningún sitio, así que se quita de los dos sitios donde sale.
 const guia = './que-ver-en-huerta-de-arriba/', jsUnico = js.replaceAll(guia, '');
 html = html.replace(/\s*<p><a href="\.\/que-ver-en-huerta-de-arriba\/">.*?<\/a><\/p>/, '');
