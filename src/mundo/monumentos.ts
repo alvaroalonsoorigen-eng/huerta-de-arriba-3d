@@ -38,7 +38,7 @@ export function mallaMonumentos(m: Malla, d: Malla, suelo: (x: number, z: number
     const te = '#8a4a3b', V0 = 0.4, caida = (cu - al) / CUMBRE, h0 = al - V0 * caida;
     m.con(MAT.teja, () => { m.quad(v3(-0.12, h0 + 0.12, V0), v3(L + 0.12, h0 + 0.12, V0), v3(L + 0.12, cu + 0.12, -CUMBRE), v3(-0.12, cu + 0.12, -CUMBRE), te, ARRIBA); m.quad(v3(-0.12, al - 0.1, -hondo - 0.35), v3(L + 0.12, al - 0.1, -hondo - 0.35), v3(L + 0.12, cu + 0.12, -CUMBRE), v3(-0.12, cu + 0.12, -CUMBRE), te, ARRIBA); });
     m.con(MAT.madera, () => { m.quad(v3(-0.12, h0, V0), v3(L + 0.12, h0, V0), v3(L + 0.12, al, 0), v3(-0.12, al, 0), '#3a2c23', [0, -1, 0]); m.quad(v3(-0.12, h0, V0), v3(L + 0.12, h0, V0), v3(L + 0.12, h0 + 0.12, V0), v3(-0.12, h0 + 0.12, V0), '#2b211b', fr); for (let s = 0.1; s < L; s += 0.48) { m.quad(v3(s, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 - 0.1, V0 - 0.05), v3(s + 0.1, al - 0.12, 0), v3(s, al - 0.12, 0), '#2b211b', [0, -1, 0]); m.quad(v3(s, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 + 0.02, V0 - 0.05), v3(s, h0 + 0.02, V0 - 0.05), '#2b211b', fr); } });
-    // Buhardilla de madera clara, como en la foto de la familia.
+    // Buhardilla pintada como la fachada.
     buhardilla(v3, L * 0.43, al, -CUMBRE, te);
     // patio de la izquierda: muros de piedra y portón de tablas viejas
     { const T: P2[] = [[-39.9, 67.6], [-35.64, 65.22], [-40.17, 58.56], [-46.1, 59.8]], p = plano(T[0], T[1], y), n = haciaFuera(T, 0), S = 2.0; void n;

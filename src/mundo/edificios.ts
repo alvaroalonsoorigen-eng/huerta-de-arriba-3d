@@ -1258,6 +1258,15 @@ function chimeneaVista(m: Malla, x: number, z: number, y: number, tx: number, tz
   else if (tipo === 9) m.con(MAT.metal, () => { c(0.075, -0.3, 1.0, '#9da3a6'); c(0.05, 1.0, 1.08, '#5a5e60'); c(0.13, 1.08, 1.13, '#a9afb2'); }) // tubo de acero
   else if (tipo === 10) m.con(MAT.piedra, () => { c(0.27, -0.5, 0.75, '#a08f76'); for (let k = 0; k < 5; k++) c(0.24 - k * 0.045, 0.75 + k * 0.11, 0.86 + k * 0.11, '#8d7d67'); }) // remate apuntado de piedra
   else if (tipo === 11) { m.con(MAT.hormigon, () => c(0.38, -0.7, 1.25, '#8f3328')); m.con(MAT.metal, () => { c(0.24, 1.25, 1.42, '#232425'); c(0.5, 1.42, 1.49, '#232425'); }); } // la roja grande
+  else if (tipo === 12) { // ancha, enlucida en ocre, con dos losas apoyadas en punta (foto de la Carretera de Neila 58)
+    const lado = Math.abs(tz) > Math.abs(tx), ux = lado ? tx : -tz, uz = lado ? tz : tx, nx = -uz, nz = ux;
+    const q = (u: number, v: number, h: number): V3 => [x + ux * u + nx * v, y + h + 0.75, z + uz * u + nz * v], U: V3 = [ux, 0, uz], N: V3 = [nx, 0, nz], no = (k: V3): V3 => [-k[0], -k[1], -k[2]];
+    const bloque = (w: number, f: number, y0: number, y1: number, col: string) => { m.quad(q(-w, f, y0), q(w, f, y0), q(w, f, y1), q(-w, f, y1), col, N); m.quad(q(-w, -f, y0), q(w, -f, y0), q(w, -f, y1), q(-w, -f, y1), col, no(N)); m.quad(q(w, -f, y0), q(w, f, y0), q(w, f, y1), q(w, -f, y1), col, U); m.quad(q(-w, -f, y0), q(-w, f, y0), q(-w, f, y1), q(-w, -f, y1), col, no(U)); m.quad(q(-w, -f, y1), q(w, -f, y1), q(w, f, y1), q(-w, f, y1), col, [0, 1, 0]); };
+    m.con(MAT.hormigon, () => { bloque(0.4, 0.27, -1.5, 1.3, '#a98a62'); bloque(0.43, 0.3, 1.3, 1.36, '#9c7d57'); bloque(0.27, 0.16, 1.355, 1.37, '#1f1b18');
+      for (const g of [-1, 1]) { const A = [g * 0.33, 1.36], B = [g * 0.02, 1.98], C = [g * -0.05, 1.98], D = [g * 0.25, 1.36], P = (k: number[], v: number) => q(k[0], v, k[1]), col = '#8f5f44', f = 0.29;
+        for (const v of [f, -f]) m.quad(P(A, v), P(B, v), P(C, v), P(D, v), col, v > 0 ? N : no(N));
+        m.quad(P(A, -f), P(A, f), P(B, f), P(B, -f), col, [U[0] * g, 0.4, U[2] * g]); m.quad(P(D, -f), P(D, f), P(C, f), P(C, -f), '#6b4632', [-U[0] * g, -0.4, -U[2] * g]); m.quad(P(B, -f), P(B, f), P(C, f), P(C, -f), col, [0, 1, 0]); } });
+  }
   else m.con(MAT.plastico, () => { c(0.07, -0.3, 0.45, '#e8e8e4'); c(0.12, 0.45, 0.52, '#e8e8e4'); });
 }
 
