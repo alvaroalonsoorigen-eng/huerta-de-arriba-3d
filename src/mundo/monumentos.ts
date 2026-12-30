@@ -30,19 +30,19 @@ export function mallaMonumentos(m: Malla, d: Malla, suelo: (x: number, z: number
     R.forEach((a, k) => { const b = R[(k + 1) % 4], n = haciaFuera(R, k); seg.push([a[0], a[1], b[0], b[1]]); if (k > 1) piedra(() => { muro(a, b, y - 2, y - 2, y + al, y + al, k === 3 ? '#9b7260' : '#cfc7b8', k === 3 ? MANCHADO : ENLUCIDO, n); }); });
     // hastiales y tejado a dos aguas, con la cumbrera paralela a la calle
     const pc = CUMBRE / Math.hypot(D[0] - A[0], D[1] - A[1]), mi: P2 = [A[0] + (D[0] - A[0]) * pc, A[1] + (D[1] - A[1]) * pc];
-    casa21(m, d, A, B, C, y);
+    const buhardilla = casa21(m, d, A, B, C, y);
     piedra(() => { for (const [a, b, c, t] of [[D, A, mi, '#9b7260']] as [P2, P2, P2, string][]) { const n: V3 = a === D ? haciaFuera(R, 3) : haciaFuera(R, 1); const ti = a === D ? MANCHADO : ENLUCIDO; const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
       // El piñón comparte origen con la pared de abajo: así las manchas siguen y no se ve la junta.
       m.marco = { ox: a[0], oz: a[1], ux: (b[0] - a[0]) / l, uz: (b[1] - a[1]) / l, tipo: ti, L: l }; m.tri([a[0], y + al, a[1]], [b[0], y + al, b[1]], [c[0], y + cu, c[1]], t, n); m.marco = null; } });
     const te = '#8a4a3b', V0 = 0.4, caida = (cu - al) / CUMBRE, h0 = al - V0 * caida;
     m.con(MAT.teja, () => { m.quad(v3(-0.12, h0 + 0.12, V0), v3(L + 0.12, h0 + 0.12, V0), v3(L + 0.12, cu + 0.12, -CUMBRE), v3(-0.12, cu + 0.12, -CUMBRE), te, ARRIBA); m.quad(v3(-0.12, al - 0.1, -hondo - 0.35), v3(L + 0.12, al - 0.1, -hondo - 0.35), v3(L + 0.12, cu + 0.12, -CUMBRE), v3(-0.12, cu + 0.12, -CUMBRE), te, ARRIBA); });
     m.con(MAT.madera, () => { m.quad(v3(-0.12, h0, V0), v3(L + 0.12, h0, V0), v3(L + 0.12, al, 0), v3(-0.12, al, 0), '#4b3222', [0, -1, 0]); m.quad(v3(-0.12, h0, V0), v3(L + 0.12, h0, V0), v3(L + 0.12, h0 + 0.12, V0), v3(-0.12, h0 + 0.12, V0), '#3d2a1e', fr); for (let s = 0.1; s < L; s += 0.48) { m.quad(v3(s, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 - 0.1, V0 - 0.05), v3(s + 0.1, al - 0.12, 0), v3(s, al - 0.12, 0), '#3d2a1e', [0, -1, 0]); m.quad(v3(s, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 + 0.02, V0 - 0.05), v3(s, h0 + 0.02, V0 - 0.05), '#3d2a1e', fr); } });
-    // buhardilla de madera clara, con el paño blanco y las cabezas de par a la vista
-    { const c = L * 0.43, w = 1.12, v = -0.55, b0 = al + 0.12, b1 = 6.95, b2 = 7.45, prof = -CUMBRE; const pt = (s: number, h: number, t: number) => v3(s, h, t), OS = '#c39a62';
-      m.con(MAT.madera, () => { m.quad(pt(c - w, b0, v), pt(c + w, b0, v), pt(c + w, b1, v), pt(c - w, b1, v), OS, fr); m.tri(pt(c - w, b1, v), pt(c + w, b1, v), pt(c, b2, v), OS, fr); for (const g of [-1, 1]) m.quad(pt(c + g * w, b0, v), pt(c + g * w, b0, prof), pt(c + g * w, b1, prof), pt(c + g * w, b1, v), OS, [w0.en(1, 0, 0)[0] * 0 + g * (B[0] - A[0]), 0, g * (B[1] - A[1])]); for (let s = -w; s < w; s += 0.13) m.quad(pt(c + s, b0, v + 0.01), pt(c + s + 0.012, b0, v + 0.01), pt(c + s + 0.012, b1, v + 0.01), pt(c + s, b1, v + 0.01), '#a57f4c', fr); });
+    // buhardilla: revoco, cerco, ventana y teja como el resto de la casa
+    { const c = L * 0.43, w = 1.12, v = -0.55, b0 = al + 0.12, b1 = 6.95, b2 = 7.45, prof = -CUMBRE; const pt = (s: number, h: number, t: number) => v3(s, h, t), pl = (g: number, v1: number): P2 => { const e = pt(c + g * w, 0, v1); return [e[0], e[2]]; };
+      buhardilla(pl(-1, v), pl(1, v), pl(1, prof), pl(-1, prof), b0, b1, b2);
       m.con(MAT.teja, () => { for (const g of [-1, 1]) m.quad(pt(c + g * (w + 0.28), b1 - 0.1, v + 0.4), pt(c, b2 + 0.1, v + 0.4), pt(c, b2 + 0.1, prof - 0.2), pt(c + g * (w + 0.28), b1 - 0.1, prof - 0.2), te, ARRIBA); });
-      m.con(MAT.madera, () => { for (const g of [-1, 1]) m.quad(pt(c + g * (w + 0.28), b1 - 0.22, v + 0.4), pt(c, b2 - 0.02, v + 0.4), pt(c, b2 + 0.1, v + 0.4), pt(c + g * (w + 0.28), b1 - 0.1, v + 0.4), '#c79f66', fr); });
-      m.con(MAT.persiana, () => m.quad(pt(c - 0.6, b0 + 0.35, v + 0.03), pt(c + 0.6, b0 + 0.35, v + 0.03), pt(c + 0.6, b1 - 0.12, v + 0.03), pt(c - 0.6, b1 - 0.12, v + 0.03), '#2f2622', fr)); }
+      m.con(MAT.madera, () => { for (const g of [-1, 1]) m.quad(pt(c + g * (w + 0.28), b1 - 0.22, v + 0.4), pt(c, b2 - 0.02, v + 0.4), pt(c, b2 + 0.1, v + 0.4), pt(c + g * (w + 0.28), b1 - 0.1, v + 0.4), '#3d2a1e', fr); });
+      m.con(MAT.madera, () => { for (const g of [-1, 1]) m.quad(pt(c + g * (w + 0.28), b1 - 0.22, v + 0.4), pt(c, b2 - 0.02, v + 0.4), pt(c, b2 - 0.02, v), pt(c + g * (w + 0.28), b1 - 0.22, v), '#4b3222', [0, -1, 0]); }); }
     // patio de la izquierda: muros de piedra y portón de tablas viejas
     { const T: P2[] = [[-39.9, 67.6], [-36.4, 65.6], [-42, 57.6], [-46.1, 59.8]], p = plano(T[0], T[1], y), n = haciaFuera(T, 0), S = 2.0; void n;
       T.forEach((a, k) => { const b = T[(k + 1) % 4]; seg.push([a[0], a[1], b[0], b[1]]); if (k !== 1) piedra(() => muro(a, b, y - 2, y - 2, y + S, y + S, '#8d816c', MAMPOSTERIA, haciaFuera(T, k))); });

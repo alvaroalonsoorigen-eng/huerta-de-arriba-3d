@@ -19,7 +19,7 @@ import { cables, bajante } from './carpinteria';
 import type { Segmento } from './edificios';
 import { fuente } from './mon/fuente';
 import { RAMPA17, rampa17 } from './tanda2';
-import { tubo } from './mon/taller';
+import { LABRADA, Plano, tono, tubo } from './mon/taller';
 import { parque } from './parque';
 import { entradaPueblo } from './entradapueblo';
 import { orilla } from './orilla';
@@ -330,7 +330,9 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     { const s = 9.05, y = g + 4.3; caja(N, s - 0.27, s + 0.27, y + 0.42, y + 0.52, -0.02, 0.13, PI, MAT.piedra); caja(N, s - 0.22, s + 0.22, y - 0.3, y + 0.42, -0.02, 0.05, '#a58d68', MAT.piedra); m.con(MAT.piedra, () => { const e = (k: number): P2[] => [[s - 0.17 * k, y + 0.05 + 0.27 * k], [s - 0.17 * k, y - 0.05], [s - 0.1 * k, y + 0.03 - 0.24 * k], [s, y + 0.03 - 0.3 * k], [s + 0.1 * k, y + 0.03 - 0.24 * k], [s + 0.17 * k, y - 0.05], [s + 0.17 * k, y + 0.05 + 0.27 * k]]; poli(N, e(1), 0.075, '#8d7755'); poli(N, e(0.82), 0.09, '#bfa67c'); }); }
     caja(N, 2.2, 2.3, g + 0.1, g + 5.6, 0.02, 0.12, '#8f979b', MAT.metal);
     // Cerco de piedra de la ventana alta del costado blanco.
-    { const S = frente([-31.6, 51], [-26.7, 48.5]), y = suelo(-29, 50.6) + 3.75; for (const [a, b, h0, h1] of [[2.78, 3, -0.15, 1.5], [3.6, 3.82, -0.15, 1.5], [2.78, 3.82, 1.3, 1.52], [2.78, 3.82, -0.25, 0], [2.9, 3.7, -0.95, -0.27]]) caja(S, a, b, y + h0, y + h1, 0, 0.03, PI, MAT.piedra); }
+    // Sillares desiguales de verdad (foto del Catastro de 2015): jambas a hiladas, dintel de una pieza, alféizar y el antepecho de piedra de abajo.
+    { const y = suelo(-29, 50.6), S = new Plano([-31.6, 51], [-26.7, 48.5], y, y), c = (a: number, b: number, h0: number, h1: number, k: number, v = 0.03) => S.caja(m, a, b, h0, h1, -0.06, v, tono(['#a08a66', '#b09a74', '#94805f', '#a7946f'][k % 4], azar(k * 5.3), 0.1), 0.012);
+      S.con(m, LABRADA, () => { [0.34, 0.3, 0.32, 0.29].reduce((h, t, k) => { const u = [0.24, 0.17, 0.25, 0.19][k], w = [0.17, 0.25, 0.18, 0.24][k]; c(3.02 - u, 3.02, h, h + t - 0.008, k); c(3.58, 3.58 + w, h, h + t - 0.008, k + 5); return h + t; }, 3.75); c(2.76, 3.86, 5.0, 5.24, 11, 0.035); c(2.74, 3.88, 3.55, 3.742, 12, 0.07); c(2.86, 3.27, 3.2, 3.542, 13); c(3.278, 3.76, 3.2, 3.542, 14); c(2.92, 3.5, 2.86, 3.192, 15); c(3.508, 3.72, 2.86, 3.192, 16); }); }
     { const P = frente([-106.6, -49.1], [-110.2, -49.4]), y = suelo(-109.8, -50.2); brazo(P, P.L - 0.35, y + 5); caja(P, P.L - 0.38, P.L - 0.32, y + 2.95, y + 3.01, 0, 0.22, GRIS, MAT.metal); m.con(MAT.plastico, () => { disco({ ...P, en: (s: number, h: number, d: number) => P.en(s + P.L - 0.35, h, d) } as Pared, 0, y + 3, 0.32, 0.22, '#c4402f'); disco({ ...P, en: (s: number, h: number, d: number) => P.en(s + P.L - 0.35, h, d) } as Pared, 0, y + 3, 0.28, 0.225, '#b9c6cc'); }); }
     // Sebastianas 38 a 46, la hilera frente a la iglesia (foto aérea libre de Commons): farol de forja y bajantes.
     { const A = frente([-29.9, 24.5], [-34.3, 15.1]), B = frente([-34.3, 15.1], [-36.1, 11.2]), C = frente([-37.8, 7.8], [-39.6, 3.9]), S = frente([-37.7, 27.8], [-29.9, 24.5]);

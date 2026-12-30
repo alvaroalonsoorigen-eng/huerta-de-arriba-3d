@@ -74,12 +74,19 @@ export function crema58(_: Malla, d: Malla, P: Pared, o: Obra) {
   const L = P.L, S = (v: number) => L - v, una = es(P, [-41.7, 56.1], [-38, 54.2]), dos = es(P, [-38, 54.2], [-31.6, 51]); if (!una && !dos) return;
   const J = '#6f6453', y0 = o.g(L / 2), corta_ = (y: number) => { const c = (o.cortes ?? []).filter((h) => y > h.y0 - 0.02 && y < h.y1 + 0.02).sort((a, b) => a.a - b.a), r: [number, number][] = []; let a = 0; for (const h of c) { if (h.a > a) r.push([a, h.a]); a = Math.max(a, h.b); } if (a < L) r.push([a, L]); return r; };
   d.con(MAT.liso, () => { for (const y of [2.42, 3.72, 5.25]) if (y0 + y < o.ale - 0.1) for (const [a, b] of corta_(y0 + y)) P.caja(d, a, b, y0 + y - 0.011, y0 + y + 0.011, 0, 0.004, J); });
-  d.con(MAT.plastico, () => { for (const v of una ? [0.32] : [2.6]) for (const k of una ? [0, 1] : [0]) { const s = S(v), y = y0 + 1.15 + k * 0.42, w = una ? 0.15 : 0.24; P.caja(d, s - w, s + w, y, y + 0.36, 0, 0.09, '#dfe0dc'); P.caja(d, s - w * 0.6, s + w * 0.6, y + 0.12, y + 0.28, 0.09, 0.095, '#5d666b'); } });
+  d.con(MAT.plastico, () => { for (const v of una ? [0.32] : [3.65]) for (const k of una ? [0, 1] : [0]) { const s = S(v), y = y0 + 1.15 + k * 0.42, w = una ? 0.15 : 0.24; P.caja(d, s - w, s + w, y, y + 0.36, 0, 0.09, '#dfe0dc'); P.caja(d, s - w * 0.6, s + w * 0.6, y + 0.12, y + 0.28, 0.09, 0.095, '#5d666b'); } });
   // Cable grapado que baja por la fachada y salida de humos blanca.
-  const v = una ? 1.95 : 1.55; d.con(MAT.liso, () => { let a = P.en(S(v), o.ale - 0.2, 0.03); for (let k = 1; k <= 9; k++) { const y = o.ale - 0.2 - ((o.ale - y0 - 2.6) * k) / 9, b = P.en(S(v) + (azar(k + P.x) - 0.5) * 0.05, y, 0.03); tubo(d, [a, b], 0.012, '#4a4238', 4); a = b; } });
-  if (dos) d.con(MAT.plastico, () => { const s = S(1.0), y = y0 + 2.2; tubo(d, [P.en(s, y + 0.3, 0), P.en(s, y + 0.3, 0.14), P.en(s, y - 0.12, 0.14)], 0.06, '#e6e6e1', 8); });
+  const v = una ? 1.95 : 3.3; d.con(MAT.liso, () => { let a = P.en(S(v), o.ale - 0.2, 0.03); for (let k = 1; k <= 9; k++) { const y = o.ale - 0.2 - ((o.ale - y0 - 2.6) * k) / 9, b = P.en(S(v) + (azar(k + P.x) - 0.5) * 0.05, y, 0.03); tubo(d, [a, b], 0.012, '#4a4238', 4); a = b; } });
+  if (dos) d.con(MAT.plastico, () => { const s = S(2.95), y = y0 + 2.2; tubo(d, [P.en(s, y + 0.3, 0), P.en(s, y + 0.3, 0.14), P.en(s, y - 0.12, 0.14)], 0.06, '#e6e6e1', 8); });
   // Tendedero de escuadras con cuatro cuerdas.
   d.con(MAT.metal, () => { const [a, b] = una ? [0.3, 2.6] : [0.5, 6.1], y = y0 + 3.55; for (const q of [a, b]) { P.caja(d, S(q) - 0.012, S(q) + 0.012, y, y + 0.025, 0, 0.5, '#2f2c2a'); tubo(d, [P.en(S(q), y - 0.26, 0.01), P.en(S(q), y, 0.36)], 0.01, '#2f2c2a', 4); } for (const q of [0.14, 0.25, 0.36, 0.47]) { const e = P.en(S(a), y + 0.03, q), f = P.en(S(b), y + 0.03, q), c: V3 = [(e[0] + f[0]) / 2, y - 0.03, (e[2] + f[2]) / 2]; tubo(d, [e, c, f], 0.003, '#c9c9c2', 3); } });
+  // Rombos de forja en el balcón y en la reja de abajo (fotos del Catastro de 2015 y de la familia).
+  if (dos) d.con(MAT.metal, () => { for (const [y, v, q] of [[1.6, 0.13, 0.32], [3.02, 0.33, 0.3]]) { const e = (k: number) => P.en(S(2.1) + [q, 0, -q, 0][k % 4], y0 + y + [0, q * 1.1, 0, -q * 1.1][k % 4], v); for (let k = 0; k < 4; k++) tubo(d, [e(k), e(k + 1)], 0.011, '#1f1d1c', 4); } });
+  // Balcón: persiana blanca bajada de suelo a dintel, losa fina y barandilla de barrotes.
+  if (dos) { const c = S(2.1), A = 0.62, V = 0.33, h0 = y0 + 2.52, h1 = y0 + 3.5;
+    d.con(MAT.plastico, () => { for (let k = 0; k < 38; k++) P.caja(d, c - 0.46, c + 0.46, h0 + 0.03 + k * 0.0515, h0 + 0.076 + k * 0.0515, -0.07, -0.05, k % 2 ? '#e9e9e5' : '#e3e3df'); });
+    d.con(MAT.hormigon, () => P.caja(d, c - A - 0.04, c + A + 0.04, h0 - 0.1, h0 - 0.005, 0, V + 0.05, '#a3957c'));
+    d.con(MAT.metal, () => { const F = '#1f1d1c'; for (const y of [h0 + 0.06, h1]) { P.caja(d, c - A, c + A, y, y + 0.025, V - 0.012, V + 0.012, F); for (const e of [-1, 1]) P.caja(d, c + e * A - 0.012, c + e * A + 0.012, y, y + 0.025, 0, V, F); } for (let k = 0; k <= 11; k++) { const s = c - A + (2 * A * k) / 11; P.caja(d, s - 0.007, s + 0.007, h0, h1, V - 0.007, V + 0.007, F); } for (const e of [-1, 1]) for (const v of [0.11, 0.22]) P.caja(d, c + e * A - 0.007, c + e * A + 0.007, h0, h1, v - 0.007, v + 0.007, F); }); }
   if (dos) { bajante(d, P, S(L - 0.12), o.g(0.1), o.ale - 0.2, '#3a3633'); }
 }
 

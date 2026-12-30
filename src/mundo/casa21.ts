@@ -11,7 +11,7 @@ export function casa21(m: Malla, d: Malla, A: P2, B: P2, C: P2, y: number) {
   const cerco = (P: Plano, h: H, g = 0.2) => dib(P, (h0, h1, a, b, k) => {
     P.caja(m, a - g, a + 0.012, h0, h1, -0.25, 0.05, tono(ROJA, azar(k), 0.08), 0.008); P.caja(m, b - 0.012, b + g, h0, h1, -0.25, 0.05, tono(ROJA, azar(k + 1), 0.08), 0.008);
     P.caja(m, a - g - 0.04, b + g + 0.04, h1 - 0.012, h1 + 0.23, -0.25, 0.06, tono(ROJA, azar(k + 2), 0.08), 0.008); if (h0 > 0.3) P.caja(m, a - g - 0.05, b + g + 0.05, h0 - 0.1, h0 + 0.012, -0.25, 0.1, tono(ROJA, azar(k + 3), 0.08), 0.008); }, h);
-  const ventana = (P: Plano, h: H) => { const V = -0.24, unica = h.b - h.a < 0.6; /* La estrecha es de una sola hoja, con cristal traslúcido. */ m.con(MAT.vidrio, () => P.rect(m, h.a, h.b, h.h0, h.h1, V - 0.02, unica ? '#6f7f86' : '#2a2f34'));
+  const ventana = (P: Plano, h: H) => { const V = -0.24, unica = h.b - h.a < 0.6; /* La estrecha es de una sola hoja, con el mismo cristal oscuro que las demás. */ m.con(MAT.vidrio, () => P.rect(m, h.a, h.b, h.h0, h.h1, V - 0.02, '#2a2f34'));
     m.con(MAT.madera, () => { for (const [a, b, u, v] of [[h.a, h.a + 0.06, h.h0, h.h1], [h.b - 0.06, h.b, h.h0, h.h1], [h.a, h.b, h.h0, h.h0 + 0.06], [h.a, h.b, h.h1 - 0.06, h.h1], ...(unica ? [] : [[(h.a + h.b) / 2 - 0.035, (h.a + h.b) / 2 + 0.035, h.h0, h.h1]])]) P.caja(m, a, b, u, v, V - 0.02, V + 0.04, OSC); });
     if (h.per) d.con(MAT.plastico, () => { for (let t = h.h1 - 0.06; t > h.h1 - h.per!; t -= 0.05) P.caja(d, h.a + 0.03, h.b - 0.03, t - 0.045, t, V + 0.04, V + 0.06, '#432d26'); }); };
   const paño = (P: Plano, bajos: H[], altos: H[], arriba: P2[]) => { O.comun(P, 2, [[0, -2], [P.L, -2], [P.L, F1], [0, F1]], bajos.map(q), MAMP, 0.26); O.comun(P, 3, [[0, F1], [P.L, F1], ...arriba], altos.map(q), REV, 0.26); };
@@ -38,4 +38,10 @@ export function casa21(m: Malla, d: Malla, A: P2, B: P2, C: P2, y: number) {
   m.con(MAT.barro, () => { for (let s = -0.1, i = 0; s < l - 0.05; s += 0.36, i++) { const a = s, b = Math.min(l + 0.05, s + 0.37), c = i % 5 === 3 ? '#4a2f2a' : tono('#8c493c', azar(i), 0.12), t = (x: number) => top(Math.max(0, Math.min(l, x))) + 0.02; m.quad(G.en(a, t(a), 0.31), G.en(b, t(b), 0.31), G.en(b, t(b) + 0.17, 0.31), G.en(a, t(a) + 0.17, 0.31), c, G.n); m.quad(G.en(a, t(a) + 0.17, 0.31), G.en(b, t(b) + 0.17, 0.31), G.en(b, t(b) + 0.17, -0.12), G.en(a, t(a) + 0.17, -0.12), c, [0, 1, 0]); m.quad(G.en(a, t(a), 0), G.en(b, t(b), 0), G.en(b, t(b), 0.31), G.en(a, t(a), 0.31), '#8d7f68', [0, -1, 0]); } });
   // Salida de humos, bajante y canalón negros.
   m.con(MAT.metal, () => { esfera(m, G.en(2.0, 2.32, 0.0), 0.06, '#2a2826', 8); tubo(m, [F.en(0.08, AL - 0.25, 0.36), F.en(0.08, AL - 0.6, 0.1), F.en(0.08, 0.05, 0.08)], 0.045, '#26272a', 8); tubo(m, [F.en(-0.12, AL - 0.06, 0.46), F.en(L + 0.12, AL - 0.06, 0.46)], 0.06, '#26272a', 8); });
+  /** Buhardilla con el mismo revoco, cerco y ventana que la casa (indicado por la familia). a, b: frente; c, e: fondo por la derecha y por la izquierda. */
+  return (a: P2, b: P2, c: P2, e: P2, b0: number, b1: number, b2: number) => {
+    const Q = new Plano(a, b, y, y), h: H = { a: Q.L / 2 - 0.5, b: Q.L / 2 + 0.5, h0: b0 + 0.45, h1: b1 - 0.32, per: 0.35 };
+    O.comun(Q, 3, [[0, b0 - 0.3], [Q.L, b0 - 0.3], [Q.L, b1], [Q.L / 2, b2], [0, b1]], [q(h)], REV, 0.26); cerco(Q, h, 0.16); ventana(Q, h);
+    for (const [i, j] of [[b, c], [e, a]] as [P2, P2][]) { const K = new Plano(i, j, y, y); O.comun(K, 3, cuadro(0, K.L, b0 - 0.3, b1), [], REV); }
+  };
 }
