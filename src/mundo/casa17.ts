@@ -35,7 +35,7 @@ export function casa17(m: Malla, d: Malla, suelo: (x: number, z: number) => numb
   // El ventanuco está cegado con tablas rojizas.
   m.con(MAT.madera, () => { for (let k = 0; k < 4; k++) F.caja(m, 1.775 + k * 0.139, 1.908 + k * 0.139, 2.53, 3.21, -0.16, -0.1, tono('#46302a', azar(k * 5), 0.18)); });
   // Canalón y bajante blancos en la esquina de la carretera.
-  m.con(MAT.plastico, () => { const b0 = g(0.05) - y + 0.05; tubo(m, [F.en(0.06, 5.36, 0.66), F.en(0.06, 5.2, 0.64), F.en(0.06, 5.0, 0.12), F.en(0.06, 4.85, 0.085), F.en(0.06, b0, 0.085)], 0.045, '#e4e4df', 8); tubo(m, [F.en(-0.1, 5.38, 0.67), F.en(L + 0.1, 5.38, 0.67)], 0.065, '#e4e4df', 8); });
+  m.con(MAT.plastico, () => { const b0 = g(0.05) - y + 0.05; tubo(m, [F.en(0.06, 5.36, 0.66), F.en(0.06, 5.2, 0.64), F.en(0.06, 5.0, 0.12), F.en(0.06, 4.85, 0.085), F.en(0.06, b0, 0.085)], 0.045, '#e4e4df', 8); for (const h of [4.6, 3.1, 1.6, 0.35]) { F.caja(m, 0.005, 0.115, h - 0.02, h + 0.02, 0.03, 0.137, '#c9c9c4'); F.caja(m, -0.005, 0.125, h - 0.012, h + 0.012, 0, 0.05, '#b4b4af'); } for (const h of [2.9, 4.88]) tubo(m, [F.en(0.06, h - 0.05, 0.085), F.en(0.06, h + 0.05, 0.085)], 0.053, '#dcdcd6', 8); tubo(m, [F.en(-0.1, 5.38, 0.67), F.en(L + 0.1, 5.38, 0.67)], 0.065, '#e4e4df', 8); });
   numero(d, F, 17, 2.1, 2.01, 0.02);
 }
 

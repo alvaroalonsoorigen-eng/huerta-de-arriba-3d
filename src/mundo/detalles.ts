@@ -23,6 +23,7 @@ import { LABRADA, Plano, tono, tubo } from './mon/taller';
 import { parque } from './parque';
 import { entradaPueblo } from './entradapueblo';
 import { senales } from './senales';
+import { fronton } from './fronton';
 import { orilla } from './orilla';
 import { ARBOL_CEMENTERIO, cementerio } from './cementerio';
 import { PELDAÑOS } from './mon/plaza';
@@ -243,7 +244,9 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     // Margen de la carretera junto al cartel del Tejero: tierra a la altura del firme y talud hasta el cauce.
     firme(MARGEN, 0.03, MAT.tierra, '#80766a', 1, false); terraplen(MARGEN.slice(2).reverse(), [0.2, 0.3, 0.7, 1.4, 0.5], 0.05, 0.03, 1);
     terraplen([[-51.4, 89.9], [-53.4, 90.6], [-60, 91.3], [-66, 92.4], [-72, 93.6]], [0.4, 0.9, 1.3, 1.3, 0.5], 0.8, 0.02, 1);
-    cebra([-50.6, 71.7], [-46.4, 68.45], 4); raya([-51.3, 68.6], [-49.5, 67.4], 0.35); raya([-45.7, 72], [-44.2, 70.9], 0.35); cebra([-53.6, 92.2], [-52, 97.2], 4.2); raya([-51.2, 90.9], [-49.8, 96], 0.35); raya([-56, 96], [-55.4, 97.6], 0.3);
+    cebra([-50.6, 71.7], [-46.4, 68.45], 4); raya([-52.3, 69.25], [-50.25, 67.65], 0.4); raya([-46.8, 72.55], [-44.45, 70.75], 0.4); cebra([-53.6, 92.2], [-52, 97.2], 4.2); raya([-50.6, 91.3], [-49.85, 93.75], 0.4); raya([-55.75, 95.65], [-55.05, 97.9], 0.4); trazos([[-60, 92.1], [-54.2, 91.4], [-51.6, 90.75]], 0.1, 1.2, 1.5);
+    // Línea blanca junto al bordillo del 17: pasa entre la última banda y la acera.
+    cinta([[-51.6, 63.25], [-44.75, 69.85]], 0.1, PINTURA, MAT.enfoscado, '#d9d6cc', 0.8, 0.03);
     trazos([[-45.6, 77], [-44.8, 80.4], [-44.5, 83.4], [-44.9, 85.6]], 0.1, 1.2, 1.5);
     tapa(-35.2, 79.8); tapa(-40.9, 77.4, 0.3);
     // En la garganta no hay acera a la derecha: solo un bordillo corto junto a la señal.
@@ -308,8 +311,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     { const W: V3 = [-51.2, suelo(-51.2, 99.7) + 7.2, 99.7], E: V3 = [-8.9, suelo(-8.9, 92.4) + 7.7, 92.4], y1 = suelo(-40.5, 69), y2 = cotaOriginal(-47.4, 80.8) + 6.15, y3 = suelo(-51, 62.6);
       cable(W, E, 1.1); for (const k of [0, 1]) cable([E[0], E[1] - k * 0.25, E[2]], [-39.92, y1 + 5.2 - k * 0.2, 67.62], 0.7 + k * 0.15); const F = frente([-50.1, 61.9], [-42.83, 69.12]);
       for (const k of [0, 1, 2]) cable([-48.44, y2 - k * 0.12, 78.42], F.en(1.7 + k * 0.1, y3 + 5.75 - k * 0.1, 0.03), 0.22 + k * 0.05, 0.013); }
-    // Frontón verde: frontis y pared izquierda. Situado con la foto aérea; la altura es estimada.
-    { const y = suelo(-62, 138); for (const [a, b] of [[[-69.5, 133.5], [-63.2, 125.4]], [[-52, 151.6], [-69.5, 133.5]]] as [P2, P2][]) { const P = frente(a, b); m.con(MAT.enfoscado, () => { P.caja(m, 0, P.L, y - 1.5, y + 8, -0.5, 0, '#3f7a52'); P.caja(m, -0.05, P.L + 0.05, y + 8, y + 8.12, -0.55, 0.05, '#8d9a8c'); }); segs.push([...a, ...b]); } }
+    fronton({ m, suelo, segs, frente, poli, disco, texto, firme });
     // Valla de madera con aspas por la orilla oeste, muro bajo del prado, puerta verde y aparatos de ejercicio.
     { const f = parte([[-46.6, 99.2], [-42.6, 101.4], [-38.6, 107], [-34.4, 114.4], [-29, 123], [-19, 133.5]], 2.2); f.forEach(({ p }) => m.con(MAT.madera, () => poste(m, p[0], p[1], suelo(...p) - 0.3, suelo(...p) + 1.1, 0.12, '#5f4a38')));
       for (let k = 0; k + 1 < f.length; k++) { const P = frente(f[k].p, f[k + 1].p), y0 = suelo(...f[k].p), y1 = suelo(...f[k + 1].p), liston = (h0: number, h1: number) => { for (const v of [-1, 1]) m.quad(P.en(0, y0 + h0, 0.035 * v), P.en(P.L, y1 + h1, 0.035 * v), P.en(P.L, y1 + h1 + 0.09, 0.035 * v), P.en(0, y0 + h0 + 0.09, 0.035 * v), '#6f5742', [P.nx * v, 0, P.nz * v]); }; m.con(MAT.madera, () => { liston(0.98, 0.98); liston(0.15, 0.15); liston(0.2, 0.92); liston(0.92, 0.2); }); segs.push([...f[k].p, ...f[k + 1].p]); } }
@@ -344,7 +346,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     farola(-132.6, -92, [-128.6, -89.3], 7, false); { const x = -73.2, z = 31.7, y = suelo(x, z); palo(x, z, 3.3, 0.09, GRIS); palo(x, z, 0.4, 0.2, GRIS); fernandina(x, y + 3.3, z, 1.15); }
     // Hasta el bordillo del 47: asfalto y la misma rigola clara (aéreas de 2020 y vigente).
     firme([[-65.5, 46.6], [-62.6, 50.4], [-57, 56.6], [-51.6, 62.8], [-47.7, 68.7], [-50.5, 69], [-58.5, 60], [-67, 48.5]], FIRME - 0.012, MAT.asfalto, '#726f6a', 1, false);
-    firme([[-62.75, 50.5], [-57.05, 56.7], [-51.65, 62.95], [-48.6, 67.6], [-48.95, 67.85], [-52, 63.2], [-57.4, 57], [-63.1, 50.8]], FIRME + 0.012, MAT.hormigon, '#b0aba0', 1, false);
+    firme([[-62.75, 50.5], [-57.05, 56.7], [-51.65, 62.95], [-52, 63.2], [-57.4, 57], [-63.1, 50.8]], FIRME + 0.012, MAT.hormigon, '#b0aba0', 1, false);
     // Curva alta, lado de la ermita: el hormigón llega hasta la maleza (aéreas de 2020 y vigente).
     firme([[-87.9, -286.1], [-84.9, -290.5], [-83.1, -293.1], [-78.5, -296.8], [-78, -297.4], [-71, -299.8], [-69.2, -299], [-76.7, -296], [-79.4, -294], [-82.7, -290], [-85.6, -286.1]], FIRME - 0.012, MAT.hormigon, '#b3ada0', 1, false);
     // Cuña del cruce de la nave larga: pavimento gris hasta el pie de la finca, no tierra (mismas aéreas).
