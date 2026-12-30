@@ -26,7 +26,7 @@ export function mallaMonumentos(m: Malla, d: Malla, suelo: (x: number, z: number
   // ---------- casa blanca de la calle Sebastianas, con buhardilla de madera ----------
   {
     const A: P2 = [-36.4, 65.6], B: P2 = [-31.1, 62.9], C: P2 = [-36.6, 54.8], D: P2 = [-42, 57.6], R: P2[] = [A, B, C, D], L = Math.hypot(B[0] - A[0], B[1] - A[1]), w0 = plano(A, B, 0), y = suelo(w0.en(L / 2, 0, 1)[0], w0.en(L / 2, 0, 1)[2]);
-    const al = 5.25, cu = ALTO, fr = haciaFuera(R, 0), v3 = (s: number, h: number, v: number) => w0.en(s, y + h, v), hondo = 9.7;
+    const al = 5.25, cu = ALTO, fr = haciaFuera(R, 0), SESGO = ((C[0] - B[0]) * (B[0] - A[0]) + (C[1] - B[1]) * (B[1] - A[1])) / L / -9.71, /* La planta es oblicua: el tejado sigue los costados y no se sale. */ v3 = (s: number, h: number, v: number) => w0.en(s + SESGO * Math.min(0, v), y + h, v), hondo = 9.7;
     R.forEach((a, k) => { const b = R[(k + 1) % 4], n = haciaFuera(R, k); seg.push([a[0], a[1], b[0], b[1]]); if (k > 1) piedra(() => { muro(a, b, y - 2, y - 2, y + al, y + al, k === 3 ? '#9b7260' : '#cfc7b8', k === 3 ? MANCHADO : ENLUCIDO, n); }); });
     // hastiales y tejado a dos aguas, con la cumbrera paralela a la calle
     const pc = CUMBRE / Math.hypot(D[0] - A[0], D[1] - A[1]), mi: P2 = [A[0] + (D[0] - A[0]) * pc, A[1] + (D[1] - A[1]) * pc];
@@ -34,7 +34,7 @@ export function mallaMonumentos(m: Malla, d: Malla, suelo: (x: number, z: number
     piedra(() => { for (const [a, b, c, t] of [[D, A, mi, '#9b7260']] as [P2, P2, P2, string][]) { const n: V3 = a === D ? haciaFuera(R, 3) : haciaFuera(R, 1); const ti = a === D ? MANCHADO : ENLUCIDO; const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
       // El piñón comparte origen con la pared de abajo: así las manchas siguen y no se ve la junta.
       m.marco = { ox: a[0], oz: a[1], ux: (b[0] - a[0]) / l, uz: (b[1] - a[1]) / l, tipo: ti, L: l }; m.tri([a[0], y + al, a[1]], [b[0], y + al, b[1]], [c[0], y + cu, c[1]], t, n); m.marco = null; } });
-    const te = '#8a4a3b', V0 = 0.62, caida = (cu - al) / CUMBRE, h0 = al - V0 * caida;
+    const te = '#8a4a3b', V0 = 0.4, caida = (cu - al) / CUMBRE, h0 = al - V0 * caida;
     m.con(MAT.teja, () => { m.quad(v3(-0.12, h0 + 0.12, V0), v3(L + 0.12, h0 + 0.12, V0), v3(L + 0.12, cu + 0.12, -CUMBRE), v3(-0.12, cu + 0.12, -CUMBRE), te, ARRIBA); m.quad(v3(-0.12, al - 0.1, -hondo - 0.35), v3(L + 0.12, al - 0.1, -hondo - 0.35), v3(L + 0.12, cu + 0.12, -CUMBRE), v3(-0.12, cu + 0.12, -CUMBRE), te, ARRIBA); });
     m.con(MAT.madera, () => { m.quad(v3(-0.12, h0, V0), v3(L + 0.12, h0, V0), v3(L + 0.12, al, 0), v3(-0.12, al, 0), '#4b3222', [0, -1, 0]); m.quad(v3(-0.12, h0, V0), v3(L + 0.12, h0, V0), v3(L + 0.12, h0 + 0.12, V0), v3(-0.12, h0 + 0.12, V0), '#3d2a1e', fr); for (let s = 0.1; s < L; s += 0.48) { m.quad(v3(s, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 - 0.1, V0 - 0.05), v3(s + 0.1, al - 0.12, 0), v3(s, al - 0.12, 0), '#3d2a1e', [0, -1, 0]); m.quad(v3(s, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 + 0.02, V0 - 0.05), v3(s, h0 + 0.02, V0 - 0.05), '#3d2a1e', fr); } });
     // buhardilla de madera clara, con el paño blanco y las cabezas de par a la vista
