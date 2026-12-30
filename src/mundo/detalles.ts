@@ -1,6 +1,7 @@
 /** Los cuatro puntos en máximo detalle: cruce del Puente Jarrín, calle Real, camino de la ermita y plaza La Fuente.
  *  Situado con Street View (marzo de 2025), fotos de visitantes y ortofoto del IGN. Todo está medido a ojo sobre esas imágenes. */
 import { jardin58 } from './trasera58';
+import { casaFlores } from './casaflores';
 import { entorno58 } from './entorno58';
 import { ACERAS, firme as firmeCalle, SANTA_MARIA } from './calles';
 import { Color, ShapeUtils, SRGBColorSpace, Vector2 } from 'three';
@@ -257,6 +258,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
     // Acera de cemento oscuro al pie del medianil del 47, con su bordillo.
     firme([[-45.7, 58.1], [-51.55, 60.4], [-51.9, 60.6], [-50.75, 61.95], [-50.1, 61.9], [-46.1, 59.78], [-41.9, 57.6], [-38, 55.6], [-38, 54.25], [-41.7, 56.15]], FIRME + 0.006, MAT.hormigon, '#6f6b62', 1, false); // callejón abierto entre la tapia y la casa rosada
     acera([[-62.2, 51.05], [-57, 56.6], [-51.55, 62.85], [-46.15, 71.05], [-45.6, 71]], [[-61.0, 49.95], [-55.8, 55.65], [-50.1, 61.9], [-44.7, 70.1], [-44.6, 70.05]], '#77736b');
+    acera([[-30.35, 62.4], [-35.91, 54.16], [-35.86, 54.1], [-31.2, 51.8]], [[-31.1, 62.9], [-36.6, 54.8], [-37.3, 53.85], [-31.6, 51]]);
     acera([[-45.6, 71], [-40.3, 68.4], [-36.7, 66.3], [-30.95, 63.4]], [[-44.7, 70.1], [-39.9, 67.6], [-36.4, 65.6], [-31.1, 62.9]]);
     // Puente sobre el Tejero.
     for (const [a, b] of [[[-50.9, 89.7], [-45.5, 84.9]], [[-38.5, 91.6], [-44.3, 95.4]]] as [P2, P2][]) {
@@ -459,8 +461,8 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
         hojas(m, Math.round(L * 380), 77, 0.17, T, (r, q) => { const v = q * 4.1, s = r * L, o = 0.07 * Math.sin(s * 2.3) + 0.05 * Math.sin(s * 5.1), n: V3 = v < 1.65 ? [u[1], 0.15, -u[0]] : v > 2.45 ? [-u[1], 0.15, u[0]] : [0, 1, 0]; return { p: v < 1.65 ? en(s, -W - o, v) : v > 2.45 ? en(s, W + o, v - 2.45) : en(s, (v - 2.05) / 0.4 * W, 1.62 + o), n }; });
       }); segs.push([A[0], A[1], B[0], B[1]]); }
     // Hiedra de 3330210: sobre los dos tramos de muro de la portada y en arco sobre la cancela (foto del Catastro), y seguida por la tapia de La Fuente (fotos aéreas de 2020 y 2023).
-    hiedra([[-41.3, -101], [-39, -95.5], [-36.6, -91.6], [-36, -88.7], [-35.3, -86.9]], 1.3, 0.55, 0.4); hiedra([[-27.05, -89.16], [-25.41, -89.72], [-23.8, -90.27]], 1.15, 0.5, 0.42);
-    { const A: P2 = [-29.2, -88.45], B: P2 = [-27.1, -89.14], y = suelo(-28.2, -88.8), l = Math.hypot(B[0] - A[0], B[1] - A[1]), u: P2 = [(B[0] - A[0]) / l, (B[1] - A[1]) / l];
+    hiedra([[-41.3, -101], [-39, -95.5], [-38.25, -94.3]], 1.3, 0.55, 0.4); hiedra([[-36.15, -89.45], [-36, -88.7], [-35.3, -86.9]], 1.3, 0.5, 0.42); casaFlores(m, suelo);
+    { const A: P2 = [-36.6, -91.05], B: P2 = [-36.1, -89.3], y = suelo(-36.9, -90.2), l = Math.hypot(B[0] - A[0], B[1] - A[1]), u: P2 = [(B[0] - A[0]) / l, (B[1] - A[1]) / l];
       m.con(MAT.hoja, () => hojas(m, 1100, 31, 0.13, ['#3d5a2c', '#4b6b35', '#2f4824', '#5a7a3f'], (r, q) => { const g = r * Math.PI, c = q * 6.283, G = 0.3 + 0.14 * Math.sin(g * 5), R = l * 0.5 + 0.05 + Math.cos(c) * G, s = l * 0.5 - Math.cos(g) * R, w = Math.sin(c) * G; return { p: [A[0] + u[0] * s - u[1] * w, y + 1.55 + Math.sin(g) * (R - 0.1), A[1] + u[1] * s + u[0] * w], n: [-Math.cos(g) * u[0] * Math.cos(c) - u[1] * Math.sin(c), Math.sin(g) * Math.cos(c) + 0.2, -Math.cos(g) * u[1] * Math.cos(c) + u[0] * Math.sin(c)] }; })); }
     // Terraza de baldosa roja en L, con la planta del Catastro.
     { const T: P2[] = [[114.7, -147.2], [110.8, -153.3], [108.2, -151.5], [110.1, -148.5], [102.5, -143.6], [104.4, -140.5]], y = Math.max(suelo(110.1, -148.5), suelo(108.2, -151.5), suelo(103.4, -144.2)) + 0.12, cx = 110, cz = -146.8;

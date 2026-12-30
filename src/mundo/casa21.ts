@@ -1,0 +1,42 @@
+/** Carretera de Neila 21 tras la obra: revoco crema, zócalo de mampostería y cercos de arenisca rojiza. Huecos medidos sobre las fotos de la familia (2020 y 2021); el fondo de la cubierta es estimado. */
+import { MAT, type Malla } from './malla';
+import { cuadro, esfera, LABRADA, obra, type P2, Plano, al as azar, tono, tubo } from './mon/obra';
+
+export const CUMBRE = 7.15, ALTO = 6.55;
+const ROJA = '#73564b', REV = '#e6e1d4', MAMP = '#8f7f6a', OSC = '#3a2722', F1 = 2.1, AL = 5.25;
+type H = { a: number; b: number; h0: number; h1: number; per?: number };
+export function casa21(m: Malla, d: Malla, A: P2, B: P2, C: P2, y: number) {
+  const O = obra(m, d), F = new Plano(A, B, y, y), G = new Plano(B, C, y, y), L = F.L, l = G.L;
+  const q = (h: H) => cuadro(h.a, h.b, h.h0, h.h1), dib = (P: Plano, f: (h0: number, h1: number, a: number, b: number, k: number) => void, h: H) => P.con(m, LABRADA, () => f(h.h0, h.h1, h.a, h.b, h.a * 7));
+  const cerco = (P: Plano, h: H, g = 0.2) => dib(P, (h0, h1, a, b, k) => {
+    P.caja(m, a - g, a, h0, h1, 0, 0.05, tono(ROJA, azar(k), 0.08), 0.008); P.caja(m, b, b + g, h0, h1, 0, 0.05, tono(ROJA, azar(k + 1), 0.08), 0.008);
+    P.caja(m, a - g - 0.04, b + g + 0.04, h1, h1 + 0.23, 0, 0.06, tono(ROJA, azar(k + 2), 0.08), 0.008); if (h0 > 0.3) P.caja(m, a - g - 0.05, b + g + 0.05, h0 - 0.1, h0, 0, 0.1, tono(ROJA, azar(k + 3), 0.08), 0.008); }, h);
+  const ventana = (P: Plano, h: H) => { const V = -0.24; m.con(MAT.vidrio, () => P.rect(m, h.a, h.b, h.h0, h.h1, V - 0.02, '#2a2f34'));
+    m.con(MAT.madera, () => { for (const [a, b, u, v] of [[h.a, h.a + 0.06, h.h0, h.h1], [h.b - 0.06, h.b, h.h0, h.h1], [h.a, h.b, h.h0, h.h0 + 0.06], [h.a, h.b, h.h1 - 0.06, h.h1], [(h.a + h.b) / 2 - 0.035, (h.a + h.b) / 2 + 0.035, h.h0, h.h1]]) P.caja(m, a, b, u, v, V - 0.02, V + 0.04, OSC); });
+    if (h.per) d.con(MAT.plastico, () => { for (let t = h.h1 - 0.06; t > h.h1 - h.per!; t -= 0.05) P.caja(d, h.a + 0.03, h.b - 0.03, t - 0.045, t, V + 0.04, V + 0.06, '#432d26'); }); };
+  const paño = (P: Plano, bajos: H[], altos: H[], arriba: P2[]) => { O.comun(P, 2, [[0, -2], [P.L, -2], [P.L, F1], [0, F1]], bajos.map(q), MAMP, 0.26); O.comun(P, 3, [[0, F1], [P.L, F1], ...arriba], altos.map(q), REV, 0.26); };
+  // Fachada: ventana estrecha y puerta con dintel común, ventana a la derecha y dos arriba.
+  const v0: H = { a: 0.5, b: 0.95, h0: 0.88, h1: 2.02 }, pu: H = { a: 1.18, b: 2.06, h0: 0.06, h1: 2.02 }, v1: H = { a: 3.15, b: 4.35, h0: 0.78, h1: 1.9, per: 0.35 }, a0: H = { a: 0.75, b: 1.5, h0: 3.28, h1: 4.32, per: 0.5 }, a1: H = { a: 3.3, b: 4.4, h0: 3.28, h1: 4.32, per: 0.5 };
+  paño(F, [v0, pu, v1], [a0, a1], [[L, AL], [0, AL]]);
+  F.con(m, LABRADA, () => { const c = (a: number, b: number, h0: number, h1: number, k: number, v = 0.05) => F.caja(m, a, b, h0, h1, 0, v, tono(ROJA, azar(k), 0.08), 0.008); c(0.27, 0.5, 0.78, 2.02, 1); c(0.95, 1.18, 0.06, 2.02, 2); c(2.06, 2.29, 0.06, 2.02, 3); c(0.24, 2.32, 2.02, 2.26, 4, 0.06); c(0.24, 1.02, 0.78, 0.88, 5, 0.1); F.caja(m, 1.1, 2.14, -0.2, 0.06, -0.26, 0.12, '#a59d90'); });
+  for (const h of [v1, a0, a1]) cerco(F, h); for (const h of [v0, v1, a0, a1]) ventana(F, h);
+  m.con(MAT.madera, () => { F.rect(m, pu.a, pu.b, pu.h0, pu.h1, -0.22, '#2c1a14'); for (let k = 0; k < 6; k++) { const w = (pu.b - pu.a - 0.12) / 6, s = pu.a + 0.06 + k * w; F.caja(m, s + 0.004, s + w - 0.004, pu.h0 + 0.02, pu.h1 - 0.06, -0.22, -0.19, tono('#4d2f25', azar(k), 0.05)); } for (const [a, b, u, v] of [[pu.a, pu.a + 0.06, pu.h0, pu.h1], [pu.b - 0.06, pu.b, pu.h0, pu.h1], [pu.a, pu.b, pu.h1 - 0.06, pu.h1]]) F.caja(m, a, b, u, v, -0.22, -0.16, OSC); });
+  d.con(MAT.metal, () => { F.caja(d, 1.93, 1.96, 1.0, 1.16, -0.19, -0.17, '#1d1c1b'); F.caja(d, 1.84, 1.96, 1.1, 1.12, -0.17, -0.14, '#1d1c1b'); });
+  // Placa azul con el 21, pintado a trazos.
+  d.con(MAT.plastico, () => { F.caja(d, 1.42, 1.62, 2.36, 2.5, 0, 0.012, '#2447a0'); const t = (a: number, b: number, u: number, v: number) => F.rect(d, a, b, u, v, 0.014, '#f2f2ee'); t(1.46, 1.52, 2.465, 2.478); t(1.508, 1.52, 2.43, 2.47); t(1.46, 1.52, 2.424, 2.436); t(1.46, 1.472, 2.385, 2.43); t(1.46, 1.52, 2.38, 2.393); t(1.56, 1.573, 2.38, 2.478); });
+  // Lateral del callejón: dos ventanas abajo, dos en la planta alta y la del desván junto a la cumbrera.
+  const b0: H = { a: 5.6, b: 6.65, h0: 0.55, h1: 1.87, per: 1.2 }, b1: H = { a: 8.5, b: 9.1, h0: 0.55, h1: 1.87, per: 1.2 }, c0: H = { a: 5.8, b: 6.6, h0: 3.2, h1: 4.35 }, c1: H = { a: 8.42, b: 9.05, h0: 3.2, h1: 4.3 }, e: H = { a: 7.4, b: 7.88, h0: 4.95, h1: 5.7 };
+  paño(G, [b0, b1], [c0, c1, e], [[l, AL], [CUMBRE, ALTO], [0, AL]]); for (const h of [b0, b1, c0, c1, e]) { cerco(G, h, h === e ? 0.15 : 0.2); ventana(G, h); }
+  // Imposta de arenisca y cadenas de esquina, solo sobre el zócalo.
+  const imp = (P: Plano, H: H[]) => { let s = 0; for (const h of [...H].sort((p, r) => p.a - r.a)) { P.caja(m, s, h.a - 0.24, F1 - 0.03, F1 + 0.04, 0, 0.035, ROJA); s = h.b + 0.24; } P.caja(m, s, P.L, F1 - 0.03, F1 + 0.04, 0, 0.035, ROJA); };
+  F.con(m, LABRADA, () => imp(F, [{ a: 0.48, b: 2.08, h0: 0, h1: 0 }, v1])); G.con(m, LABRADA, () => imp(G, [b0, b1]));
+  for (let k = 0; F1 + 0.04 + k * 0.31 < AL - 0.12; k++) { const h = F1 + 0.04 + k * 0.31, t = Math.min(AL - 0.08, h + 0.302), w = k % 2 ? 0.2 : 0.36, x = k % 2 ? 0.36 : 0.2, c = tono(ROJA, azar(k * 3), 0.1);
+    F.con(m, LABRADA, () => F.caja(m, L - w, L + 0.03, h, t, 0, 0.032, c, 0.006)); G.con(m, LABRADA, () => { G.caja(m, -0.03, x, h, t, 0, 0.032, c, 0.006); G.caja(m, l - w, l, h, t, 0, 0.032, c, 0.006); }); }
+  // Alero del hastial: tres filas de bocas de teja claras y remate de teja roja.
+  const top = (s: number) => (s < CUMBRE ? AL + ((ALTO - AL) * s) / CUMBRE : ALTO - ((ALTO - AL) * (s - CUMBRE)) / (l - CUMBRE));
+  d.con(MAT.barro, () => { for (let f = 0; f < 3; f++) for (let s = 0.05 + (f % 2) * 0.09, i = 0; s < l - 0.15; s += 0.18, i++) { const h = top(s + 0.08) - 0.04 - f * 0.085, v = 0.27 - f * 0.08; for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI, b = ((k + 1) / 5) * Math.PI, p = (g: number, z: number) => G.en(s + 0.08 - 0.08 * Math.cos(g), h - 0.07 + 0.07 * Math.sin(g), z); d.quad(p(a, 0), p(b, 0), p(b, v), p(a, v), tono('#cbbda2', azar(i + f * 40), 0.1), [0, 1, 0]); d.quad(p(a, v), p(b, v), G.en(s + 0.08, h - 0.07, v - 0.02), G.en(s + 0.08, h - 0.07, v - 0.02), '#8d7f68', G.n); } } });
+  m.con(MAT.barro, () => { for (let s = -0.1, i = 0; s < l - 0.05; s += 0.36, i++) { const a = s, b = Math.min(l + 0.05, s + 0.37), c = i % 5 === 3 ? '#4a2f2a' : tono('#8c493c', azar(i), 0.12), t = (x: number) => top(Math.max(0, Math.min(l, x))) + 0.02; m.quad(G.en(a, t(a), 0.31), G.en(b, t(b), 0.31), G.en(b, t(b) + 0.17, 0.31), G.en(a, t(a) + 0.17, 0.31), c, G.n); m.quad(G.en(a, t(a) + 0.17, 0.31), G.en(b, t(b) + 0.17, 0.31), G.en(b, t(b) + 0.17, -0.12), G.en(a, t(a) + 0.17, -0.12), c, [0, 1, 0]); m.quad(G.en(a, t(a), 0), G.en(b, t(b), 0), G.en(b, t(b), 0.31), G.en(a, t(a), 0.31), '#8d7f68', [0, -1, 0]); } });
+  // Salida de humos, bajante y canalón negros, y cables de esquina a esquina.
+  m.con(MAT.metal, () => { esfera(m, G.en(3.9, 2.3, 0.0), 0.06, '#2a2826', 8); tubo(m, [F.en(0.08, AL - 0.35, 0.55), F.en(0.08, AL - 0.6, 0.1), F.en(0.08, 0.05, 0.08)], 0.045, '#26272a', 8); tubo(m, [F.en(-0.12, AL - 0.1, 0.68), F.en(L + 0.12, AL - 0.1, 0.68)], 0.06, '#26272a', 8); });
+  d.con(MAT.metal, () => { const cu = (P: Plano, s0: number, h0: number, s1: number, h1: number, c: number) => tubo(d, Array.from({ length: 11 }, (_, k) => { const f = k / 10; return P.en(s0 + (s1 - s0) * f, h0 + (h1 - h0) * f - 4 * c * f * (1 - f), 0.07); }), 0.011, '#1c1b1b', 5); cu(F, 0.1, 4.75, L, 4.62, 0.4); cu(F, 0.1, 4.7, L, 4.58, 0.52); cu(G, 0, 4.62, 6.9, 5.95, 0.42); cu(G, 0, 4.58, 6.9, 5.92, 0.5); cu(G, 6.9, 5.94, l, 4.55, 0.3); });
+}

@@ -1,12 +1,13 @@
 /** Fuente de la plaza La Fuente, con las medidas que ya se tomaron en Street View (marzo de 2025). */
 import { MAT, type Malla, type V3 } from '../malla';
+import { arbusto } from '../piezas';
 import type { Segmento } from '../edificios';
 import { al, LABRADA, type P2, Plano, tono, tubo } from './obra';
 
 const MAMPOSTERIA = 2;
 
 export function fuente(m: Malla, y: number, segs: Segmento[]) {
-  const A: P2 = [-44.3, -96.4], B: P2 = [-47.4, -102.4], prueba = new Plano(B, A, y), P = prueba.n[0] < 0 ? prueba : new Plano(A, B, y), L = P.L, D = 0.42, W = 1.05, BR = 0.24, c = P === prueba ? 2.85 : L - 2.85, MURO = '#8d8168', CO = '#a59c88';
+  const A: P2 = [-43.6, -95.05], B: P2 = [-46.7, -101.05], prueba = new Plano(B, A, y), P = prueba.n[0] < 0 ? prueba : new Plano(A, B, y), L = P.L, D = 0.42, W = 1.05, BR = 0.24, c = P === prueba ? 2.85 : L - 2.85, MURO = '#8d8168', CO = '#a59c88';
   const inv = P !== prueba, h0 = (s: number) => { const x = inv ? L - s : s; return x < 2.85 ? 1 + (0.32 * x) / 2.85 : 1.32 - (0.4 * (x - 2.85)) / (L - 2.85); };
   const T = new Plano([P.en(L, 0, -D)[0], P.en(L, 0, -D)[2]], [P.en(0, 0, -D)[0], P.en(0, 0, -D)[2]], y);
   // Alas de sillarejo por delante, por detrás y en los cantos.
@@ -22,6 +23,8 @@ export function fuente(m: Malla, y: number, segs: Segmento[]) {
   albardilla(c - 0.76, c, 1.48, 2.16, -D - 0.16, 0.2, 0.16, 1); albardilla(c, c + 0.76, 2.16, 1.48, -D - 0.16, 0.2, 0.16, 1);
   P.con(m, MAT.plastico, () => { P.caja(m, c - 0.1, c + 0.1, 0.9, 1.22, 0.1, 0.112, '#2f6db3'); P.rect(m, c - 0.05, c + 0.05, 1.06, 1.17, 0.115, '#f0efea'); for (let k = 0; k < 3; k++) P.rect(m, c - 0.07, c + 0.07, 0.93 + k * 0.035, 0.945 + k * 0.035, 0.115, '#f0efea'); });
   for (const s of [c - 0.28, c, c + 0.28]) { P.con(m, LABRADA, () => P.caja(m, s - 0.07, s + 0.07, 0.4, 0.54, 0.1, 0.14, '#857a64', 0.015)); m.con(MAT.metal, () => tubo(m, [P.en(s, 0.475, 0.12), P.en(s, 0.475, 0.3), P.en(s, 0.455, 0.36)], 0.017, '#6b5338', 8)); m.con(MAT.agua, () => tubo(m, Array.from({ length: 6 }, (_, k): V3 => { const t = k / 5; return P.en(s, 0.445 - 0.33 * t * t, 0.36 + 0.1 * t); }), 0.009, '#c4d6da', 5, 0.013)); }
+  // Tiesto de geranios colgado en el frontón (fotos de agosto de 2021).
+  P.con(m, MAT.barro, () => { P.caja(m, c - 0.12, c + 0.12, 1.42, 1.62, 0.1, 0.32, '#b5613f', 0.02); }); { const v = P.en(c, 1.76, 0.22); m.con(MAT.hoja, () => arbusto(m, v[0], v[1], v[2], 0.19, ['#d24d92', '#e066a4', '#c23a80', '#4f7a38'])); }
   // Pilón corrido de losas de canto.
   const a = -0.33, b = L + 0.33; P.con(m, LABRADA, () => { const n = 6; for (let k = 0; k < n; k++) P.caja(m, a + ((b - a) * k) / n + 0.004, a + ((b - a) * (k + 1)) / n - 0.004, -0.6, 0.24, W - BR, W, tono('#a49c8a', al(k * 9), 0.12), 0.02); for (const s of [a, b - BR]) P.caja(m, s, s + BR, -0.6, 0.24, 0, W - BR, '#9b927f', 0.012); const Z = new Plano([P.en(b, 0, W - BR)[0], P.en(b, 0, W - BR)[2]], [P.en(a, 0, W - BR)[0], P.en(a, 0, W - BR)[2]], y); Z.rect(m, 0, Z.L, -0.3, 0.24, 0, '#7d7a68'); });
   m.con(MAT.agua, () => m.quad(P.en(a + BR, 0.12, 0), P.en(b - BR, 0.12, 0), P.en(b - BR, 0.12, W - BR), P.en(a + BR, 0.12, W - BR), '#3c5552', [0, 1, 0]));
