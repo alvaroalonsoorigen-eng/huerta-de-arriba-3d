@@ -3,7 +3,7 @@
 > Paseo virtual gratuito en 3D por Huerta de Arriba (Sierra de la Demanda, Burgos, España). Se recorre a pie o se ve desde el aire, en el navegador del móvil o del ordenador, sin instalar nada.
 
 - Autor: Álvaro Alonso Candial. Proyecto personal, no oficial.
-- Publicado: 24 de diciembre de 2026. Última revisión: 29 de diciembre de 2026.
+- Publicado: 24 de diciembre de 2026. Última revisión: 30 de diciembre de 2026.
 - Datos: Catastro, Instituto Geográfico Nacional y OpenStreetMap. Las fachadas son orientativas.
 
 ## Páginas
@@ -22,6 +22,7 @@
 - Campo de fútbol: https://alvaroalonsoorigen-eng.github.io/huerta-de-arriba-3d/que-ver-en-huerta-de-arriba/#campo-de-futbol
 - Ermita y romería de la Virgen de Vega: https://alvaroalonsoorigen-eng.github.io/huerta-de-arriba-3d/que-ver-en-huerta-de-arriba/#virgen-de-vega
 - Rutas por la Sierra de la Demanda: https://alvaroalonsoorigen-eng.github.io/huerta-de-arriba-3d/que-ver-en-huerta-de-arriba/#rutas
+- El sello del valle en 1876: https://alvaroalonsoorigen-eng.github.io/huerta-de-arriba-3d/que-ver-en-huerta-de-arriba/#sello-escudo-y-bandera
 
 ## Preguntas frecuentes
 ### ¿Dónde está Huerta de Arriba?
@@ -44,6 +45,9 @@ Entra en Huerta de Arriba 3D desde el navegador y pulsa «Entrar en el pueblo».
 
 ### ¿Qué se puede visitar en el paseo virtual?
 La iglesia de San Martín Obispo, las ermitas de Santa María y San Vitores, el Ayuntamiento y la calle Real, el Puente Jarrín y el río Tejero, la plaza La Fuente, las calles Mayor y Sebastianas, el campo de fútbol y el cementerio.
+
+### ¿Tiene Huerta de Arriba escudo y bandera?
+Sí, los dos son oficiales desde 1998. Antes formaba parte del Valle de Valdelaguna, cuyo Ayuntamiento usaba en 1876 un sello con yelmo, caldera, árbol y res lanar.
 
 ### ¿Es una web oficial?
 No. Es un proyecto personal hecho con datos abiertos. Las fachadas son una recreación orientativa. Para horarios y visitas, consulta con el Ayuntamiento.

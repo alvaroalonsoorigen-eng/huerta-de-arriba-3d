@@ -9,6 +9,8 @@ import { cargarMateriales, type Materiales } from './mundo/aparejo';
 import { Mapa } from './ui/Mapa';
 import { PUEBLO } from './pueblo';
 import escudo from './escudo.webp?inline';
+import simboloA from './simbolo-a.webp?inline';
+import simboloB from './simbolo-b.webp?inline';
 
 // Va dentro del código: así no puede aparecer roto si falla una descarga.
 const ESCUDO = escudo;
@@ -84,6 +86,10 @@ function Entrada({ reintentar }: { reintentar: () => void }) {
         </>}
         <button className="como" onClick={() => abrirAyuda(true)}>Cómo jugar</button>
         {PUEBLO.guia && <a className="como" href={PUEBLO.guia}>Qué ver en {PUEBLO.nombre}</a>}
+        {PUEBLO.guia && <a className="sellos" href={PUEBLO.guia + '#sello-escudo-y-bandera'}>
+          <img src={simboloA} alt="" /><img src={simboloB} alt="" />
+          <span><b>El sello de 1876, el escudo y la bandera</b>Interpretación digital. Ver su historia</span>
+        </a>}
         <p className="nota">{tactil
           ? 'Mando de la derecha para andar. Arrastra el resto de la pantalla para mirar.'
           : <><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> para andar, arrastra para mirar, <kbd>Mayús</kbd> para correr y <kbd>Esc</kbd> para salir.</>}</p>

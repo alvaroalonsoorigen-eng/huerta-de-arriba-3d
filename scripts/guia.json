@@ -127,6 +127,70 @@
     "Por Huerta de Arriba pasan dos senderos de gran recorrido: el GR 82, que recorre la Sierra de la Demanda, y el GR 290, Dos Aguas, con una etapa a pie de 12,8 km desde Barbadillo de Herreros.",
     "Turismo Burgos incluye además el pueblo en la ruta del río Pedroso y el valle de Valdelaguna, de 52 km."
    ]
+  },
+  {
+   "h": "El sello del valle en 1876",
+   "corto": "Sello",
+   "t": [
+    "En 1876 Huerta de Arriba no tenía ayuntamiento propio: formaba parte del Valle de Valdelaguna. Este era el sello de su Ayuntamiento. El alcalde anotó que se usaba «hace muchos años» y que no había noticia de otro anterior. La hoja se conserva en el Archivo Histórico Nacional."
+   ],
+   "notas": [
+    [
+     "Qué se ve en el original",
+     "Se lee entero: «Ayuntamiento del Valle de Valdelaguna», con la primera palabra abreviada. Lleva un yelmo con plumas y un escudo con una caldera, un árbol y una res lanar."
+    ],
+    [
+     "Qué es interpretación",
+     "El detalle fino del grabado: plumas, lana, hojas y rayado. La posición y las medidas siguen la impronta. No es un escudo oficial."
+    ],
+    [
+     "Una figura sin resolver",
+     "Arriba a la derecha hay una figura triangular que no hemos podido identificar. La hemos copiado tal como está."
+    ]
+   ],
+   "telas": {
+    "id": "escudo-y-bandera",
+    "h": "El escudo y la bandera",
+    "t": [
+     "Son los oficiales de Huerta de Arriba. La Diputación de Burgos los aprobó el 14 de mayo de 1998, cuando el pueblo ya llevaba décadas como municipio propio.",
+     "El escudo lleva un roble con un jabalí, dos calderas, un toro y un carnero, bajo la corona real. La bandera es cuadrada: una franja amarilla junto al asta, verde arriba y roja abajo.",
+     "El árbol, la caldera y el ganado lanar ya estaban en el sello del valle. Que el escudo se inspirara en él es una suposición nuestra."
+    ],
+    "figuras": [
+     [
+      "escudo-de-huerta-de-arriba",
+      "Escudo de Huerta de Arriba",
+      "El escudo",
+      "Oficial desde 1998"
+     ],
+     [
+      "bandera-de-huerta-de-arriba",
+      "Bandera de Huerta de Arriba",
+      "La bandera",
+      "Oficial desde 1998"
+     ]
+    ]
+   },
+   "id": "sello-escudo-y-bandera",
+   "pos": "",
+   "alt": "",
+   "tipo": "",
+   "figuras": [
+    [
+     "trazado-valdelaguna-1876",
+     1118,
+     "Trazado de la tinta del sello de 1876",
+     "La tinta de 1876",
+     "Trazado del original"
+    ],
+    [
+     "sello-valdelaguna-1876",
+     1120,
+     "Interpretación digital del sello del Valle de Valdelaguna",
+     "El sello redibujado",
+     "Interpretación digital"
+    ]
+   ]
   }
  ],
  "preguntas": [
@@ -157,6 +221,10 @@
   [
    "¿Qué se puede visitar en el paseo virtual?",
    "La iglesia de San Martín Obispo, las ermitas de Santa María y San Vitores, el Ayuntamiento y la calle Real, el Puente Jarrín y el río Tejero, la plaza La Fuente, las calles Mayor y Sebastianas, el campo de fútbol y el cementerio."
+  ],
+  [
+   "¿Tiene Huerta de Arriba escudo y bandera?",
+   "Sí, los dos son oficiales desde 1998. Antes formaba parte del Valle de Valdelaguna, cuyo Ayuntamiento usaba en 1876 un sello con yelmo, caldera, árbol y res lanar."
   ],
   [
    "¿Es una web oficial?",
@@ -231,6 +299,26 @@
   [
    "Foto de referencia para el modelo: «Huerta de arriba01», de wikiburgos.es (autor en Commons: «Maintenance script»), Wikimedia Commons, CC BY-SA 3.0",
    "https://commons.wikimedia.org/wiki/File:Huerta_de_arriba01.jpg"
+  ],
+  [
+   "Archivo Histórico Nacional (Ministerio de Cultura): sello del Ayuntamiento del Valle de Valdelaguna, 1876, SIGIL-TINTA_BURGOS,4,N.359",
+   "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/description/4529683"
+  ],
+  [
+   "BOE, 19 de junio de 1998: escudo y bandera de Huerta de Arriba",
+   "https://www.boe.es/diario_boe/txt.php?id=BOE-A-1998-14573"
+  ],
+  [
+   "INE: Huerta de Arriba se segrega del Valle de Valdelaguna",
+   "https://www.ine.es/intercensal/intercensal.do?search=3&codigoProvincia=09&codigoMunicipio=173"
+  ],
+  [
+   "Dibujo del escudo de Huerta de Arriba, de Asqueladd, Wikimedia Commons, CC BY-SA 3.0",
+   "https://commons.wikimedia.org/wiki/File:Escudo_de_Huerta_de_Arriba.svg"
+  ],
+  [
+   "Dibujo de la bandera de Huerta de Arriba, de Asqueladd, Wikimedia Commons, CC BY-SA 3.0",
+   "https://commons.wikimedia.org/wiki/File:Bandera_de_Huerta_de_Arriba.svg"
   ]
  ],
  "geo": [
