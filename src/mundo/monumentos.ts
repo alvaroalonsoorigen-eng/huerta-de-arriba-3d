@@ -25,8 +25,9 @@ export function mallaMonumentos(m: Malla, d: Malla, suelo: (x: number, z: number
 
   // ---------- casa blanca de la calle Sebastianas, con buhardilla de madera ----------
   {
-    const A: P2 = [-36.4, 65.6], B: P2 = [-31.1, 62.9], C: P2 = [-36.6, 54.8], D: P2 = [-42, 57.6], R: P2[] = [A, B, C, D], L = Math.hypot(B[0] - A[0], B[1] - A[1]), w0 = plano(A, B, 0), y = suelo(w0.en(L / 2, 0, 1)[0], w0.en(L / 2, 0, 1)[2]);
-    const al = 5.25, cu = ALTO, fr = haciaFuera(R, 0), SESGO = ((C[0] - B[0]) * (B[0] - A[0]) + (C[1] - B[1]) * (B[1] - A[1])) / L / -9.71, /* La planta es oblicua: el tejado sigue los costados y no se sale. */ v3 = (s: number, h: number, v: number) => w0.en(s + SESGO * Math.min(0, v), y + h, v), hondo = 9.7;
+    // Medidas sacadas de la foto de la familia (cámara resuelta): 5,1 x 8 m. El Catastro la dibuja mayor y tapaba el paso hasta el 58.
+    const A: P2 = [-35.64, 65.22], B: P2 = [-31.1, 62.9], C: P2 = [-35.62, 56.24], D: P2 = [-40.17, 58.56], R: P2[] = [A, B, C, D], L = Math.hypot(B[0] - A[0], B[1] - A[1]), w0 = plano(A, B, 0), y = suelo(w0.en(L / 2, 0, 1)[0], w0.en(L / 2, 0, 1)[2]);
+    const al = 5.5, cu = ALTO, fr = haciaFuera(R, 0), SESGO = ((C[0] - B[0]) * (B[0] - A[0]) + (C[1] - B[1]) * (B[1] - A[1])) / L / -7.95, /* La planta es oblicua: el tejado sigue los costados y no se sale. */ v3 = (s: number, h: number, v: number) => w0.en(s + SESGO * Math.min(0, v), y + h, v), hondo = 7.95;
     R.forEach((a, k) => { const b = R[(k + 1) % 4], n = haciaFuera(R, k); seg.push([a[0], a[1], b[0], b[1]]); if (k > 1) piedra(() => { muro(a, b, y - 2, y - 2, y + al, y + al, k === 3 ? '#9b7260' : '#cfc7b8', k === 3 ? MANCHADO : ENLUCIDO, n); }); });
     // hastiales y tejado a dos aguas, con la cumbrera paralela a la calle
     const pc = CUMBRE / Math.hypot(D[0] - A[0], D[1] - A[1]), mi: P2 = [A[0] + (D[0] - A[0]) * pc, A[1] + (D[1] - A[1]) * pc];
@@ -36,15 +37,11 @@ export function mallaMonumentos(m: Malla, d: Malla, suelo: (x: number, z: number
       m.marco = { ox: a[0], oz: a[1], ux: (b[0] - a[0]) / l, uz: (b[1] - a[1]) / l, tipo: ti, L: l }; m.tri([a[0], y + al, a[1]], [b[0], y + al, b[1]], [c[0], y + cu, c[1]], t, n); m.marco = null; } });
     const te = '#8a4a3b', V0 = 0.4, caida = (cu - al) / CUMBRE, h0 = al - V0 * caida;
     m.con(MAT.teja, () => { m.quad(v3(-0.12, h0 + 0.12, V0), v3(L + 0.12, h0 + 0.12, V0), v3(L + 0.12, cu + 0.12, -CUMBRE), v3(-0.12, cu + 0.12, -CUMBRE), te, ARRIBA); m.quad(v3(-0.12, al - 0.1, -hondo - 0.35), v3(L + 0.12, al - 0.1, -hondo - 0.35), v3(L + 0.12, cu + 0.12, -CUMBRE), v3(-0.12, cu + 0.12, -CUMBRE), te, ARRIBA); });
-    m.con(MAT.madera, () => { m.quad(v3(-0.12, h0, V0), v3(L + 0.12, h0, V0), v3(L + 0.12, al, 0), v3(-0.12, al, 0), '#4b3222', [0, -1, 0]); m.quad(v3(-0.12, h0, V0), v3(L + 0.12, h0, V0), v3(L + 0.12, h0 + 0.12, V0), v3(-0.12, h0 + 0.12, V0), '#3d2a1e', fr); for (let s = 0.1; s < L; s += 0.48) { m.quad(v3(s, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 - 0.1, V0 - 0.05), v3(s + 0.1, al - 0.12, 0), v3(s, al - 0.12, 0), '#3d2a1e', [0, -1, 0]); m.quad(v3(s, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 + 0.02, V0 - 0.05), v3(s, h0 + 0.02, V0 - 0.05), '#3d2a1e', fr); } });
-    // buhardilla: revoco, cerco, ventana y teja como el resto de la casa
-    { const c = L * 0.43, w = 1.12, v = -0.55, b0 = al + 0.12, b1 = 6.95, b2 = 7.45, prof = -CUMBRE; const pt = (s: number, h: number, t: number) => v3(s, h, t), pl = (g: number, v1: number): P2 => { const e = pt(c + g * w, 0, v1); return [e[0], e[2]]; };
-      buhardilla(pl(-1, v), pl(1, v), pl(1, prof), pl(-1, prof), b0, b1, b2);
-      m.con(MAT.teja, () => { for (const g of [-1, 1]) m.quad(pt(c + g * (w + 0.28), b1 - 0.1, v + 0.4), pt(c, b2 + 0.1, v + 0.4), pt(c, b2 + 0.1, prof - 0.2), pt(c + g * (w + 0.28), b1 - 0.1, prof - 0.2), te, ARRIBA); });
-      m.con(MAT.madera, () => { for (const g of [-1, 1]) m.quad(pt(c + g * (w + 0.28), b1 - 0.22, v + 0.4), pt(c, b2 - 0.02, v + 0.4), pt(c, b2 + 0.1, v + 0.4), pt(c + g * (w + 0.28), b1 - 0.1, v + 0.4), '#3d2a1e', fr); });
-      m.con(MAT.madera, () => { for (const g of [-1, 1]) m.quad(pt(c + g * (w + 0.28), b1 - 0.22, v + 0.4), pt(c, b2 - 0.02, v + 0.4), pt(c, b2 - 0.02, v), pt(c + g * (w + 0.28), b1 - 0.22, v), '#4b3222', [0, -1, 0]); }); }
+    m.con(MAT.madera, () => { m.quad(v3(-0.12, h0, V0), v3(L + 0.12, h0, V0), v3(L + 0.12, al, 0), v3(-0.12, al, 0), '#3a2c23', [0, -1, 0]); m.quad(v3(-0.12, h0, V0), v3(L + 0.12, h0, V0), v3(L + 0.12, h0 + 0.12, V0), v3(-0.12, h0 + 0.12, V0), '#2b211b', fr); for (let s = 0.1; s < L; s += 0.48) { m.quad(v3(s, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 - 0.1, V0 - 0.05), v3(s + 0.1, al - 0.12, 0), v3(s, al - 0.12, 0), '#2b211b', [0, -1, 0]); m.quad(v3(s, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 - 0.1, V0 - 0.05), v3(s + 0.1, h0 + 0.02, V0 - 0.05), v3(s, h0 + 0.02, V0 - 0.05), '#2b211b', fr); } });
+    // Buhardilla de madera clara, como en la foto de la familia.
+    buhardilla(v3, L * 0.43, al, -CUMBRE, te);
     // patio de la izquierda: muros de piedra y portón de tablas viejas
-    { const T: P2[] = [[-39.9, 67.6], [-36.4, 65.6], [-42, 57.6], [-46.1, 59.8]], p = plano(T[0], T[1], y), n = haciaFuera(T, 0), S = 2.0; void n;
+    { const T: P2[] = [[-39.9, 67.6], [-35.64, 65.22], [-40.17, 58.56], [-46.1, 59.8]], p = plano(T[0], T[1], y), n = haciaFuera(T, 0), S = 2.0; void n;
       T.forEach((a, k) => { const b = T[(k + 1) % 4]; seg.push([a[0], a[1], b[0], b[1]]); if (k !== 1) piedra(() => muro(a, b, y - 2, y - 2, y + S, y + S, '#8d816c', MAMPOSTERIA, haciaFuera(T, k))); });
       const I = ensanchar(T, -0.45); piedra(() => T.forEach((a, k) => { const j = (k + 1) % 4, b = T[j], f = haciaFuera(T, k); m.quad([a[0], y + S, a[1]], [b[0], y + S, b[1]], [I[j][0], y + S, I[j][1]], [I[k][0], y + S, I[k][1]], '#7a705e', ARRIBA); muro(I[k], I[j], y - 2, y - 2, y + S, y + S, '#8d816c', MAMPOSTERIA, [-f[0], 0, -f[2]]); }));
       // Portón pequeño de tablas grises, tan alto como la tapia, con un poste a la izquierda (Street View, marzo de 2025).

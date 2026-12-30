@@ -323,7 +323,7 @@ export function detalles(suelo: Suelo, m: Malla, segs: Segmento[], d: Datos) {
 
   // ================= Calle Sebastianas: patio pavimentado y casa del escudo =================
   {
-    firme([[-30.9, 62.6], [-36.6, 54.8], [-42, 57.6], [-45.6, 58], [-41.7, 56.1], [-38, 54.2], [-31.6, 51], [-26.7, 48.5], [-31.4, 38.4], [-28.6, 37], [-23.4, 48], [-25.6, 54], [-28, 62.4]], 0.135, MAT.asfalto, '#64615c', 1.2);
+    firme([[-30.9, 62.6], [-35.5, 56.2], [-40.1, 58.7], [-42, 57.6], [-45.6, 58], [-41.7, 56.1], [-38, 54.2], [-31.6, 51], [-26.7, 48.5], [-31.4, 38.4], [-28.6, 37], [-23.4, 48], [-25.6, 54], [-28, 62.4]], 0.135, MAT.asfalto, '#64615c', 1.2);
     acera([[-36.4, 54.4], [-31.2, 51.9]], [[-36.8, 53.6], [-31.6, 51]], '#8c8a85', MAT.losa);
     const N = frente([-26.7, 48.5], [-31.4, 38.4]), g = suelo(-27, 44.6), PI = '#b59c74'; placaCalle(N, 0.42, g + 2.95, 'CALLE', 'SEBASTIANAS', 0.045, 0.8);
     // Escudo de piedra junto al ventanuco: el dibujo del campo no se distingue en la foto, queda en relieve sin figuras.
